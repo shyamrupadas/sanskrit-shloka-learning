@@ -13,7 +13,7 @@
 - `contract` - TypeSpec/OpenAPI-generated API surface;
 - `web e2e` - критичный browser-level flow, route redirects, navigation и storage/session behavior через Playwright.
 
-E2E используй точечно. Если поведение можно надежно защитить Vitest/RTL или API test, не поднимай уровень до Playwright.
+Запускай небольшой полный E2E-набор на финальном этапе, только если возможные регрессии от внесённых изменений нельзя надёжно обнаружить проверками нижних уровней.
 
 ## Запуск Тестов
 

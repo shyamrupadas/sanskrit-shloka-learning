@@ -9,7 +9,7 @@ Initial product discovery / pre-MVP.
 ## Documentation
 
 - Product spec: `.scratch/initial-product/spec.md`
-- Domain language: `CONTEXT.md`
+- Domain language: `GLOSSARY.md`
 - Architecture decisions: `docs/adr/`
 - Amvera/Neon production runbook: [настройка и обычный выпуск backend](docs/operations/amvera-production.md)
 - ShlokaHub API custom-domain runbook: [домен API в Amvera](docs/operations/amvera-domain-cutover.md)

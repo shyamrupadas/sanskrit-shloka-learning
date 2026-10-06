@@ -22,15 +22,7 @@ interfaces, зависимостей или ответственности мо�
 Для видимых UI-изменений следуй канонической policy
 `docs/design/pen-ui-contract.md`.
 
-Обязательные проверки после frontend-изменений:
-
-```bash
-pnpm lint
-pnpm --filter @sanskrit-shloka-learning/web typecheck
-pnpm --filter @sanskrit-shloka-learning/web test:unit
-```
-
-Для финальной архитектурной проверки дополнительно запускай:
+Для финальной архитектурной проверки запускай:
 
 ```bash
 pnpm --filter @sanskrit-shloka-learning/web build
