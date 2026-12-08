@@ -1,5 +1,5 @@
 {
-  "version": "2.19",
+  "version": "2.20",
   "children": [
     {
       "type": "frame",
@@ -7427,7 +7427,7 @@
                       "content": "Бхагавад-гита 1.1",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sanskrit",
-                      "fontSize": "$typography-h3-size",
+                      "fontSize": "$typography-p2-size",
                       "fontWeight": "$typography-weight-bold",
                       "fontStyle": "Normal"
                     }
@@ -8046,7 +8046,7 @@
                       "content": "Повторите шлоки",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$typography-h1-size",
+                      "fontSize": "$typography-h2-size",
                       "fontWeight": "$typography-weight-bold"
                     }
                   ]
@@ -8158,7 +8158,7 @@
                       "content": "Повторите шлоки",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$typography-h1-size",
+                      "fontSize": "$typography-h2-size",
                       "fontWeight": "$typography-weight-bold"
                     }
                   ]
@@ -8237,7 +8237,7 @@
                       "content": "Выучите шлоки",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$typography-h1-size",
+                      "fontSize": "$typography-h2-size",
                       "fontWeight": "$typography-weight-bold"
                     }
                   ]
@@ -8324,7 +8324,7 @@
                       "content": "Выучите шлоки",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$typography-h1-size",
+                      "fontSize": "$typography-h2-size",
                       "fontWeight": "$typography-weight-bold"
                     }
                   ]
@@ -10121,35 +10121,59 @@
           ],
           "children": [
             {
-              "type": "frame",
-              "id": "uqhPD",
-              "name": "Header",
-              "width": "fill_container",
-              "height": 44,
-              "gap": 18,
-              "justifyContent": "space_between",
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "hPBuq",
-                  "type": "ref",
-                  "ref": "Ms4X8",
-                  "name": "Profile Icon Button Instance"
-                },
-                {
-                  "id": "GpEmb",
-                  "type": "ref",
-                  "ref": "BL4l9",
-                  "name": "Streak Button / Active"
-                }
-              ]
-            },
-            {
               "id": "ufbyx",
               "type": "ref",
               "ref": "MTM4W",
               "name": "Повторите шлоки Block",
-              "width": "fill_container"
+              "width": "fill_container",
+              "descendants": {
+                "xxNJK": {
+                  "type": "frame",
+                  "id": "N7i12C",
+                  "name": "Review Pack Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "V5GFA",
+                      "name": "Review Pack Title",
+                      "fill": "$color-text-primary",
+                      "content": "Повторите шлоки",
+                      "lineHeight": "$typography-heading-line",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$typography-h2-size",
+                      "fontWeight": "$typography-weight-bold"
+                    },
+                    {
+                      "id": "s4c1A",
+                      "type": "ref",
+                      "ref": "BL4l9",
+                      "name": "Streak Button / Active",
+                      "children": [
+                        {
+                          "id": "x79Zg",
+                          "type": "ref",
+                          "ref": "x79Zg",
+                          "children": [
+                            {
+                              "id": "G8oLW",
+                              "type": "ref",
+                              "ref": "x79Zg/G8oLW"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "RKrzK",
+                          "type": "ref",
+                          "ref": "RKrzK"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
             },
             {
               "id": "n7baZ",
@@ -10413,28 +10437,59 @@
           ],
           "children": [
             {
-              "type": "frame",
-              "id": "P47yAy",
-              "name": "Top icons row",
-              "width": "fill_container",
-              "height": 44,
-              "justifyContent": "end",
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "IkaV1",
-                  "type": "ref",
-                  "ref": "Z8FXTa",
-                  "name": "Streak Button / Inactive"
-                }
-              ]
-            },
-            {
               "id": "Tdp5V",
               "type": "ref",
               "ref": "Kir4Y",
               "name": "Want To Learn Empty Instance",
-              "width": "fill_container"
+              "width": "fill_container",
+              "descendants": {
+                "a9lzeS": {
+                  "type": "frame",
+                  "id": "OaZWc",
+                  "name": "Want To Learn Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Lozwl",
+                      "name": "Want To Learn Title",
+                      "fill": "$color-text-primary",
+                      "content": "Выучите шлоки",
+                      "lineHeight": "$typography-heading-line",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$typography-h2-size",
+                      "fontWeight": "$typography-weight-bold"
+                    },
+                    {
+                      "id": "Bd547",
+                      "type": "ref",
+                      "ref": "Z8FXTa",
+                      "name": "Streak Button / Inactive",
+                      "children": [
+                        {
+                          "id": "J4ZR38",
+                          "type": "ref",
+                          "ref": "J4ZR38",
+                          "children": [
+                            {
+                              "id": "faEki",
+                              "type": "ref",
+                              "ref": "J4ZR38/faEki"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "c83i8",
+                          "type": "ref",
+                          "ref": "c83i8"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
@@ -10539,29 +10594,59 @@
           ],
           "children": [
             {
-              "type": "frame",
-              "id": "XMRY1",
-              "name": "Top icons row",
-              "width": "fill_container",
-              "height": 44,
-              "gap": 18,
-              "justifyContent": "end",
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "LvJb5",
-                  "type": "ref",
-                  "ref": "BL4l9",
-                  "name": "Streak Button / Active"
-                }
-              ]
-            },
-            {
               "id": "Wam2H",
               "type": "ref",
               "ref": "zE99y",
               "name": "Повторите шлоки Block",
-              "width": "fill_container"
+              "width": "fill_container",
+              "descendants": {
+                "uqI5E": {
+                  "type": "frame",
+                  "id": "d1IRr",
+                  "name": "Review Pack Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MSZHm",
+                      "name": "Review Pack Title",
+                      "fill": "$color-text-primary",
+                      "content": "Повторите шлоки",
+                      "lineHeight": "$typography-heading-line",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$typography-h2-size",
+                      "fontWeight": "$typography-weight-bold"
+                    },
+                    {
+                      "id": "eBupU",
+                      "type": "ref",
+                      "ref": "BL4l9",
+                      "name": "Streak Button / Active",
+                      "children": [
+                        {
+                          "id": "x79Zg",
+                          "type": "ref",
+                          "ref": "x79Zg",
+                          "children": [
+                            {
+                              "id": "G8oLW",
+                              "type": "ref",
+                              "ref": "x79Zg/G8oLW"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "RKrzK",
+                          "type": "ref",
+                          "ref": "RKrzK"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
             },
             {
               "type": "frame",
@@ -10586,7 +10671,7 @@
                       "content": "Выучите шлоки",
                       "lineHeight": "$typography-heading-line",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$typography-h1-size",
+                      "fontSize": "$typography-h2-size",
                       "fontWeight": "$typography-weight-bold"
                     }
                   ]
@@ -10638,9 +10723,10 @@
                               "fill": "$color-text-primary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
+                              "content": "Бхагавад-гита 1.2",
                               "lineHeight": "$typography-heading-line",
                               "fontFamily": "$font-sanskrit",
-                              "fontSize": "$typography-h3-size",
+                              "fontSize": "$typography-p2-size",
                               "fontWeight": "$typography-weight-bold"
                             }
                           ]
@@ -10701,9 +10787,10 @@
                               "fill": "$color-text-primary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
+                              "content": "Иша-упанишада 1",
                               "lineHeight": "$typography-heading-line",
                               "fontFamily": "$font-sanskrit",
-                              "fontSize": "$typography-h3-size",
+                              "fontSize": "$typography-p2-size",
                               "fontWeight": "$typography-weight-bold"
                             }
                           ]
