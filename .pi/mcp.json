@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "pencil": {
-      "command": "/Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
-      "args": ["--app", "desktop", "--agent", "piCLI"],
-      "description": "pen.dev: чтение и изменение .pen дизайна, canvas, стилей, скриптов, выполнение кода в Pen Desktop."
-    }
-  }
-}
