@@ -80,16 +80,7 @@ export function LearnShlokaAdviceDialog({
       <ModalContent>
         <div className="flex h-10 items-center justify-between">
           <Dialog.Title asChild>
-            <Typography
-              as="h2"
-              style={
-                {
-                  "--typography-h1-size":
-                    "var(--component-learning-advice-title-size)",
-                } as CSSProperties
-              }
-              variant="h1"
-            >
+            <Typography as="h2" variant="h1">
               {strings.learnShloka.advice}
             </Typography>
           </Dialog.Title>
@@ -107,8 +98,9 @@ export function LearnShlokaAdviceDialog({
         </div>
         {tip ? (
           <Typography
+            as="h3"
             className="mt-4 break-words [overflow-wrap:anywhere]"
-            variant="h2"
+            variant="h1"
           >
             {tip.title}
           </Typography>

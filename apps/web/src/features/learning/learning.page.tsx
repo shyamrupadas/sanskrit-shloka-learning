@@ -5,6 +5,7 @@ import {
   BottomNavigation,
   EmptyState,
   ScreenLayout,
+  SectionTitle,
   TipAccordionItem,
   Typography,
 } from "@/shared/design-system/components";
@@ -35,8 +36,8 @@ export function LearningPage() {
       contentClassName="px-4 pt-5 pb-8 sm:px-6"
       footer={<BottomNavigation activeSection="learning" fixed={false} />}
     >
-      <section className="mx-auto w-full min-w-0 max-w-[688px] space-y-4">
-        <Typography variant="h1">{strings.learning.title}</Typography>
+      <section className="mx-auto w-full min-w-0 max-w-[688px] space-y-3.5">
+        <SectionTitle title={strings.learning.title} />
         {failed ? (
           <EmptyState
             action={

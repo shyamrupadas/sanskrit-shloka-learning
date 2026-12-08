@@ -4,7 +4,7 @@ import { Link, useSearch } from "@tanstack/react-router";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 import { Dialog } from "radix-ui";
 
-import { ModalContent, Typography } from "@/shared/design-system/components";
+import { ModalContent, SectionTitle, Typography } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
 import { useSession, useUnauthorizedRedirect } from "@/shared/session";
@@ -46,10 +46,13 @@ export function AdminTipsPage() {
       {query.isPending ? <TipListState state="loading" /> : query.isError ? (
         <TipListState state="error" onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? <TipListState state="empty" /> : <>
-        <div className="flex items-center justify-between gap-3">
-          <Typography variant="h2">{strings.learning.title} · {items.length}</Typography>
-          <Button asChild className={`${tipButtonClass} text-[length:var(--button-font-size)]`}><Link to={routePaths.adminTipNew}>{strings.adminTips.add}</Link></Button>
-        </div>
+        <SectionTitle
+          as="h2"
+          action={
+            <Button asChild className={`${tipButtonClass} text-[length:var(--button-font-size)]`}><Link to={routePaths.adminTipNew}>{strings.adminTips.add}</Link></Button>
+          }
+          title={`${strings.learning.title} · ${items.length}`}
+        />
         {mutation.isError ? <Typography className="rounded-lg bg-[var(--danger-background)] p-3.5" role="alert" tone="danger" variant="p2">{mutation.variables?.action === "delete" ? strings.adminTips.deleteError : strings.adminTips.moveError}</Typography> : published ? <Typography className="rounded-lg bg-[var(--success-background)] p-3" role="status" tone="success" variant="p2">{strings.adminTips.saved}</Typography> : null}
         <div className="space-y-3">
           {items.map((tip, index) => (

@@ -248,16 +248,16 @@ export const designTokens = {
         }),
       },
       sizes: {
-        h1: fromPencil(20, "typography-h1-size", {
-          cssValue: px(20),
+        h1: fromPencil(18, "typography-h1-size", {
+          cssValue: px(18),
           cssVariable: "--typography-h1-size",
         }),
-        h2: fromPencil(18, "typography-h2-size", {
-          cssValue: px(18),
+        h2: fromPencil(16, "typography-h2-size", {
+          cssValue: px(16),
           cssVariable: "--typography-h2-size",
         }),
-        h3: fromPencil(16, "typography-h3-size", {
-          cssValue: px(16),
+        h3: fromPencil(14, "typography-h3-size", {
+          cssValue: px(14),
           cssVariable: "--typography-h3-size",
         }),
         p1: fromPencil(12, "typography-p1-size", {
@@ -665,15 +665,6 @@ export const designTokens = {
         {
           cssValue: px(18),
           cssVariable: "--component-learning-advice-text-size",
-        },
-      ),
-      titleSize: fromSource(
-        22,
-        "component-learning-advice-title-size",
-        "Advice sheet title size measured from Заучивание — совет (MfM5u) and Заучивание — советы исчерпаны (GBSHa); Pencil has no named component variable for this value.",
-        {
-          cssValue: px(22),
-          cssVariable: "--component-learning-advice-title-size",
         },
       ),
     },

@@ -8,6 +8,7 @@ import {
   BottomNavigation,
   EmptyState,
   ScreenLayout,
+  SectionTitle,
   ShlokaCard,
   StatusCard,
   StreakIndicator,
@@ -149,8 +150,8 @@ function ReviewBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-2.5">
-      <SectionHeading action={action} title={strings.dashboard.reviewTitle} />
+    <section className="space-y-3.5">
+      <SectionTitle action={action} title={strings.dashboard.reviewTitle} />
       {list.state === "completed" ? (
         <div className="space-y-2.5 rounded-xl bg-green-100 p-4">
           <Typography tone="success" variant="h2">
@@ -195,8 +196,8 @@ function LearningBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-2.5">
-      <SectionHeading title={strings.dashboard.wantToLearnTitle} />
+    <section className="space-y-3.5">
+      <SectionTitle title={strings.dashboard.wantToLearnTitle} />
       {list.items.length > 0 ? (
         <DashboardShlokaList
           items={list.items}
@@ -214,23 +215,6 @@ function LearningBlock({
         showAction={list.remainingCount > 0}
       />
     </section>
-  );
-}
-
-function SectionHeading({
-  action,
-  title,
-}: {
-  action?: ReactNode;
-  title: string;
-}) {
-  return (
-    <div className="flex min-w-0 items-center justify-between gap-2">
-      <Typography as="h1" variant="h2">
-        {title}
-      </Typography>
-      {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
   );
 }
 
@@ -307,9 +291,9 @@ function LearningEmptyState({
   showSectionTitle?: boolean;
 }) {
   return (
-    <section className="space-y-2.5">
+    <section className="space-y-3.5">
       {showSectionTitle ? (
-        <SectionHeading action={action} title={strings.dashboard.wantToLearnTitle} />
+        <SectionTitle action={action} title={strings.dashboard.wantToLearnTitle} />
       ) : null}
       <EmptyState
         action={<Link to={routePaths.library}>{strings.dashboard.add}</Link>}
@@ -328,10 +312,8 @@ function DashboardStatus({
   title: string;
 }) {
   return (
-    <section className="space-y-5">
-      <Typography variant="h1">
-        {strings.dashboard.title}
-      </Typography>
+    <section className="space-y-3.5">
+      <SectionTitle title={strings.dashboard.title} />
       <StatusCard description={description} title={title} />
     </section>
   );
