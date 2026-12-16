@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -7,6 +8,7 @@ import {
   BottomNavigation,
   EmptyState,
   ScreenLayout,
+  SectionTitle,
   ShlokaCard,
   StatusCard,
   StreakIndicator,
@@ -99,13 +101,15 @@ function DashboardContent() {
 
   return (
     <section className="space-y-6">
-      <StreakIndicator
-        continuedToday={streakQuery.data.continuedToday}
-        days={streakQuery.data.days}
-      />
       {hasPersonalShlokas ? (
         <>
           <ReviewBlock
+            action={
+              <StreakIndicator
+                continuedToday={streakQuery.data.continuedToday}
+                days={streakQuery.data.days}
+              />
+            }
             isExpanded={Boolean(reviewExpansion.data)}
             isExpanding={reviewExpansion.isPending}
             list={reviewList}
@@ -119,28 +123,35 @@ function DashboardContent() {
           />
         </>
       ) : (
-        <LearningEmptyState />
+        <LearningEmptyState
+          action={
+            <StreakIndicator
+              continuedToday={streakQuery.data.continuedToday}
+              days={streakQuery.data.days}
+            />
+          }
+        />
       )}
     </section>
   );
 }
 
 function ReviewBlock({
+  action,
   isExpanded,
   isExpanding,
   list,
   onExpand,
 }: {
+  action?: ReactNode;
   isExpanded: boolean;
   isExpanding: boolean;
   list: ApiTypes.DashboardReviewShlokaListDto;
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-2.5">
-      <Typography variant="h1">
-        {strings.dashboard.reviewTitle}
-      </Typography>
+    <section className="space-y-3.5">
+      <SectionTitle action={action} title={strings.dashboard.reviewTitle} />
       {list.state === "completed" ? (
         <div className="space-y-2.5 rounded-xl bg-green-100 p-4">
           <Typography tone="success" variant="h2">
@@ -185,10 +196,8 @@ function LearningBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-2.5">
-      <Typography variant="h1">
-        {strings.dashboard.wantToLearnTitle}
-      </Typography>
+    <section className="space-y-3.5">
+      <SectionTitle title={strings.dashboard.wantToLearnTitle} />
       {list.items.length > 0 ? (
         <DashboardShlokaList
           items={list.items}
@@ -275,16 +284,16 @@ function ExpansionActionSlot({
 }
 
 function LearningEmptyState({
+  action,
   showSectionTitle = true,
 }: {
+  action?: ReactNode;
   showSectionTitle?: boolean;
 }) {
   return (
-    <section className="space-y-2.5">
+    <section className="space-y-3.5">
       {showSectionTitle ? (
-        <Typography variant="h1">
-          {strings.dashboard.wantToLearnTitle}
-        </Typography>
+        <SectionTitle action={action} title={strings.dashboard.wantToLearnTitle} />
       ) : null}
       <EmptyState
         action={<Link to={routePaths.library}>{strings.dashboard.add}</Link>}
@@ -303,10 +312,8 @@ function DashboardStatus({
   title: string;
 }) {
   return (
-    <section className="space-y-5">
-      <Typography variant="h1">
-        {strings.dashboard.title}
-      </Typography>
+    <section className="space-y-3.5">
+      <SectionTitle title={strings.dashboard.title} />
       <StatusCard description={description} title={title} />
     </section>
   );

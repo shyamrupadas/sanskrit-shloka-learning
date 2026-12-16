@@ -137,7 +137,6 @@ body {
   --component-modal-shadow: 0 -12px 32px var(--shadow-high-color);
   --component-learning-advice-text-line-height: 1.58;
   --component-learning-advice-text-size: 18px;
-  --component-learning-advice-title-size: 22px;
   --component-learning-attempt-state-title-size: 27px;
   --component-learning-attempt-recovery-banner-padding-y: 11px;
   --component-learning-attempt-recovery-banner-text-size: 13px;
@@ -221,9 +220,9 @@ body {
   --success-background: #DCFCE7;
   --success-border: #86EFAC;
   --typography-body-line-height: 1.4;
-  --typography-h1-size: 20px;
-  --typography-h2-size: 18px;
-  --typography-h3-size: 16px;
+  --typography-h1-size: 18px;
+  --typography-h2-size: 16px;
+  --typography-h3-size: 14px;
   --typography-heading-line-height: 1.25;
   --typography-p1-size: 12px;
   --typography-p2-size: 14px;

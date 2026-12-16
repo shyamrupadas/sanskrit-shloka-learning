@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   BottomNavigation,
   ScreenLayout,
+  SectionTitle,
   SettingsRow,
   Typography,
 } from "@/shared/design-system/components";
@@ -58,8 +59,8 @@ export function SettingsPage() {
       contentClassName="px-4 pt-5 pb-8 sm:px-6"
       footer={<BottomNavigation activeSection="settings" fixed={false} />}
     >
-      <section className="min-w-0 space-y-4">
-        <Typography variant="h1">{strings.settings.title}</Typography>
+      <section className="min-w-0 space-y-3.5">
+        <SectionTitle title={strings.settings.title} />
 
         {settingsQuery.isPending ? (
           <StatusCard title={strings.common.loading} />

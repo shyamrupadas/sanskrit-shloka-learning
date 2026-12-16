@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ScreenLayout, Typography } from "@/shared/design-system/components";
+import { PageHeader, ScreenLayout, Typography } from "@/shared/design-system/components";
 import { cn } from "@/shared/lib/utils";
 import { Card } from "@/shared/ui/card";
 
@@ -26,9 +26,7 @@ export function AuthScreen({
               : "rounded-xl border border-border shadow-[var(--shadow-high)]",
           )}
         >
-          <Typography className="text-center" variant="h1">
-            {title}
-          </Typography>
+          <PageHeader title={title} />
           {children}
           <Typography
             className="flex flex-wrap items-center justify-center gap-1.5"

@@ -110,15 +110,15 @@ describe("design token contract", () => {
       sizes: {
         h1: expect.objectContaining({
           source: { name: "typography-h1-size", type: "pencil-variable" },
-          value: 20,
+          value: 18,
         }),
         h2: expect.objectContaining({
           source: { name: "typography-h2-size", type: "pencil-variable" },
-          value: 18,
+          value: 16,
         }),
         h3: expect.objectContaining({
           source: { name: "typography-h3-size", type: "pencil-variable" },
-          value: 16,
+          value: 14,
         }),
         p1: expect.objectContaining({
           source: { name: "typography-p1-size", type: "pencil-variable" },
@@ -180,7 +180,6 @@ describe("design token contract", () => {
     expect(designTokens.components.learningAdvice).toMatchObject({
       textLineHeight: { value: 1.58 },
       textSize: { value: 18 },
-      titleSize: { value: 22 },
     });
     expect(designTokens.components.learningHelper).toMatchObject({
       memoryPromptLineHeight: { value: 1.18 },

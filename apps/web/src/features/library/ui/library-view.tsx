@@ -6,6 +6,7 @@ import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   EmptyState,
   LibraryTabs,
+  SectionTitle,
   ShlokaCard,
   StatusCard,
   Typography,
@@ -24,9 +25,7 @@ import { learnShlokaReturnTo, routePaths } from "@/shared/model/routes";
 export function LibraryView({ model }: { model: LibraryModel }) {
   return (
     <section className="space-y-3.5">
-      <Typography variant="h1">
-        {strings.library.title}
-      </Typography>
+      <SectionTitle title={strings.library.title} />
 
       {model.isLoading ? (
         <StatusCard title={strings.common.loading} />

@@ -22,18 +22,16 @@ export function StreakIndicator({ continuedToday, days }: StreakIndicatorProps) 
   const isMuted = days === 0 || !continuedToday;
 
   return (
-    <div className="flex justify-end">
-      <Link
-        aria-label={`${strings.streak.openLabel}: ${formattedDays}`}
-        className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        to={routePaths.streak}
-      >
-        <StreakIcon muted={isMuted} />
-        <Typography as="span" tone="inherit" variant="h2">
-          {days}
-        </Typography>
-      </Link>
-    </div>
+    <Link
+      aria-label={`${strings.streak.openLabel}: ${formattedDays}`}
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      to={routePaths.streak}
+    >
+      <StreakIcon muted={isMuted} />
+      <Typography as="span" tone="inherit" variant="h2">
+        {days}
+      </Typography>
+    </Link>
   );
 }
 

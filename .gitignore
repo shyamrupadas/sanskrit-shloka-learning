@@ -6,6 +6,7 @@ playwright-report/
 test-results/
 .turbo/
 .pnpm-store/
+.pi/
 .env
 .env.*
 !.env.example

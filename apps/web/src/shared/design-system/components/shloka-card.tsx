@@ -55,8 +55,10 @@ export function ShlokaCard({
           to={openTo}
         >
           <SanskritTypography
+            as="h3"
             className="block break-words [overflow-wrap:anywhere]"
-            variant="h3"
+            variant="p2"
+            weight="bold"
           >
             {title}
           </SanskritTypography>

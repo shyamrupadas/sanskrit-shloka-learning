@@ -5,6 +5,7 @@ import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   SanskritTypography,
+  SectionTitle,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
@@ -56,9 +57,7 @@ export function CatalogView({
         />
       ) : (
         <section className="min-w-0 space-y-3.5">
-          <Typography variant="h2">
-            {strings.admin.catalogListTitle}
-          </Typography>
+          <SectionTitle as="h2" title={strings.admin.catalogListTitle} />
           <div className="min-w-0 space-y-3.5">
             {catalog?.sources.map((source) => (
               <SourceSection key={source.code} source={source} />
