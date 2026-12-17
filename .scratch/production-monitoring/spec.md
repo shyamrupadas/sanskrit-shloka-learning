@@ -39,10 +39,11 @@ HetrixTools locations, а outage подтверждается согласова
 Седьмой monitor представляет общую VDS. На неё устанавливается официальный Linux
 Server Monitoring Agent HetrixTools. Он передаёт штатные resource metrics и статусы
 обязательных процессов; в dashboard настраиваются простые независимые предупреждения
-по disk, RAM, swap и load. Сам heartbeat monitor предупреждает об отсутствии agent
-data; отдельный дублирующий `Agent data warning` не включается. Nginx, SSH и Fail2ban
-включаются в process-based service monitoring. Agent не исправляет состояние сервера,
-не перезапускает сервисы и не меняет тариф.
+по disk, RAM, swap и CPU (load average — по графикам, warning только при подтверждённой
+поддержке). Штатное `Agent data warning` предупреждает об отсутствии agent data;
+отдельный heartbeat monitor не создаётся. Nginx, SSH и Fail2ban включаются в
+process-based service monitoring. Agent не исправляет состояние сервера, не
+перезапускает сервисы и не меняет тариф.
 
 ShlokaHub использует существующие `/health/live` и `/health/ready`; readiness
 подтверждает доступ к Neon и является основным production contract. Sadhana получает
@@ -74,14 +75,14 @@ VDSina сохраняются как отдельный слой для опла
 16. Как оператор, я хочу иметь отдельный monitor для каждого backend, чтобы alert и uptime history однозначно называли неисправный проект.
 17. Как оператор, я хочу различать liveness и readiness каждого backend, чтобы deployment gate не объявлял готовым процесс без работающей базы данных.
 18. Как владелец Sadhana, я хочу единый безопасный health response без диагностических деталей, чтобы monitoring не раскрывал connection strings или внутренние ошибки.
-19. Как оператор, я хочу проверять сайты и backend раз в 10 минут, чтобы использовать самый редкий поддерживаемый HetrixTools uptime interval.
+19. Как оператор, я хочу проверять сайты и backend раз в 10 минут, чтобы сознательно использовать максимальный выбираемый интервал HetrixTools и не создавать лишний трафик проверок.
 20. Как оператор, я хочу получать outage alert после штатных retry внутри ближайшего 10-minute cycle, чтобы не усложнять MVP отдельной задержкой и отсеивать единичный краткий сбой.
 21. Как оператор, я хочу подтверждать внешний outage большинством monitoring locations, чтобы проблема одной точки HetrixTools не объявляла production недоступным.
 22. Как оператор, я хочу видеть использование root filesystem, чтобы журналы или release artifacts не остановили все сайты на общей VDS.
 23. Как оператор, я хочу видеть RAM вместе со swap, чтобы отличать краткий memory spike от устойчивого memory pressure.
 24. Как оператор, я хочу видеть 1-, 5- и 15-minute load average, чтобы устойчивую перегрузку отличать от короткого всплеска.
 25. Как оператор, я хочу получать предупреждение при неработающих Nginx, SSH или Fail2ban, чтобы отказ обязательного host service был виден без ручного входа на VDS.
-26. Как оператор, я хочу, чтобы отдельный heartbeat monitor предупреждал, если Server Agent перестал передавать данные, чтобы падение VDS или агента не выглядело как отсутствие проблем.
+26. Как оператор, я хочу, чтобы штатное предупреждение `Agent data warning` на Server Agent monitor срабатывало, если агент перестал передавать данные, чтобы падение VDS или агента не выглядело как отсутствие проблем.
 27. Как оператор, я хочу видеть resource history в HetrixTools dashboard, чтобы сопоставить инцидент с ростом RAM, swap, load или disk.
 28. Как оператор, я хочу, чтобы agent только наблюдал и сообщал, чтобы monitoring не перезапускал сервисы и не скрывал первопричину.
 29. Как владелец приложений, я хочу держать Server ID и monitor reports приватными, чтобы host metadata не публиковались без отдельного решения.
@@ -101,8 +102,7 @@ VDSina сохраняются как отдельный слой для опла
 - Создаются семь независимых monitor: четыре Website Uptime Monitor для статических
   сайтов, два Website Uptime Monitor для backend readiness и один Server Agent
   Monitor для общей VDS. Monitor не объединяются, так как текущий лимит это позволяет.
-- Все шесть внешних HTTP checks имеют `Checkup Frequency = 10 minutes`. Более частый
-  интервал не включается без отдельного решения.
+- Все шесть внешних HTTP checks имеют `Checkup Frequency = 10 minutes`. Это максимальный выбираемый интервал HetrixTools (поддерживаются 1, 3, 5 и 10 минут; текущие условия Free plan допускают проверки чаще). Более частый интервал не включается без отдельного решения, чтобы снизить шум и число запросов.
 - Все шесть HTTP monitor используют несколько доступных географически раздельных
   locations. `Number of Triggering Locations` остаётся в штатном автоматическом режиме
   большинства `50% + 1`; отдельная тонкая настройка locations для MVP не требуется.
@@ -136,17 +136,26 @@ VDSina сохраняются как отдельный слой для опла
   HetrixTools технических host metadata и resource metrics, описанных официальным
   agent contract; application secrets, environment files и содержимое журналов не
   добавляются как custom variables.
-- Создаётся отдельный Server Agent heartbeat monitor с `Timeout = 600 seconds` и
-  `Grace = 60 seconds`. Это единственный alert об отсутствии agent data; отдельный
-  `Agent data warning` не включается, чтобы не получать дубликаты. Доступность VDS
-  снаружи независимо подтверждают четыре frontend monitor.
+- На Server Agent monitor включается штатное предупреждение `Agent data warning` с
+  порогом 10 минут (600 seconds). Отдельный heartbeat monitor не создаётся: это
+  единственный alert об отсутствии agent data. Доступность VDS снаружи независимо
+  подтверждают четыре frontend monitor.
 - В Server Agent `CheckServices` включается process-based monitoring для `nginx`,
   `sshd` и `fail2ban`. Перед сохранением имена сверяются с реально запущенными
   процессами. Состояние systemd units отдельно проверяется operational smoke-check,
   потому что HetrixTools не является проверкой `systemctl is-active/is-enabled`.
 - Resource warnings являются независимыми ранними MVP-сигналами: root disk usage от
-  70%; RAM usage от 80% в среднем за 15 минут; swap usage от 25% в среднем за 15 минут
-  для существующего swap размером 1 ГБ; 15-minute load average выше `0.7`.
+  70%; RAM usage от 80% в среднем за доступное окно (целевое — 15 минут); swap usage
+  от 25% за то же окно для существующего swap размером 1 ГБ; CPU usage warning от 80%
+  за то же окно. 1-, 5- и 15-minute load average наблюдаются по графикам; отдельный
+  warning по load average включается только если он подтверждённо поддерживается
+  dashboard, иначе не дублируется.
+- 15-минутное averaging window и наличие load average warning проверяются в UI
+  HetrixTools до настройки и фиксируются в runbook. Если 15-минутное окно недоступно,
+  используется максимально близкое доступное значение.
+- Пороги являются стартовыми, а не окончательными: после первых 24 часов наблюдения
+  они сверяются с фактическими `free -m`, `MemAvailable` и swap. Если RAM usage
+  включает reclaimable page cache и даёт ложные срабатывания, порог корректируется.
 - Эти процентные warnings намеренно не воспроизводят составное baseline-условие
   `MemAvailable < 200 MiB` **и** `swap > 256 MiB` в трёх последовательных проверках.
   Любой warning означает только начало ручной диагностики по действующему runbook,
@@ -232,8 +241,10 @@ VDSina сохраняются как отдельный слой для опла
   30-минутной задержки нет; краткий сбой отсеивается только retry и большинством
   locations.
 - HetrixTools uptime monitor поддерживает checkup frequencies 1, 3, 5 и 10 минут;
-  10 минут — самый редкий доступный вариант. Alert delay не уменьшает число запросов,
-  а только откладывает notification.
+  10 минут — максимальный (самый длинный) выбираемый интервал. Текущие условия Free
+  plan допускают проверки чаще, вплоть до 1 минуты; 10-минутный интервал выбран для
+  снижения шума и числа запросов. Alert delay не уменьшает число запросов, а только
+  откладывает notification.
 - Server Agent локально снимает samples чаще, чем раз в минуту, и передаёт агрегированные
   resource data сервису. Это принятый компромисс ради готовых графиков и warnings;
   увеличение collection interval выше официально рекомендуемого значения запрещено.
@@ -244,8 +255,8 @@ VDSina сохраняются как отдельный слой для опла
   Поэтому reports private, custom log/config collection не включается, а Server ID
   рассматривается как secret.
 - HetrixTools даёт отдельные графики и warnings по ресурсам, но не заменяет ручную
-  диагностику. При disk/RAM/swap/load/service alert оператор сверяет абсолютные
-  значения и journal с `docs/operations/vds-security-resource-baseline.md`.
+  диагностику. При disk/RAM/swap/CPU/service alert оператор сверяет абсолютные
+  значения, load average и journal с `docs/operations/vds-security-resource-baseline.md`.
 - Первым шагом масштабирования остаётся upgrade существующей VDS до 2 ГБ RAM / 50 ГБ
   диска только по действующим измеримым признакам: disk минимум 80% или free меньше
   1,5 ГБ после безопасной очистки, любой подтверждённый OOM, swap устойчиво больше
