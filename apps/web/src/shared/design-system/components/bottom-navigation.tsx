@@ -128,7 +128,7 @@ function getItemClassName(isActive: boolean) {
   return cn(
     "h-full w-full min-w-0 flex-col gap-[var(--component-bottom-nav-item-gap)] rounded-[var(--component-bottom-nav-item-radius)] border-0 bg-transparent p-0 text-[length:var(--component-bottom-nav-label-size)] leading-tight shadow-none hover:bg-transparent active:translate-y-0 disabled:opacity-100",
     isActive
-      ? "font-semibold text-primary hover:text-primary"
+      ? "font-medium text-primary hover:text-primary"
       : "font-medium text-muted-foreground hover:text-muted-foreground",
   );
 }

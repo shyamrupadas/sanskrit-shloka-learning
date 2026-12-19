@@ -30,7 +30,9 @@ export function ModalContent({
           className,
         )}
       >
-        <div aria-hidden="true" className="mx-auto mb-[var(--component-modal-handle-gap)] h-1 w-[var(--component-modal-handle-width)] rounded-full bg-[var(--border-strong)] md:hidden" />
+        <div aria-hidden="true" className="mb-[var(--component-modal-handle-gap)] flex h-2 items-center justify-center md:hidden">
+          <span className="h-1 w-[var(--component-modal-handle-width)] rounded-full bg-[var(--border-strong)]" />
+        </div>
         {children}
       </Dialog.Content>
     </Dialog.Portal>

@@ -23,13 +23,13 @@ export function AuthScreen({
             "w-full max-w-[350px] gap-4.5 overflow-visible bg-card px-6 py-6 ring-0",
             variant === "register"
               ? "rounded-[28px] border-0 pb-7 shadow-none"
-              : "rounded-xl border border-border shadow-[var(--shadow-high)]",
+              : "rounded-xl border border-border shadow-none",
           )}
         >
           <PageHeader title={title} />
           {children}
           <Typography
-            className="flex flex-wrap items-center justify-center gap-1.5"
+            className="flex flex-wrap items-center justify-center gap-[5px]"
             tone="muted"
             variant="p2"
           >

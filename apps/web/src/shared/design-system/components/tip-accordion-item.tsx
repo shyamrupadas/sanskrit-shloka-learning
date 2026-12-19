@@ -19,7 +19,7 @@ export function TipAccordionItem({
   const Indicator = isExpanded ? ChevronDown : ChevronRight;
 
   return (
-    <article className="rounded-xl border bg-card p-[var(--component-card-padding)] [border-color:var(--component-tip-accordion-border)]">
+    <article className="flex flex-col gap-2.5 rounded-xl border bg-card p-[var(--component-card-padding)] [border-color:var(--component-tip-accordion-border)]">
       <button
         aria-controls={contentId}
         aria-expanded={isExpanded}
@@ -27,9 +27,13 @@ export function TipAccordionItem({
         onClick={() => setIsExpanded((current) => !current)}
         type="button"
       >
-        <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-base leading-[var(--typography-heading-line-height)] font-bold">
+        <Typography
+          as="span"
+          className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"
+          variant="h3"
+        >
           {title}
-        </span>
+        </Typography>
         <Indicator
           aria-hidden="true"
           className="size-5 shrink-0 text-muted-foreground"
@@ -37,7 +41,7 @@ export function TipAccordionItem({
       </button>
       {isExpanded ? (
         <Typography
-          className="mt-2.5 whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+          className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
           id={contentId}
           tone="muted"
           variant="p2"

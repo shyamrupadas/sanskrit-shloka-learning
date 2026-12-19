@@ -316,7 +316,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
         </Typography>
       )}
 
-      <article className="space-y-3.5 rounded-xl border border-border bg-card p-[18px] shadow-[var(--shadow-low)]">
+      <article className="space-y-3.5 rounded-xl border border-border bg-card p-[18px]">
         <SanskritTypography
           as="h2"
           className="break-words [overflow-wrap:anywhere]"
@@ -432,7 +432,7 @@ function CompletedReview({
       }
     >
       <div className="min-w-0 space-y-6">
-        <div className="flex size-[60px] items-center justify-center rounded-full bg-green-100 text-green-700">
+        <div className="flex size-[60px] items-center justify-center rounded-full bg-[var(--success-background)] text-success">
           <Check aria-hidden="true" className="size-7" />
         </div>
 

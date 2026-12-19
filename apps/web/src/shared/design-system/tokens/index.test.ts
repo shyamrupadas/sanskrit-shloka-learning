@@ -278,15 +278,15 @@ describe("design token contract", () => {
       sizes: {
         h1: expect.objectContaining({
           source: { name: "typography-h1-size", type: "pencil-variable" },
-          value: 18,
+          value: 24,
         }),
         h2: expect.objectContaining({
           source: { name: "typography-h2-size", type: "pencil-variable" },
-          value: 16,
+          value: 18,
         }),
         h3: expect.objectContaining({
           source: { name: "typography-h3-size", type: "pencil-variable" },
-          value: 14,
+          value: 16,
         }),
         p1: expect.objectContaining({
           source: { name: "typography-p1-size", type: "pencil-variable" },
@@ -294,15 +294,15 @@ describe("design token contract", () => {
         }),
         p2: expect.objectContaining({
           source: { name: "typography-p2-size", type: "pencil-variable" },
-          value: 14,
+          value: 15,
         }),
         p3: expect.objectContaining({
           source: { name: "typography-p3-size", type: "pencil-variable" },
-          value: 16,
+          value: 17,
         }),
         p4: expect.objectContaining({
           source: { name: "typography-p4-size", type: "pencil-variable" },
-          value: 20,
+          value: 22,
         }),
       },
       weights: {
@@ -336,13 +336,13 @@ describe("design token contract", () => {
     });
     expect(designTokens.components.tabs.labelSize).toMatchObject({
       cssVariable: "--component-tab-label-size",
-      source: { name: "type-caption-size", type: "pencil-variable" },
-      value: 12,
+      source: { name: "component-tab-label-size", type: "source-value" },
+      value: 14,
     });
     expect(designTokens.components.learningAttempt).toMatchObject({
       recoveryBannerPaddingY: { value: 11 },
       recoveryBannerTextSize: { value: 13 },
-      stateTitleSize: { value: 27 },
+      stateTitleSize: { value: 28 },
       titleLineHeight: { value: 1.18 },
     });
     expect(designTokens.components.learningAdvice).toMatchObject({

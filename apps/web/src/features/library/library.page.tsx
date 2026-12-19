@@ -17,7 +17,7 @@ export function LibraryPage({
 
   return (
     <ScreenLayout
-      contentClassName="px-4 pt-5 pb-8 sm:px-6"
+      contentClassName="px-5 pt-3 pb-5 sm:px-6"
       footer={<BottomNavigation activeSection="library" fixed={false} />}
     >
       <LibraryView model={model} />

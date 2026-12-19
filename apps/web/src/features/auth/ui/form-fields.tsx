@@ -88,10 +88,10 @@ export function PasswordVisibilityToggle({
   onCheckedChange: (checked: boolean) => void;
 }) {
   return (
-    <Label className="w-fit gap-2.5 font-normal text-muted-foreground">
+    <Label className="w-fit gap-2.25 font-normal text-muted-foreground">
       <input
         checked={checked}
-        className="size-4.5 rounded border-border accent-primary"
+        className="size-4.5 rounded-[5px] border-[color:var(--border-strong)] accent-primary"
         onChange={(event) => onCheckedChange(event.currentTarget.checked)}
         type="checkbox"
       />

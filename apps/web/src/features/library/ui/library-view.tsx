@@ -24,7 +24,7 @@ import { learnShlokaReturnTo, routePaths } from "@/shared/model/routes";
 
 export function LibraryView({ model }: { model: LibraryModel }) {
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-5">
       <SectionTitle title={strings.library.title} />
 
       {model.isLoading ? (
@@ -90,7 +90,7 @@ function LibraryTabPanel({
     tab.id === "all" && shlokas.length > 0 && visibleShlokas.length === 0;
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-5">
       {tab.id === "all" && shlokas.length > 0 ? (
         <div className="relative">
           <label className="sr-only" htmlFor="library-search">
@@ -116,7 +116,7 @@ function LibraryTabPanel({
         </Typography>
       ) : null}
       {visibleShlokas.length > 0 ? (
-        <div className="space-y-2.5">
+        <div>
           {visibleShlokas.map((shloka) => (
             <LibraryShlokaCard
               isUpdating={updatingShlokaCode === shloka.code}

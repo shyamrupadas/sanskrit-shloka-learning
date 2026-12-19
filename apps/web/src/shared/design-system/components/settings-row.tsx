@@ -32,7 +32,7 @@ export function SettingsRow({
   const isFillAction = actionLayout === "fill";
 
   return (
-    <section className="flex min-w-0 flex-col gap-[var(--component-settings-row-gap)] rounded-[var(--component-settings-row-radius)] border border-border bg-card p-[var(--component-settings-row-padding)] text-card-foreground shadow-[var(--shadow-low)]">
+    <section className="flex min-w-0 flex-col gap-[var(--component-settings-row-gap)] rounded-[var(--component-settings-row-radius)] border border-border bg-card p-[var(--component-settings-row-padding)] text-card-foreground">
       <div
         className={cn(
           "flex min-w-0 items-center justify-between gap-[var(--component-settings-row-gap)]",

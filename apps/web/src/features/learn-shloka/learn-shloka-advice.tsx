@@ -70,7 +70,7 @@ export function LearnShlokaAdviceDialog({
     <Dialog.Root onOpenChange={(open) => { if (open) void loadTips(); }}>
       <Dialog.Trigger asChild>
         <button
-          className="justify-self-end rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
+          className="justify-self-end rounded-sm text-[18px] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
           disabled={disabled}
           type="button"
         >
@@ -132,7 +132,7 @@ export function LearnShlokaAdviceDialog({
         <div className="mt-4 space-y-[9px]">
           {tip || failed ? (
             <Button
-            className={`h-[52px] w-full text-[15px] ${failed ? "" : "text-primary"} disabled:bg-[var(--disabled-background)] disabled:text-[var(--disabled-foreground)] disabled:opacity-70`}
+            className={`h-[52px] w-full text-[16px] font-semibold ${failed ? "" : "text-primary"} disabled:bg-[var(--disabled-background)] disabled:text-[var(--disabled-foreground)] disabled:opacity-70`}
             disabled={!failed && !hasAnotherTip}
             onClick={() => {
               if (failed) { void loadTips(); return; }
@@ -152,7 +152,7 @@ export function LearnShlokaAdviceDialog({
           ) : null}
           <Button
             asChild
-            className="h-10 w-full text-sm font-bold"
+            className="h-11 w-full text-[18px] font-medium text-primary"
             variant="link"
           >
             <Link to={routePaths.learning}>

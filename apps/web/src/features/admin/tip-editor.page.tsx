@@ -82,11 +82,11 @@ function TipForm({ tip }: { tip?: ApiTypes.LearningTipDto }) {
     <form className="space-y-5" noValidate onSubmit={submit}>
       <div className="space-y-2">
         <Label className="leading-[1.25]" htmlFor="tip-title">{strings.adminTips.title}</Label>
-        <Input aria-describedby="tip-title-count tip-title-error" aria-invalid={submitted && !!titleError} className="h-11 rounded-lg bg-card px-3 text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]" disabled={mutation.isPending} id="tip-title" onChange={(event) => setTitle(event.target.value)} placeholder={strings.adminTips.titlePlaceholder} required value={title} />
+        <Input aria-describedby="tip-title-count tip-title-error" aria-invalid={submitted && !!titleError} className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]" disabled={mutation.isPending} id="tip-title" onChange={(event) => setTitle(event.target.value)} placeholder={strings.adminTips.titlePlaceholder} required value={title} />
         <Typography id="tip-title-count" tone="muted" variant="p1">{[...title].length} / 120</Typography>
         {submitted && titleError ? <Typography id="tip-title-error" tone="danger" variant="p1">{titleError}</Typography> : null}
         <Label className="leading-[1.25]" htmlFor="tip-text">{strings.adminTips.text}</Label>
-        <Textarea aria-describedby="tip-text-count tip-text-error" aria-invalid={submitted && !!textError} className="min-h-60 resize-none rounded-lg bg-card p-3 text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)] [overflow-wrap:anywhere]" disabled={mutation.isPending} id="tip-text" onChange={(event) => setText(event.target.value)} placeholder={strings.adminTips.textPlaceholder} required value={text} />
+        <Textarea aria-describedby="tip-text-count tip-text-error" aria-invalid={submitted && !!textError} className="min-h-60 resize-none rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)] [overflow-wrap:anywhere]" disabled={mutation.isPending} id="tip-text" onChange={(event) => setText(event.target.value)} placeholder={strings.adminTips.textPlaceholder} required value={text} />
         <Typography id="tip-text-count" tone="muted" variant="p1">{[...text].length} / 2000</Typography>
         {submitted && textError ? <Typography id="tip-text-error" tone="danger" variant="p1">{textError}</Typography> : null}
       </div>

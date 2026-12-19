@@ -7,7 +7,7 @@ import {
 } from "@/shared/model/routes";
 import { Button } from "@/shared/ui/button";
 
-import { SanskritTypography } from "./typography";
+import { SanskritTypography, Typography } from "./typography";
 
 export type ShlokaCardAction = {
   disabled?: boolean | undefined;
@@ -45,27 +45,40 @@ export function ShlokaCard({
   return (
     <article
       aria-label={title}
-      className="flex min-w-0 flex-col gap-[var(--component-card-gap)] rounded-xl border border-border bg-card p-[var(--component-card-padding)] text-card-foreground shadow-[var(--shadow-low)]"
+      className="flex min-w-0 flex-col border-b border-border bg-card text-card-foreground"
     >
-      <div className="flex min-w-0 items-center gap-[var(--component-card-gap)]">
-        <Link
-          className="min-w-0 flex-1 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          params={{ shlokaCode }}
-          {...searchProps}
-          to={openTo}
-        >
-          <SanskritTypography
-            as="h3"
-            className="block break-words [overflow-wrap:anywhere]"
-            variant="p2"
-            weight="bold"
+      <div className="flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-padding)]">
+        <div className="min-w-0 flex-1">
+          <Link
+            aria-label={title}
+            className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            params={{ shlokaCode }}
+            {...searchProps}
+            to={openTo}
           >
-            {title}
-          </SanskritTypography>
-        </Link>
+            <SanskritTypography
+              as="h3"
+              className="block break-words [overflow-wrap:anywhere]"
+              variant="h2"
+              weight="medium"
+            >
+              {title}
+            </SanskritTypography>
+          </Link>
+          {status ? (
+            <Typography
+              aria-label={`Статус: ${status}`}
+              className="mt-0.5"
+              tone="muted"
+              variant="p2"
+            >
+              {status}
+            </Typography>
+          ) : null}
+        </div>
         <Link
           aria-label={openLabel}
-          className="flex size-[var(--component-card-indicator-size)] shrink-0 items-center justify-center rounded-full text-primary outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex size-[var(--component-card-indicator-size)] shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-tertiary)] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
           params={{ shlokaCode }}
           {...searchProps}
           to={openTo}
@@ -74,37 +87,31 @@ export function ShlokaCard({
         </Link>
       </div>
 
-      {status || actions.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {status ? (
-            <span
-              aria-label={`Статус: ${status}`}
-              className="w-fit rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground"
-            >
-              {status}
-            </span>
-          ) : null}
-          {actions.length > 0 ? (
-            <div className="ml-auto flex flex-wrap justify-end gap-2">
-              {actions.map((action) => {
-                const ActionIcon = action.Icon;
+      {actions.length > 0 ? (
+        <div className="flex flex-wrap justify-end gap-[var(--space-2)] pb-[var(--space-3)]">
+          {actions.map((action) => {
+            const ActionIcon = action.Icon;
 
-                return (
-                  <Button
-                    className="h-9 px-3"
-                    disabled={action.disabled}
-                    key={action.label}
-                    onClick={action.onClick}
-                    type="button"
-                    variant={action.variant ?? "outline"}
-                  >
-                    {ActionIcon ? <ActionIcon aria-hidden="true" /> : null}
-                    {action.label}
-                  </Button>
-                );
-              })}
-            </div>
-          ) : null}
+            return (
+              <Button
+                className={
+                  action.variant === "outline"
+                    ? "h-9 border-transparent bg-transparent px-2 text-[length:var(--button-font-size)] font-medium text-secondary hover:bg-muted"
+                    : "h-11 px-4 text-[length:var(--button-font-size)] font-semibold"
+                }
+                disabled={action.disabled}
+                key={action.label}
+                onClick={action.onClick}
+                type="button"
+                variant={action.variant ?? "outline"}
+              >
+                {ActionIcon ? (
+                  <ActionIcon aria-hidden="true" className="size-4" />
+                ) : null}
+                {action.label}
+              </Button>
+            );
+          })}
         </div>
       ) : null}
     </article>

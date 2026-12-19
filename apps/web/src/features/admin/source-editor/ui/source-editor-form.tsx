@@ -110,11 +110,11 @@ function StructureField<TRequest>({
       >
         <TabsList
           aria-label={strings.admin.structure}
-          className="h-[var(--component-tab-height)] w-full rounded-full bg-muted p-1"
+          className="flex h-[var(--component-tab-height)] w-full items-center justify-start gap-1 rounded-none bg-transparent p-0 px-1"
         >
           {structureTabs.map((tab) => (
             <TabsTrigger
-              className="min-w-0 rounded-full px-1 text-[length:var(--component-tab-label-size)] font-semibold text-muted-foreground data-active:bg-card data-active:font-bold data-active:text-foreground data-active:shadow-[var(--shadow-low)]"
+              className="h-9 min-w-0 flex-none rounded-full border-0 px-2.5 text-[length:var(--component-tab-label-size)] font-medium text-muted-foreground shadow-none after:hidden hover:text-muted-foreground data-active:bg-accent data-active:font-semibold data-active:text-accent-foreground data-active:shadow-none"
               key={tab.value}
               value={tab.value}
             >

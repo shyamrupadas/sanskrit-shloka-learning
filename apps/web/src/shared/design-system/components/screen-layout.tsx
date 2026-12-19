@@ -34,7 +34,7 @@ export function ScreenLayout({
           {children}
         </div>
         {footer ? (
-          <footer className="shrink-0 bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--component-bottom-nav-shadow)]">
+          <footer className="shrink-0 bg-background pb-[env(safe-area-inset-bottom)] shadow-[var(--component-bottom-nav-shadow)]">
             {footer}
           </footer>
         ) : null}

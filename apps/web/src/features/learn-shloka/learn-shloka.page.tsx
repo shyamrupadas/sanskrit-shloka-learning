@@ -271,9 +271,9 @@ export function LearnShlokaPage({
     <ScreenLayout
       contentClassName="px-5 pt-6 pb-4"
       footer={
-        <div className="space-y-2.5 px-5 py-3">
+        <div className="flex flex-col items-center gap-3.5 px-5 pt-4 pb-5">
           <Button
-            className="h-[52px] w-full text-[16px] font-bold"
+            className="h-14 w-full text-[16px] font-semibold"
             disabled={actionsDisabled}
             onClick={
               completionRecovery === "unknown"
@@ -288,7 +288,7 @@ export function LearnShlokaPage({
             {completionAction}
           </Button>
           <Button
-            className="h-[52px] w-full text-[15px] text-primary"
+            className="h-12 w-[144px] text-[16px] font-semibold text-primary"
             disabled={actionsDisabled}
             onClick={() => {
               setHelperState({
@@ -464,7 +464,7 @@ function LearnShlokaHelper({
         <>
           <header className="grid h-[52px] grid-cols-[100px_1fr_100px] items-center px-5">
             <button
-              className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-fit rounded-sm text-[18px] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
               onClick={onReturn}
               type="button"
             >
@@ -474,7 +474,7 @@ function LearnShlokaHelper({
               as="h1"
               className="text-center"
               id="learn-shloka-helper-title"
-              variant="p2"
+              variant="h2"
               weight="bold"
             >
               {strings.learnShloka.helper}
@@ -562,16 +562,16 @@ function LearnShlokaHeader({
   onCancel: () => void;
 }) {
   return (
-    <header className="grid h-[52px] shrink-0 grid-cols-[100px_1fr_100px] items-center border-b border-border px-5">
+    <header className="grid h-[52px] shrink-0 grid-cols-[110px_1fr_110px] items-center px-5">
       <button
-        className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
+        className="w-fit rounded-sm text-[18px] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
         disabled={actionsDisabled}
         onClick={onCancel}
         type="button"
       >
         {strings.learnShloka.cancel}
       </button>
-      <Typography as="span" className="text-center" variant="p2" weight="bold">
+      <Typography as="span" className="text-center" variant="h2" weight="bold">
         {strings.learnShloka.title}
       </Typography>
       {adviceShlokaCode ? (
@@ -638,7 +638,7 @@ function LearnShlokaLoadError({
       }
       role="alert"
     >
-      <div className="flex size-[58px] items-center justify-center rounded-2xl bg-red-100">
+      <div className="flex size-[58px] items-center justify-center rounded-2xl bg-[var(--danger-background)]">
         <Typography
           as="span"
           style={attemptStateTitleTypography}
@@ -671,7 +671,7 @@ function LearnShlokaStatusGuard({ onReturn }: { onReturn: () => void }) {
       }
       role="status"
     >
-      <div className="flex size-[58px] items-center justify-center rounded-2xl bg-green-100">
+      <div className="flex size-[58px] items-center justify-center rounded-2xl bg-[var(--success-background)]">
         <Typography
           as="span"
           style={attemptStateTitleTypography}
@@ -718,7 +718,7 @@ function CompletedLearning({
       }
     >
       <div className="min-w-0 space-y-6">
-        <div className="flex size-[60px] items-center justify-center rounded-full bg-green-100 text-green-700">
+        <div className="flex size-[60px] items-center justify-center rounded-full bg-[var(--success-background)] text-success">
           <Check aria-hidden="true" className="size-7" />
         </div>
 

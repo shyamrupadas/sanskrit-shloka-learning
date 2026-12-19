@@ -436,32 +436,32 @@ export const designTokens = {
         }),
       },
       sizes: {
-        h1: fromPencil(18, "typography-h1-size", {
-          cssValue: px(18),
+        h1: fromPencil(24, "typography-h1-size", {
+          cssValue: px(24),
           cssVariable: "--typography-h1-size",
         }),
-        h2: fromPencil(16, "typography-h2-size", {
-          cssValue: px(16),
+        h2: fromPencil(18, "typography-h2-size", {
+          cssValue: px(18),
           cssVariable: "--typography-h2-size",
         }),
-        h3: fromPencil(14, "typography-h3-size", {
-          cssValue: px(14),
+        h3: fromPencil(16, "typography-h3-size", {
+          cssValue: px(16),
           cssVariable: "--typography-h3-size",
         }),
         p1: fromPencil(12, "typography-p1-size", {
           cssValue: px(12),
           cssVariable: "--typography-p1-size",
         }),
-        p2: fromPencil(14, "typography-p2-size", {
-          cssValue: px(14),
+        p2: fromPencil(15, "typography-p2-size", {
+          cssValue: px(15),
           cssVariable: "--typography-p2-size",
         }),
-        p3: fromPencil(16, "typography-p3-size", {
-          cssValue: px(16),
+        p3: fromPencil(17, "typography-p3-size", {
+          cssValue: px(17),
           cssVariable: "--typography-p3-size",
         }),
-        p4: fromPencil(20, "typography-p4-size", {
-          cssValue: px(20),
+        p4: fromPencil(22, "typography-p4-size", {
+          cssValue: px(22),
           cssVariable: "--typography-p4-size",
         }),
       },
@@ -629,11 +629,11 @@ export const designTokens = {
     },
     bottomNavigation: {
       background: fromPencilColorAlias(
-        "color-surface-elevated",
+        "color-bg",
         "--component-bottom-nav-background",
       ),
       border: fromPencilColorAlias(
-        "color-transparent",
+        "color-border",
         "--component-bottom-nav-border",
       ),
       gap: fromSource(
@@ -667,16 +667,16 @@ export const designTokens = {
         cssVariable: "--component-bottom-nav-item-radius",
       }),
       labelSize: fromSource(
-        11,
+        12,
         "component-bottom-nav-label-size",
         "Label size measured from Product / Bottom Navigation (S7Pta); Pencil has no named component variable for this value.",
         {
-          cssValue: px(11),
+          cssValue: px(12),
           cssVariable: "--component-bottom-nav-label-size",
         },
       ),
       padding: fromSource(
-        "6px 0",
+        "8px 0",
         "component-bottom-nav-padding",
         "Container padding measured from Product / Bottom Navigation (S7Pta); Pencil has no named variable for this value.",
         {
@@ -688,9 +688,9 @@ export const designTokens = {
         cssVariable: "--component-bottom-nav-radius",
       }),
       shadow: fromSource(
-        "0 -4px 16px 0 var(--shadow-mid-color)",
+        "none",
         "component-bottom-nav-shadow",
-        "Shadow geometry from Product / Bottom Navigation (S7Pta) paired with Pencil shadow-mid-color.",
+        "Product / Bottom Navigation (S7Pta) uses no shadow in Minimalism.",
         { cssVariable: "--component-bottom-nav-shadow" },
       ),
       width: fromPencil(390, "component-bottom-nav-width", {
@@ -700,39 +700,42 @@ export const designTokens = {
     },
     button: {
       fontLg: fromPencil(16, "button-font-lg"),
-      fontMd: fromPencil(15, "button-font-md", {
-        cssValue: px(15),
+      fontMd: fromPencil(16, "button-font-md", {
+        cssValue: px(16),
         cssVariable: "--button-font-size",
       }),
       fontSm: fromPencil(14, "button-font-sm"),
       heightLg: fromPencil(52, "button-lg-height"),
-      heightMd: fromPencil(44, "button-md-height", {
-        cssValue: px(44),
+      heightMd: fromPencil(48, "button-md-height", {
+        cssValue: px(48),
         cssVariable: "--button-height",
       }),
       heightSm: fromPencil(36, "button-sm-height"),
       primaryBg: fromPencilColor("color-brand"),
       primaryFg: fromPencilColor("color-text-inverse"),
-      radius: fromPencil(8, "button-radius"),
+      radius: fromPencil(10, "button-radius", {
+        cssValue: px(10),
+        cssVariable: "--button-radius",
+      }),
       secondaryBg: fromPencilColor("color-surface-elevated"),
       secondaryFg: fromPencilColor("color-brand"),
     },
     card: {
       gap: fromSource(
-        10,
+        8,
         "component-card-gap",
-        "Content gap measured from Product / Shloka Card (Vzs9b); Pencil has no named variable for this value.",
+        "Content gap measured from Product / Shloka Row (Vzs9b); Pencil has no named variable for this value.",
         {
-          cssValue: px(10),
+          cssValue: px(8),
           cssVariable: "--component-card-gap",
         },
       ),
       indicatorSize: fromSource(
-        22,
+        20,
         "component-card-indicator-size",
-        "Chevron size measured from Product / Shloka Card (Vzs9b); Pencil has no named variable for this value.",
+        "Chevron size measured from Product / Shloka Row (Vzs9b); Pencil has no named variable for this value.",
         {
-          cssValue: px(22),
+          cssValue: px(20),
           cssVariable: "--component-card-indicator-size",
         },
       ),
@@ -740,7 +743,7 @@ export const designTokens = {
         cssValue: px(14),
         cssVariable: "--component-card-padding",
       }),
-      width: fromPencil(342, "component-card-width"),
+      width: fromPencil(390, "component-card-width"),
     },
     emptyState: {
       iconSize: fromPencil(42, "component-empty-icon-size", {
@@ -756,16 +759,16 @@ export const designTokens = {
       background: fromPencilColor("color-surface-elevated"),
       border: fromPencilColor("color-border"),
       focusBorder: fromPencilColor("color-brand"),
-      heightMd: fromPencil(44, "input-height-md", {
-        cssValue: px(44),
+      heightMd: fromPencil(48, "input-height-md", {
+        cssValue: px(48),
         cssVariable: "--input-height",
       }),
       paddingX: fromPencil(12, "input-padding-x", {
         cssValue: px(12),
         cssVariable: "--input-padding-x",
       }),
-      radius: fromPencil(8, "input-radius", {
-        cssValue: px(8),
+      radius: fromPencil(10, "input-radius", {
+        cssValue: px(10),
         cssVariable: "--input-radius",
       }),
       textSize: fromPencil(15, "input-text-size", {
@@ -820,11 +823,11 @@ export const designTokens = {
         },
       ),
       handleGap: fromSource(
-        18,
+        16,
         "component-modal-handle-gap",
-        "Existing mobile handle-to-header spacing retained when extracting the shared modal.",
+        "Handle-to-content spacing measured from Product / Modal (uGuRM).",
         {
-          cssValue: px(18),
+          cssValue: px(16),
           cssVariable: "--component-modal-handle-gap",
         },
       ),
@@ -877,11 +880,11 @@ export const designTokens = {
         },
       ),
       stateTitleSize: fromSource(
-        27,
+        28,
         "component-learning-attempt-state-title-size",
-        "State title and symbol size measured from Заучивание — ошибка загрузки (Z3V3cv) and Заучивание — status guard (oLEhU); Pencil has no named component variable for this value.",
+        "State title and symbol size measured from Заучивание — ошибка загрузки (Z3V3cv) and Заучивание — status guard (oLEhU); Pencil learning-title-size is 28.",
         {
-          cssValue: px(27),
+          cssValue: px(28),
           cssVariable: "--component-learning-attempt-state-title-size",
         },
       ),
@@ -993,14 +996,19 @@ export const designTokens = {
       }),
     },
     tabs: {
-      height: fromPencil(42, "component-tab-height", {
-        cssValue: px(42),
+      height: fromPencil(40, "component-tab-height", {
+        cssValue: px(40),
         cssVariable: "--component-tab-height",
       }),
-      labelSize: fromPencil(12, "type-caption-size", {
-        cssValue: px(12),
-        cssVariable: "--component-tab-label-size",
-      }),
+      labelSize: fromSource(
+        14,
+        "component-tab-label-size",
+        "Tab label size measured from Product / Tabs / Library (T8Ktz7); Pencil has no named variable for this value.",
+        {
+          cssValue: px(14),
+          cssVariable: "--component-tab-label-size",
+        },
+      ),
     },
   },
 } as const;

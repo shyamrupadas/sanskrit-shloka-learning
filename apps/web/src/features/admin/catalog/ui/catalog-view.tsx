@@ -56,7 +56,7 @@ export function CatalogView({
           title={strings.common.error}
         />
       ) : (
-        <section className="min-w-0 space-y-3.5">
+        <section className="min-w-0 space-y-5">
           <SectionTitle as="h2" title={strings.admin.catalogListTitle} />
           <div className="min-w-0 space-y-3.5">
             {catalog?.sources.map((source) => (
@@ -79,7 +79,7 @@ function AdminActionLink({
   return (
     <Button
       asChild
-      className="h-14 w-full justify-between rounded-xl border-border bg-card px-3.5 text-base font-bold text-foreground shadow-[var(--shadow-low)] hover:bg-muted"
+      className="h-14 w-full justify-between rounded-xl border-border bg-card px-3.5 text-base font-bold text-foreground shadow-none hover:bg-muted"
       variant="outline"
     >
       <Link to={to}>
@@ -103,7 +103,7 @@ function SourceSection({
 }) {
   return (
     <section className="min-w-0 space-y-2">
-      <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-[var(--shadow-low)]">
+      <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-card-foreground">
         <div className="min-w-0 space-y-1">
           <SanskritTypography
             className="break-words [overflow-wrap:anywhere]"
@@ -139,7 +139,7 @@ function SourceSection({
         <div className="min-w-0 space-y-2 pl-4.5">
           {source.shlokas.map((shloka) => (
             <div
-              className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-[var(--shadow-low)]"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
               key={shloka.code}
             >
               <div className="min-w-0 flex-1 space-y-1">

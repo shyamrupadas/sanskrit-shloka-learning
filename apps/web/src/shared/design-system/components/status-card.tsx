@@ -9,7 +9,7 @@ export type StatusCardProps = {
 
 export function StatusCard({ description, title }: StatusCardProps) {
   return (
-    <Card className="rounded-lg">
+    <Card className="rounded-xl">
       <CardHeader>
         <Typography as="div" variant="h3">
           {title}

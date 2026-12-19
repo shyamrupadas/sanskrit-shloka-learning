@@ -58,10 +58,10 @@ export function SettingsPage() {
 
   return (
     <ScreenLayout
-      contentClassName="px-4 pt-5 pb-8 sm:px-6"
+      contentClassName="px-5 pt-3 pb-5 sm:px-6"
       footer={<BottomNavigation activeSection="settings" fixed={false} />}
     >
-      <section className="min-w-0 space-y-3.5">
+      <section className="min-w-0 space-y-4">
         <SectionTitle title={strings.settings.title} />
 
         {settingsQuery.isPending ? (
@@ -77,15 +77,15 @@ export function SettingsPage() {
         ) : (
           <SettingsRow
             action={
-              <div className="flex h-7 w-12 items-center justify-center">
+              <div className="flex items-center justify-center">
                 <Switch
                   aria-labelledby="hard-mode-title"
                   checked={hardMode}
-                  className="scale-150"
                   disabled={settingsMutation.isPending}
                   onCheckedChange={(checked) =>
                     settingsMutation.mutate({ hardMode: checked })
                   }
+                  size="lg"
                 />
               </div>
             }

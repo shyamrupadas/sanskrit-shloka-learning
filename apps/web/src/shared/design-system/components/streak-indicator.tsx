@@ -24,11 +24,16 @@ export function StreakIndicator({ continuedToday, days }: StreakIndicatorProps) 
   return (
     <Link
       aria-label={`${strings.streak.openLabel}: ${formattedDays}`}
-      className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className={cn(
+        "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-full px-3 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        isMuted
+          ? "bg-muted text-muted-foreground"
+          : "bg-accent text-primary",
+      )}
       to={routePaths.streak}
     >
       <StreakIcon muted={isMuted} />
-      <Typography as="span" tone="inherit" variant="h2">
+      <Typography as="span" tone="inherit" variant="h3" weight="bold">
         {days}
       </Typography>
     </Link>
@@ -44,11 +49,13 @@ export function StreakIcon({
       aria-hidden="true"
       className={cn(
         "flex shrink-0 items-center justify-center",
-        size === "hero" ? "size-16" : "size-7",
-        muted ? "text-[var(--disabled-foreground)]" : "text-primary",
+        size === "hero" ? "size-16" : "size-4.5",
+        muted
+          ? "text-[color:var(--color-text-tertiary)]"
+          : "text-primary",
       )}
     >
-      <Zap className="size-6" />
+      <Zap className={size === "hero" ? "size-6" : "size-4.5"} />
     </span>
   );
 }

@@ -26,7 +26,7 @@ export function AdminShell({
 }) {
   return (
     <ScreenLayout contentClassName="px-4 pt-6 pb-8 sm:px-6">
-      <section className="min-w-0 space-y-3.5">
+      <section className="min-w-0 space-y-5">
         <Link className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50" to={backTo}>
           <ChevronLeft aria-hidden="true" className="size-5" />{backLabel}
         </Link>
@@ -52,7 +52,7 @@ export function StatusCard({
   title: string;
 }) {
   return (
-    <Card className="rounded-xl border border-border shadow-[var(--shadow-low)] ring-0">
+    <Card className="rounded-xl border border-border shadow-none ring-0">
       <CardHeader>
         <Typography as="div" variant="h3">
           {title}
@@ -154,7 +154,7 @@ export function TextField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-semibold" htmlFor={id}>
+      <Label className="font-medium" htmlFor={id}>
         {label}
       </Label>
       <Input
@@ -186,7 +186,7 @@ export function TextareaField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-semibold" htmlFor={id}>
+      <Label className="font-medium" htmlFor={id}>
         {label}
       </Label>
       <Textarea
@@ -217,7 +217,7 @@ export function SelectField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-semibold" htmlFor={id}>
+      <Label className="font-medium" htmlFor={id}>
         {label}
       </Label>
       <div className="relative min-w-0">

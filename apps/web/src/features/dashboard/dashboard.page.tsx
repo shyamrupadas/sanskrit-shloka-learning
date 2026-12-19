@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
@@ -25,7 +26,7 @@ const initialLearningLimit = 3;
 export function DashboardPage() {
   return (
     <ScreenLayout
-      contentClassName="px-4 pt-5 pb-8 sm:px-6"
+      contentClassName="px-5 pt-3.5 pb-5 sm:px-6"
       footer={<BottomNavigation activeSection="dashboard" fixed={false} />}
     >
       <DashboardContent />
@@ -100,7 +101,7 @@ function DashboardContent() {
     reviewList.hasReviewingShlokas || learningList.hasLearningShlokas;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-9">
       {hasPersonalShlokas ? (
         <>
           <ReviewBlock
@@ -150,11 +151,11 @@ function ReviewBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-4.5">
       <SectionTitle action={action} title={strings.dashboard.reviewTitle} />
       {list.state === "completed" ? (
-        <div className="space-y-2.5 rounded-xl bg-green-100 p-4">
-          <Typography tone="success" variant="h2">
+        <div className="flex flex-col gap-2.5 rounded-xl bg-[var(--success-background)] p-4">
+          <Typography as="h2" tone="success" variant="h1">
             {strings.dashboard.reviewCompletedTitle}
           </Typography>
           <Typography variant="p2">
@@ -196,7 +197,7 @@ function LearningBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-4.5">
       <SectionTitle title={strings.dashboard.wantToLearnTitle} />
       {list.items.length > 0 ? (
         <DashboardShlokaList
@@ -231,7 +232,7 @@ function DashboardShlokaList({
     | typeof routePaths.reviewShloka;
 }) {
   return (
-    <div className="space-y-2.5">
+    <div>
       {items.map((shloka) => (
         <ShlokaCard
           key={shloka.code}
@@ -268,15 +269,16 @@ function ExpansionActionSlot({
   }
 
   return (
-    <div className="min-h-5">
+    <div className="min-h-0">
       {showAction && !isExpanded ? (
         <button
-          className="rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-md pb-1 pt-3 text-[length:var(--button-font-size)] font-semibold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
           disabled={isExpanding}
           onClick={onExpand}
           type="button"
         >
           {label}
+          <ChevronDown aria-hidden="true" className="size-4" />
         </button>
       ) : null}
     </div>
@@ -291,7 +293,7 @@ function LearningEmptyState({
   showSectionTitle?: boolean;
 }) {
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-4.5">
       {showSectionTitle ? (
         <SectionTitle action={action} title={strings.dashboard.wantToLearnTitle} />
       ) : null}
@@ -312,7 +314,7 @@ function DashboardStatus({
   title: string;
 }) {
   return (
-    <section className="space-y-3.5">
+    <section className="space-y-4.5">
       <SectionTitle title={strings.dashboard.title} />
       <StatusCard description={description} title={title} />
     </section>
