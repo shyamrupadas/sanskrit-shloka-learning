@@ -1,6 +1,7 @@
 # Простой monitoring общей production-платформы через HetrixTools
 
-Status: ready-for-agent
+Status: awaiting-human-review
+Accepted: 2026-12-19
 
 ## Problem Statement
 
@@ -47,9 +48,10 @@ process-based service monitoring. Agent не исправляет состоян
 
 ShlokaHub использует существующие `/health/live` и `/health/ready`; readiness
 подтверждает доступ к Neon и является основным production contract. Sadhana получает
-аналогичные публичные health endpoints: liveness не обращается к базе, readiness
-выполняет короткий `SELECT 1`. Каждый backend получает отдельный внешний monitor,
-поэтому его alert и история не смешиваются с VDS или другим backend.
+только публичный `/health/ready`, который выполняет короткий `SELECT 1` и подтверждает
+доступ к Neon; отдельный `/health/live` в Sadhana не добавляется, потому что внешний
+монитор и Railway deploy gate используют readiness. Каждый backend получает отдельный
+внешний monitor, поэтому его alert и история не смешиваются с VDS или другим backend.
 
 Email и Telegram входят в общую HetrixTools Contact List. Существующие уведомления
 VDSina сохраняются как отдельный слой для оплаты, срока услуги и провайдерского
@@ -73,7 +75,7 @@ VDSina сохраняются как отдельный слой для опла
 14. Как оператор, я хочу проверять readiness Sadhana через публичный production domain, чтобы одним запросом подтвердить DNS, TLS, Railway routing, Fastify и Neon.
 15. Как оператор, я хочу проверять readiness ShlokaHub через публичный production domain, чтобы одним запросом подтвердить DNS, TLS, Railway routing, Nest API и Neon.
 16. Как оператор, я хочу иметь отдельный monitor для каждого backend, чтобы alert и uptime history однозначно называли неисправный проект.
-17. Как оператор, я хочу различать liveness и readiness каждого backend, чтобы deployment gate не объявлял готовым процесс без работающей базы данных.
+17. Как оператор, я хочу, чтобы readiness обоих backend подтверждал доступ к базе данных, чтобы deployment gate не объявлял готовым процесс без работающей базы данных.
 18. Как владелец Sadhana, я хочу единый безопасный health response без диагностических деталей, чтобы monitoring не раскрывал connection strings или внутренние ошибки.
 19. Как оператор, я хочу проверять сайты и backend раз в 10 минут, чтобы сознательно использовать максимальный выбираемый интервал HetrixTools и не создавать лишний трафик проверок.
 20. Как оператор, я хочу получать outage alert после штатных retry внутри ближайшего 10-minute cycle, чтобы не усложнять MVP отдельной задержкой и отсеивать единичный краткий сбой.
@@ -172,11 +174,11 @@ VDSina сохраняются как отдельный слой для опла
 - ShlokaHub сохраняет существующий health contract: liveness возвращает `200` без
   обращения к БД, readiness выполняет короткую database readiness query и возвращает
   `200` с `{"status":"ok"}` либо `503` с безопасным unavailable response.
-- В отдельном repository Sadhana (`sadhana`) реализуется такой же внешний contract:
-  `/health/live` не обращается к БД;
+- В отдельном repository Sadhana (`sadhana`) реализуется публичный readiness contract:
   `/health/ready` выполняет короткий `SELECT 1`; успех возвращает `200` и
   `{"status":"ok"}`, ошибка или timeout возвращает `503` и
-  `{"status":"unavailable"}` без внутренних деталей.
+  `{"status":"unavailable"}` без внутренних деталей. Отдельный `/health/live` в
+  Sadhana не добавляется; существующий `GET /` остаётся без изменений.
 - Railway healthcheck Sadhana после deployment использует `/health/ready`. Внешний
   HetrixTools monitor обращается к custom production domain.
 - Общая Contact List включает email и Telegram для uptime failure/recovery и для
@@ -207,13 +209,14 @@ VDSina сохраняются как отдельный слой для опла
 - Приёмка ограничивается коротким ручным checklist: семь production monitor находятся
   в passing state; шесть HTTP monitor имеют правильные target, marker, интервал 10 минут,
   SSL checks, private report и Contact List; Server Agent передаёт свежие disk/RAM/swap/
-  load и process data.
+  load.
 - Email и Telegram проверяются встроенной test notification Contact List. Synthetic
   outage, остановка production endpoints, временные monitor и искусственная resource
   pressure для приёмки не создаются.
-- Для health endpoints достаточно обычной проверки `GET /health/live` и
-  `GET /health/ready` во время deployment/smoke-check соответствующего backend.
-  Существующие automated tests ShlokaHub не меняются в рамках этой спецификации.
+- Для health endpoints достаточно обычной проверки `GET /health/ready` обоих backend
+  во время deployment/smoke-check; существующий `GET /health/live` ShlokaHub остаётся
+  без изменений. Существующие automated tests ShlokaHub не меняются в рамках этой
+  спецификации.
 - Dashboard-only действия подтверждаются безопасным checklist с публичными targets,
   markers и настройками, но без Server ID, monitor IDs, generated Railway hostnames
   или других приватных runtime values.
@@ -233,6 +236,7 @@ VDSina сохраняются как отдельный слой для опла
 - Monitoring внутренних Railway-generated domains при исправных custom production domains.
 - Автоматизация VDSina billing, provider traffic accounting или изменение тарифного плана.
 - Публикация monitor reports, IP VDS, Server ID, Railway targets, Neon identifiers или diagnostic logs.
+- Отдельный `/health/live` в Sadhana: readiness и существующий `GET /` покрывают выбранный operational contract.
 
 ## Further Notes
 
