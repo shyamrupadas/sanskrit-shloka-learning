@@ -5,11 +5,16 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import {
+  THEME_STORAGE_KEY,
+  readStoredTheme,
+  writeStoredTheme,
+} from "@/shared/design-system/theme";
 import { routePaths, routeSegments } from "@/shared/model/routes";
 import {
   adminSession,
@@ -26,6 +31,13 @@ import {
 import { SettingsPage } from "./settings.page";
 
 describe("settings page", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-theme");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.remove();
+  });
+
   it("loads and saves hard mode for a regular account", async () => {
     const user = userEvent.setup();
     let hardMode = false;
@@ -93,6 +105,98 @@ describe("settings page", () => {
         name: "Интенсивное повторение",
       }),
     ).toBeChecked();
+  });
+
+  it("shows the theme switcher after hard mode and saves the selected theme", async () => {
+    const user = userEvent.setup();
+    mockApi(successfulSettingsApi);
+    storeTestSession(session);
+    renderSettings();
+
+    const hardModeToggle = await screen.findByRole("switch", {
+      name: "Интенсивное повторение",
+    });
+    const themeGroup = screen.getByRole("radiogroup", { name: "Тема" });
+    const radios = within(themeGroup).getAllByRole("radio");
+
+    expect(radios.map((radio) => radio.textContent)).toEqual([
+      "Минимализм",
+      "Литера",
+      "Гербарий",
+    ]);
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1]).toHaveAttribute("aria-checked", "false");
+    expect(document.documentElement.dataset.theme).toBe("minimalism");
+    expect(hardModeToggle.closest("section")?.nextElementSibling).toBe(
+      themeGroup.closest("section"),
+    );
+
+    await user.click(radios[1]!);
+
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(document.documentElement.dataset.theme).toBe("litera");
+    expect(readStoredTheme()).toBe("litera");
+  });
+
+  it("restores the stored theme and supports keyboard navigation", async () => {
+    const user = userEvent.setup();
+    mockApi(successfulSettingsApi);
+    storeTestSession(session);
+    writeStoredTheme("herbarium");
+    renderSettings();
+
+    const themeGroup = await screen.findByRole("radiogroup", {
+      name: "Тема",
+    });
+    const radios = within(themeGroup).getAllByRole("radio");
+
+    expect(radios[2]).toHaveAttribute("aria-checked", "true");
+    expect(document.documentElement.dataset.theme).toBe("herbarium");
+
+    radios[2]!.focus();
+    await user.keyboard("{ArrowLeft}");
+
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[1]);
+    expect(document.documentElement.dataset.theme).toBe("litera");
+    expect(readStoredTheme()).toBe("litera");
+
+    await user.keyboard("{Home}");
+
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[0]);
+
+    await user.keyboard("{ArrowRight}");
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[1]);
+
+    await user.keyboard("{ArrowDown}");
+    expect(radios[2]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[2]);
+
+    await user.keyboard("{ArrowUp}");
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[1]);
+
+    await user.keyboard("{End}");
+    expect(radios[2]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[2]);
+  });
+
+  it("falls back to Minimalism for an unknown stored theme", async () => {
+    mockApi(successfulSettingsApi);
+    storeTestSession(session);
+    window.localStorage.setItem(THEME_STORAGE_KEY, "unknown");
+    renderSettings();
+
+    const themeGroup = await screen.findByRole("radiogroup", {
+      name: "Тема",
+    });
+    const radios = within(themeGroup).getAllByRole("radio");
+
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(document.documentElement.dataset.theme).toBe("minimalism");
   });
 
   it("preserves the pending value and shows a save error", async () => {

@@ -18,6 +18,8 @@ import { useSession, useUnauthorizedRedirect } from "@/shared/session";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
 
+import { ThemeSwitcher } from "@/features/settings/theme-switcher";
+
 export function SettingsPage() {
   const auth = useSession();
   const queryClient = useQueryClient();
@@ -110,6 +112,8 @@ export function SettingsPage() {
             titleId="hard-mode-title"
           />
         )}
+
+        <ThemeSwitcher />
 
         {auth.account?.roles.includes("admin") ? (
           <SettingsRow

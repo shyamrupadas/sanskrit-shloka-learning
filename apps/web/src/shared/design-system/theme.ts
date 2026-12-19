@@ -8,6 +8,8 @@ import {
 
 export { DEFAULT_THEME, themeNames, type ThemeName };
 
+export const THEME_STORAGE_KEY = "sanskrit-shloka-learning.theme";
+
 const isThemeName = (value: unknown): value is ThemeName =>
   typeof value === "string" && (themeNames as readonly string[]).includes(value);
 
@@ -44,3 +46,35 @@ export const applyTheme = (
 
   return resolvedTheme;
 };
+
+export const readStoredTheme = (): ThemeName => {
+  if (typeof window === "undefined") {
+    return DEFAULT_THEME;
+  }
+
+  try {
+    return resolveTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    return DEFAULT_THEME;
+  }
+};
+
+export const writeStoredTheme = (theme: ThemeName): ThemeName => {
+  const resolvedTheme = resolveTheme(theme);
+
+  if (typeof window === "undefined") {
+    return resolvedTheme;
+  }
+
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme);
+  } catch {
+    return resolvedTheme;
+  }
+
+  return resolvedTheme;
+};
+
+export const applyStoredTheme = (
+  targetDocument?: Document,
+): ThemeName => applyTheme(readStoredTheme(), targetDocument);

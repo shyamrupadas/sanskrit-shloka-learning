@@ -310,6 +310,12 @@ export const strings = {
     loadError: "Не удалось загрузить настройки",
     saveError: "Не удалось сохранить настройку",
     saved: "Настройка сохранена",
+    theme: "Тема",
+    themes: {
+      herbarium: "Гербарий",
+      litera: "Литера",
+      minimalism: "Минимализм",
+    },
     title: "Настройки",
   },
 } as const;

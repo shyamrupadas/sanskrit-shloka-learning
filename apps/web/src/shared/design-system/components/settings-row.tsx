@@ -1,30 +1,50 @@
 import type { ReactNode } from "react";
 
-import { Typography } from "./typography";
+import { cn } from "@/shared/lib/utils";
+
+import {
+  Typography,
+  type TypographyVariant,
+  type TypographyWeight,
+} from "./typography";
 
 export type SettingsRowProps = {
   action?: ReactNode | undefined;
+  actionLayout?: "fill" | "hug" | undefined;
   description?: ReactNode | undefined;
   feedback?: ReactNode | undefined;
   title: string;
   titleId?: string | undefined;
+  titleVariant?: TypographyVariant | undefined;
+  titleWeight?: TypographyWeight | undefined;
 };
 
 export function SettingsRow({
   action,
+  actionLayout = "hug",
   description,
   feedback,
   title,
   titleId,
+  titleVariant = "h3",
+  titleWeight,
 }: SettingsRowProps) {
+  const isFillAction = actionLayout === "fill";
+
   return (
     <section className="flex min-w-0 flex-col gap-[var(--component-settings-row-gap)] rounded-[var(--component-settings-row-radius)] border border-border bg-card p-[var(--component-settings-row-padding)] text-card-foreground shadow-[var(--shadow-low)]">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-[var(--component-settings-row-gap)]">
-        <div className="min-w-0 flex-1">
+      <div
+        className={cn(
+          "flex min-w-0 items-center justify-between gap-[var(--component-settings-row-gap)]",
+          !isFillAction && "flex-wrap",
+        )}
+      >
+        <div className={cn("min-w-0", isFillAction ? "shrink-0" : "flex-1")}>
           <Typography
             className="break-words [overflow-wrap:anywhere]"
             id={titleId}
-            variant="h3"
+            {...(titleWeight === undefined ? {} : { weight: titleWeight })}
+            variant={titleVariant}
           >
             {title}
           </Typography>
@@ -38,7 +58,11 @@ export function SettingsRow({
             </Typography>
           ) : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        {action ? (
+          <div className={cn(isFillAction ? "min-w-0 flex-1" : "shrink-0")}>
+            {action}
+          </div>
+        ) : null}
       </div>
       {feedback ? <div>{feedback}</div> : null}
     </section>

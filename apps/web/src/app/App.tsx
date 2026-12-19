@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 
 import { createAppRouter } from "@/app/router";
+import { applyStoredTheme } from "@/shared/design-system/theme";
 import { SessionProvider, useSession } from "@/shared/session";
 
 type AppRouterInstance = ReturnType<typeof createAppRouter>;
@@ -10,6 +11,10 @@ type AppRouterInstance = ReturnType<typeof createAppRouter>;
 export function App() {
   const [queryClient] = useState(createQueryClient);
   const [router] = useState(createAppRouter);
+
+  useLayoutEffect(() => {
+    applyStoredTheme();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

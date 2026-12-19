@@ -1,8 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { writeStoredTheme } from "@/shared/design-system/theme";
 import {
   expectPath,
   expectStoredSessionCleared,
@@ -98,6 +99,22 @@ const shlokaDetail = {
 } satisfies ApiTypes.LibraryShlokaDto;
 
 describe("App auth and empty shell", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-theme");
+  });
+
+  it("restores the stored theme on startup before login", async () => {
+    mockApi(successfulApi);
+    writeStoredTheme("herbarium");
+
+    renderAppAt("/login");
+
+    expect(
+      await screen.findByRole("heading", { name: "Вход" }),
+    ).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("herbarium");
+  });
+
   it("redirects the root route by session state", async () => {
     mockApi(successfulApi);
 
