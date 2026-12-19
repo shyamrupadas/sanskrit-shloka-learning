@@ -13,4 +13,4 @@ Accepted: 2026-07-30
 - [x] Nginx проходит синтаксическую проверку, сертификаты проходят dry run обновления, оба публичных сайта Sadhana доступны по HTTPS.
 - [x] Прямое открытие вложенного application route и неизвестный `Host` дают ожидаемые безопасные результаты.
 
-Ручная инструкция: [`docs/operations/sadhana-dns-cutover.md`](../../../docs/operations/sadhana-dns-cutover.md)
+Ручная инструкция: [`docs/runbooks/sadhana-dns-cutover.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/sadhana-dns-cutover.md)

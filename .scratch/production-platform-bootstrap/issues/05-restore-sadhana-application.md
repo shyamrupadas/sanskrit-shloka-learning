@@ -13,4 +13,4 @@ Accepted: 2026-07-29
 - [x] Первый workflow на новом VDS завершился успешно; артефакт, ownership и прямое открытие вложенного SPA route проверены до DNS cutover.
 - [x] Отчёт о переносе не раскрывает IP, private key, host-key строку или Secret values.
 
-Ручная инструкция: [`docs/operations/sadhana-application-vds-rollout.md`](../../../docs/operations/sadhana-application-vds-rollout.md)
+Ручная инструкция: [`docs/runbooks/sadhana-application-vds-rollout.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/sadhana-application-vds-rollout.md)

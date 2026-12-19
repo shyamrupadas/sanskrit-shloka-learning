@@ -13,4 +13,4 @@ Accepted: 2026-08-02
 - [x] Application virtual host поддерживает SPA fallback, неизвестный `Host` не раскрывает сайт, а пустые roots могут безопасно возвращать `404` до будущих deploy.
 - [x] Nginx проходит синтаксическую проверку, сертификаты проходят dry run обновления, а фактические certificate identifiers не сохранены в repository.
 
-Ручная инструкция: [`docs/operations/shlokahub-static-domains.md`](../../../docs/operations/shlokahub-static-domains.md)
+Ручная инструкция: [`docs/runbooks/shlokahub-static-domains.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-static-domains.md)

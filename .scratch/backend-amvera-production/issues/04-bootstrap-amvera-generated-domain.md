@@ -21,7 +21,7 @@ Accepted: 2026-09-11
 ## Подготовка ручного bootstrap — 2026-09-10
 
 По решению пользователя настройки Amvera и внешние проверки выполняются вручную.
-Пошаговая инструкция: `docs/operations/amvera-production.md`.
+Пошаговая инструкция: `infra/docs/runbooks/amvera-production.md`.
 
 Удалённые `main` и `amvera-api` проверены через `git ls-remote`: обе указывают на
 `7261f72fa7c859af27c1d85e332b984b43381cb2`. Это подтверждает наличие release-ветки,

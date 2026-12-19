@@ -260,7 +260,7 @@ VDSina сохраняются как отдельный слой для опла
   рассматривается как secret.
 - HetrixTools даёт отдельные графики и warnings по ресурсам, но не заменяет ручную
   диагностику. При disk/RAM/swap/CPU/service alert оператор сверяет абсолютные
-  значения, load average и journal с `docs/operations/vds-security-resource-baseline.md`.
+  значения, load average и journal с `infra/docs/runbooks/vds-security-resource-baseline.md`.
 - Первым шагом масштабирования остаётся upgrade существующей VDS до 2 ГБ RAM / 50 ГБ
   диска только по действующим измеримым признакам: disk минимум 80% или free меньше
   1,5 ГБ после безопасной очистки, любой подтверждённый OOM, swap устойчиво больше

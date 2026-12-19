@@ -11,13 +11,13 @@ Initial product discovery / pre-MVP.
 - Product spec: `.scratch/initial-product/spec.md`
 - Domain language: `GLOSSARY.md`
 - Architecture decisions: `docs/adr/`
-- Amvera/Neon production runbook: [настройка и обычный выпуск backend](docs/operations/amvera-production.md)
-- ShlokaHub API custom-domain runbook: [домен API в Amvera](docs/operations/amvera-domain-cutover.md)
-- ShlokaHub static-domain runbook: `docs/operations/shlokahub-static-domains.md`
-- ShlokaHub application release-inputs runbook: `docs/operations/shlokahub-application-release-inputs.md`
-- VDS secure-access runbook: `docs/operations/vds-secure-access.md`
-- VDS isolated HTTP platform runbook: `docs/operations/vds-http-platform.md`
-- VDS security/resource baseline runbook: `docs/operations/vds-security-resource-baseline.md`
+- Amvera/Neon production runbook: [настройка и обычный выпуск backend](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-production.md)
+- ShlokaHub API custom-domain runbook: [домен API в Amvera](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-domain-cutover.md)
+- ShlokaHub static-domain runbook: [`docs/runbooks/shlokahub-static-domains.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-static-domains.md)
+- ShlokaHub application release-inputs runbook: [`docs/runbooks/shlokahub-application-release-inputs.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-application-release-inputs.md)
+- VDS secure-access runbook: [`docs/runbooks/vds-secure-access.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-secure-access.md)
+- VDS isolated HTTP platform runbook: [`docs/runbooks/vds-http-platform.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-http-platform.md)
+- VDS security/resource baseline runbook: [`docs/runbooks/vds-security-resource-baseline.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-security-resource-baseline.md)
 
 ## Development
 
@@ -67,7 +67,7 @@ pnpm --filter @sanskrit-shloka-learning/api db:migrate:production
 
 Production in Amvera runs compiled migrations automatically at container startup,
 before the API starts. Keep one replica; a separate release step for migrations is
-required before scaling. See the [production runbook](docs/operations/amvera-production.md).
+required before scaling. See the [production runbook](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-production.md).
 
 Workspace layout:
 

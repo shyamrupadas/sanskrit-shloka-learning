@@ -36,4 +36,4 @@ Accepted: 2026-09-10
 - Code review: Standards — 0 замечаний; Spec — 0 замечаний.
 - Реальный GitHub Actions run, создание удалённой ветки и доставка Amvera webhook
   в этой задаче не выполнялись. Их наблюдение входит в bootstrap тикета 04;
-  инструкция и условный token fallback: `docs/operations/amvera-production.md`.
+  инструкция и условный token fallback: `infra/docs/runbooks/amvera-production.md`.

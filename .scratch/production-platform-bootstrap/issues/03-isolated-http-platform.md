@@ -7,7 +7,7 @@
 **Status:** awaiting-human-review
 Accepted: 2026-07-26
 
-Ручная инструкция: [`docs/operations/vds-http-platform.md`](../../../docs/operations/vds-http-platform.md)
+Ручная инструкция: [`docs/runbooks/vds-http-platform.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-http-platform.md)
 
 - [x] Установлены необходимые системные компоненты для раздачи статики и управления TLS; Node.js, package manager и production build toolchain на VDS отсутствуют.
 - [x] Каждый из четырёх сайтов имеет отдельный document root, принадлежащий automation-пользователю; Nginx имеет только доступ на чтение.

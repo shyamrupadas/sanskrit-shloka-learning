@@ -22,5 +22,5 @@ Accepted: 2026-08-02
 ## Операторский гайд
 
 Настройка и безопасная проверка внешних production-значений выполняются владельцем
-по [runbook доверенных входов](../../../docs/operations/shlokahub-application-release-inputs.md).
+по [runbook доверенных входов](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-application-release-inputs.md).
 Гайд не содержит фактических host, ключей, `known_hosts` или значений Secrets.

@@ -7,7 +7,7 @@
 **Status:** awaiting-human-review
 Accepted: 2026-07-28
 
-Ручная инструкция: [`docs/operations/vds-security-resource-baseline.md`](../../../docs/operations/vds-security-resource-baseline.md)
+Ручная инструкция: [`docs/runbooks/vds-security-resource-baseline.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-security-resource-baseline.md)
 
 - [x] Firewall использует deny incoming / allow outgoing и публикует только TCP-порты `22`, `80` и `443`; фактически слушающие порты сверены с правилами.
 - [x] Fail2ban защищает SSH через firewall с согласованными ограничениями повторных попыток и подтверждённым active state.
