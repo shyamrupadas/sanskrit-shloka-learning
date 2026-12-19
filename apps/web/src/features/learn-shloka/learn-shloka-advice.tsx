@@ -70,7 +70,7 @@ export function LearnShlokaAdviceDialog({
     <Dialog.Root onOpenChange={(open) => { if (open) void loadTips(); }}>
       <Dialog.Trigger asChild>
         <button
-          className="justify-self-end rounded-sm text-sm font-bold text-primary outline-none hover:text-[color:var(--primary-hover)] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
+          className="justify-self-end rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
           disabled={disabled}
           type="button"
         >

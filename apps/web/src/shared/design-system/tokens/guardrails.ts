@@ -22,6 +22,7 @@ export type DesignTokenGuardrailViolation = {
   filePath: string;
   kind:
     | "color-literal"
+    | "dark-theme"
     | "magic-size"
     | "manual-typography"
     | "raw-typography-element";
@@ -116,6 +117,15 @@ export const designTokenGuardrailConfig = {
 } as const satisfies DesignTokenGuardrailConfig;
 
 const colorLiteralPattern = /#[0-9A-Fa-f]{3,8}\b|oklch\s*\(/g;
+const darkThemePattern = new RegExp(
+  [
+    `@custom-variant\\s+d${"ark"}\\b`,
+    `(?<![\\w-])d${"ark"}:`,
+    `\\.d${"ark"}\\b`,
+    `prefers-color-${"scheme"}`,
+  ].join("|"),
+  "g",
+);
 const magicSizePattern = /-?(?:\d+\.\d+|\d+|\.\d+)(?:px|rem)\b/g;
 const manualTypographyPattern =
   /\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b|\btext-\[(?!color:)[^\]\s]+\]|\bleading-(?:none|tight|snug|normal|relaxed|loose)\b|\bleading-\[[^\]\s]+\]|\bfont-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)\b|\bfont-\[[^\]\s]+\]|\b(?:fontSize|lineHeight|fontWeight|font-size|line-height|font-weight)\s*:/g;
@@ -174,6 +184,7 @@ const violationForMatch = (
     kind,
     message: {
       "color-literal": `Use design tokens or CSS variables instead of raw color ${value}; raw colors are limited to documented token, theme, and PWA artifact paths.`,
+      "dark-theme": `Remove dark theme variant or dark utility ${value}; the application supports only the light Pencil theme model.`,
       "magic-size": `Use a design token or component token instead of direct size ${value}; direct size checks are scoped to project design-system components.`,
       "manual-typography": `Use Typography or SanskritTypography instead of manual font size, line height, or weight ${value}; interactive JSX owners keep their own typography.`,
       "raw-typography-element": `Use Typography or SanskritTypography instead of direct <${value}> markup outside documented implementation and generic UI exceptions.`,
@@ -296,6 +307,14 @@ export const findDesignTokenGuardrailViolations = (
         ),
       );
     }
+
+    violations.push(
+      ...collectPatternViolations(
+        normalizedFile,
+        "dark-theme",
+        darkThemePattern,
+      ),
+    );
 
     if (isMagicSizeRestrictedPath(normalizedFile.path, config)) {
       violations.push(

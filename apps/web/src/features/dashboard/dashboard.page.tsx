@@ -271,7 +271,7 @@ function ExpansionActionSlot({
     <div className="min-h-5">
       {showAction && !isExpanded ? (
         <button
-          className="rounded-sm text-sm font-bold text-primary outline-none hover:text-[color:var(--primary-hover)] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
+          className="rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
           disabled={isExpanding}
           onClick={onExpand}
           type="button"

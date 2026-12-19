@@ -26,7 +26,7 @@ export function ShlokaPage({ shlokaCode }: { shlokaCode: string }) {
     <ScreenLayout contentClassName="space-y-4 px-4 py-5">
       <Link
         activeOptions={{ exact: true }}
-        className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-bold text-primary outline-none hover:text-[color:var(--primary-hover)] focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
         to={routePaths.library}
       >
         <ChevronLeft aria-hidden="true" className="size-5" />

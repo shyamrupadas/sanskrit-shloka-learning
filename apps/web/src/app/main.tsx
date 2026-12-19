@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "@/app/App";
 import "@/app/styles.css";
+import { applyTheme, DEFAULT_THEME } from "@/shared/design-system/theme";
+
+applyTheme(DEFAULT_THEME);
 
 // Recover stale route chunks after deployment, without a reload loop.
 // https://vite.dev/guide/build.html#load-error-handling

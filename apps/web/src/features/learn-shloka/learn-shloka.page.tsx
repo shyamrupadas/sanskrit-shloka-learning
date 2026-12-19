@@ -464,7 +464,7 @@ function LearnShlokaHelper({
         <>
           <header className="grid h-[52px] grid-cols-[100px_1fr_100px] items-center px-5">
             <button
-              className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:text-[color:var(--primary-hover)] focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
               onClick={onReturn}
               type="button"
             >
@@ -505,7 +505,7 @@ function LearnShlokaHelper({
                   index < state.fragmentIndex
                     ? "bg-primary"
                     : index === state.fragmentIndex
-                      ? "bg-[var(--info-border)]"
+                      ? "bg-[var(--brand-border)]"
                       : "bg-border"
                 }`}
                 key={candidate.label}
@@ -564,7 +564,7 @@ function LearnShlokaHeader({
   return (
     <header className="grid h-[52px] shrink-0 grid-cols-[100px_1fr_100px] items-center border-b border-border px-5">
       <button
-        className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:text-[color:var(--primary-hover)] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
+        className="w-fit rounded-sm text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
         disabled={actionsDisabled}
         onClick={onCancel}
         type="button"

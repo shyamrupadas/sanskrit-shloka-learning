@@ -25,7 +25,7 @@ export function TextField({
       <Label htmlFor={id}>{label}</Label>
       <Input
         autoComplete={autoComplete}
-        className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--placeholder)]"
+        className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]"
         id={id}
         onChange={(event) => onChange(event.currentTarget.value)}
         placeholder={placeholder}
@@ -66,7 +66,7 @@ export function PasswordField({
         aria-describedby={error ? errorId : undefined}
         aria-invalid={error ? true : undefined}
         autoComplete={autoComplete}
-        className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--placeholder)]"
+        className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]"
         id={id}
         minLength={minLength}
         onChange={(event) => onChange(event.currentTarget.value)}

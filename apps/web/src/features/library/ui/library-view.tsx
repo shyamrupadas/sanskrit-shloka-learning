@@ -101,7 +101,7 @@ function LibraryTabPanel({
             className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
           />
           <Input
-            className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card pr-[var(--input-padding-x)] pl-10 text-[length:var(--input-text-size)] placeholder:text-[color:var(--placeholder)]"
+            className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card pr-[var(--input-padding-x)] pl-10 text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]"
             id="library-search"
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={strings.library.searchPlaceholder}

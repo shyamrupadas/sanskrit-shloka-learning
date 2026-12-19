@@ -8,7 +8,9 @@ import {
   cssVariableTokens,
   designTokens,
   pwaThemeTokens,
+  themeNames,
   type DesignToken,
+  type ThemeName,
 } from "./index";
 
 const webRoot = process.cwd();
@@ -32,6 +34,171 @@ const extractCssVariables = (css: string) => {
 
   return declarations;
 };
+
+const extractCssBlockVariables = (css: string, selector: string) => {
+  const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`${escapedSelector}\\s*\\{([^}]*)\\}`).exec(
+    css,
+  );
+
+  expect(match, selector).not.toBeNull();
+
+  return extractCssVariables(match?.[1] ?? "");
+};
+
+const expectedThemeColors = {
+  "color-bg": {
+    herbarium: "#F5F9F3",
+    litera: "#FAF7EF",
+    minimalism: "#FFFFFF",
+  },
+  "color-border": {
+    herbarium: "#D4E1D6",
+    litera: "#DFD6C6",
+    minimalism: "#E6EBF2",
+  },
+  "color-border-strong": {
+    herbarium: "#B9CDBE",
+    litera: "#CDBFAA",
+    minimalism: "#D2DBE7",
+  },
+  "color-brand": {
+    herbarium: "#07603F",
+    litera: "#803A27",
+    minimalism: "#305FE2",
+  },
+  "color-brand-border": {
+    herbarium: "#BCD6C4",
+    litera: "#D9C7B2",
+    minimalism: "#C9D9FB",
+  },
+  "color-brand-soft": {
+    herbarium: "#DFEEE1",
+    litera: "#ECE4D5",
+    minimalism: "#EEF4FF",
+  },
+  "color-danger": {
+    herbarium: "#A43A2F",
+    litera: "#A93B2E",
+    minimalism: "#C7352C",
+  },
+  "color-danger-border": {
+    herbarium: "#DDB5AE",
+    litera: "#E1B3AA",
+    minimalism: "#F0B9B3",
+  },
+  "color-danger-soft": {
+    herbarium: "#F6E3DF",
+    litera: "#F6E2DD",
+    minimalism: "#FDECEA",
+  },
+  "color-disabled-bg": {
+    herbarium: "#E3ECE4",
+    litera: "#E7DFD2",
+    minimalism: "#ECF0F5",
+  },
+  "color-disabled-fg": {
+    herbarium: "#8C9A92",
+    litera: "#A89583",
+    minimalism: "#A3AEBD",
+  },
+  "color-focus-ring": {
+    herbarium: "#8FB9A4",
+    litera: "#C9A898",
+    minimalism: "#A9BFF5",
+  },
+  "color-overlay": {
+    herbarium: "#232A2B66",
+    litera: "#29221F66",
+    minimalism: "#18243B66",
+  },
+  "color-success": {
+    herbarium: "#1D6649",
+    litera: "#4D6B3A",
+    minimalism: "#1F7A4D",
+  },
+  "color-success-border": {
+    herbarium: "#B3D4C1",
+    litera: "#C6D5B2",
+    minimalism: "#B7E0C9",
+  },
+  "color-success-soft": {
+    herbarium: "#E1F0E6",
+    litera: "#E9EFE0",
+    minimalism: "#E8F6EE",
+  },
+  "color-surface-elevated": {
+    herbarium: "#FBFDF9",
+    litera: "#FFFDF8",
+    minimalism: "#FFFFFF",
+  },
+  "color-surface-muted": {
+    herbarium: "#EAF2EA",
+    litera: "#F1EADD",
+    minimalism: "#F5F8FC",
+  },
+  "color-text-inverse": {
+    herbarium: "#FFFFFF",
+    litera: "#FFFFFF",
+    minimalism: "#FFFFFF",
+  },
+  "color-text-primary": {
+    herbarium: "#232A2B",
+    litera: "#29221F",
+    minimalism: "#18243B",
+  },
+  "color-text-secondary": {
+    herbarium: "#58675F",
+    litera: "#75655C",
+    minimalism: "#667288",
+  },
+  "color-text-tertiary": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-transparent": {
+    herbarium: "#FFFFFF00",
+    litera: "#FFFFFF00",
+    minimalism: "#FFFFFF00",
+  },
+  "color-warning": {
+    herbarium: "#8A6417",
+    litera: "#9A6A1F",
+    minimalism: "#9A5B13",
+  },
+  "color-warning-border": {
+    herbarium: "#D9CEA8",
+    litera: "#E4C795",
+    minimalism: "#F5D9A8",
+  },
+  "color-warning-soft": {
+    herbarium: "#F2EEDC",
+    litera: "#F7EBD4",
+    minimalism: "#FEF4E6",
+  },
+  "shadow-high-color": {
+    herbarium: "#232A2B24",
+    litera: "#29221F24",
+    minimalism: "#18243B24",
+  },
+  "shadow-low-color": {
+    herbarium: "#232A2B0A",
+    litera: "#29221F0A",
+    minimalism: "#18243B0A",
+  },
+  "shadow-mid-color": {
+    herbarium: "#232A2B14",
+    litera: "#29221F14",
+    minimalism: "#18243B14",
+  },
+} as const satisfies Record<string, Record<ThemeName, string>>;
+
+type PenColorTokenName = keyof typeof expectedThemeColors;
+
+const expectedPenColorSourceNames = Object.keys(
+  expectedThemeColors,
+) as PenColorTokenName[];
 
 const expectedCssValue = (token: DesignToken) =>
   normalizeCssValue(token.cssValue ?? String(token.value));
@@ -60,9 +227,10 @@ describe("design token contract", () => {
     expect(Object.keys(designTokens.reference.palette)).toEqual([
       "brand",
       "danger",
+      "success",
+      "warning",
       "neutral",
-      "status",
-      "streak",
+      "shadow",
     ]);
 
     expect(Object.keys(designTokens.components)).toEqual([
@@ -223,24 +391,127 @@ describe("design token contract", () => {
     ).toEqual([]);
   });
 
-  it("synchronizes the softer primary foreground without changing adjacent colors", () => {
-    expect(designTokens.reference.palette.neutral).toMatchObject({
-      overlay: { value: "#0F172A66" },
-      placeholder: { value: "#B8C3D1" },
-      textInverse: { value: "#FFFFFF" },
-      textPrimary: { value: "#334155" },
-      textSecondary: { value: "#64748B" },
-      textTertiary: { value: "#94A3B8" },
-    });
-    expect(designTokens.semantic.color).toMatchObject({
-      cardForeground: { value: "#334155" },
-      disabledForeground: { value: "#94A3B8" },
-      foreground: { value: "#334155" },
-      mutedForeground: { value: "#64748B" },
-      overlay: { value: "#0F172A66" },
-      placeholder: { value: "#B8C3D1" },
-      popoverForeground: { value: "#334155" },
-    });
+  it("exposes all three color themes with exactly the 29 pen.dev color tokens", () => {
+    const referenceTokens = collectDesignTokens(designTokens.reference.palette);
+
+    expect(referenceTokens).toHaveLength(29);
+    expect(
+      new Set(referenceTokens.map(({ token }) => token.source.name)),
+    ).toEqual(new Set(expectedPenColorSourceNames));
+
+    for (const { path: tokenPath, token } of referenceTokens) {
+      const sourceName = token.source.name as PenColorTokenName;
+      const themeValues = expectedThemeColors[sourceName];
+
+      expect(token.source.type, tokenPath).toBe("pencil-variable");
+      expect(token.themeValues, tokenPath).toEqual(themeValues);
+      expect(token.value, tokenPath).toBe(themeValues.minimalism);
+      expect(token.cssVariable, tokenPath).toBe(`--${sourceName}`);
+    }
+
+    const themedTokens = collectDesignTokens().filter(
+      ({ token }) => token.themeValues !== undefined,
+    );
+
+    expect(new Set(themedTokens.map(({ token }) => token.source.name))).toEqual(
+      new Set(expectedPenColorSourceNames),
+    );
+
+    for (const { path: tokenPath, token } of themedTokens) {
+      const sourceName = token.source.name as PenColorTokenName;
+      const themeValues = expectedThemeColors[sourceName];
+
+      expect(token.source.type, tokenPath).toBe("pencil-variable");
+      expect(token.themeValues, tokenPath).toBeDefined();
+
+      for (const theme of themeNames) {
+        expect(token.themeValues?.[theme], `${tokenPath} (${theme})`).toBe(
+          themeValues[theme],
+        );
+      }
+    }
+
+    for (const { path: tokenPath, token } of collectDesignTokens(
+      designTokens.semantic.color,
+    )) {
+      const sourceName = token.source.name as PenColorTokenName;
+
+      expect(token.themeValues, tokenPath).toEqual(
+        expectedThemeColors[sourceName],
+      );
+      expect(token.cssValue, tokenPath).toBe(`var(--${sourceName})`);
+    }
+
+    const removedSourceNames = [
+      "border",
+      "button-primary-bg",
+      "button-primary-fg",
+      "button-secondary-bg",
+      "button-secondary-fg",
+      "color-bg-app",
+      "color-bg-elevated",
+      "color-brand-hover",
+      "color-danger-hover",
+      "color-icon-muted",
+      "color-info-bg",
+      "color-info-border",
+      "color-info-fg",
+      "color-streak-flame-end",
+      "color-streak-flame-inner",
+      "color-streak-flame-start",
+      "color-surface",
+      "color-surface-inset",
+      "color-surface-translucent",
+      "color-success-bg",
+      "color-success-fg",
+      "color-text-placeholder",
+      "color-warning-bg",
+      "color-warning-fg",
+      "input-bg",
+      "input-border",
+      "input-border-focus",
+      "shadow-streak-color",
+    ];
+    const allSourceNames = collectDesignTokens().map(
+      ({ token }) => token.source.name,
+    );
+
+    expect(
+      allSourceNames.filter((sourceName) =>
+        removedSourceNames.includes(sourceName),
+      ),
+    ).toEqual([]);
+    expect(designTokens.semantic.color).not.toHaveProperty("placeholder");
+    expect(designTokens.semantic.color).not.toHaveProperty("primaryHover");
+    expect(designTokens.semantic.color).not.toHaveProperty("surfaceInset");
+  });
+
+  it("keeps non-color tokens common and binds shadow geometry to thematic colors", () => {
+    expect(designTokens.typography.contract.lineHeight.body.themeValues).toBeUndefined();
+    expect(designTokens.spacing["4"].themeValues).toBeUndefined();
+    expect(designTokens.radius.md.themeValues).toBeUndefined();
+
+    expect(designTokens.elevation.high.value).toBe(
+      "0 16px 40px 0 var(--shadow-high-color)",
+    );
+    expect(designTokens.elevation.low.value).toBe(
+      "0 1px 2px 0 var(--shadow-low-color)",
+    );
+    expect(designTokens.elevation.mid.value).toBe(
+      "0 8px 24px 0 var(--shadow-mid-color)",
+    );
+    expect(designTokens.elevation.high.themeValues).toBeUndefined();
+    expect(designTokens.elevation.low.themeValues).toBeUndefined();
+    expect(designTokens.elevation.mid.themeValues).toBeUndefined();
+    expect(designTokens.elevation.highColor.themeValues).toEqual(
+      expectedThemeColors["shadow-high-color"],
+    );
+    expect(designTokens.elevation.lowColor.themeValues).toEqual(
+      expectedThemeColors["shadow-low-color"],
+    );
+    expect(designTokens.elevation.midColor.themeValues).toEqual(
+      expectedThemeColors["shadow-mid-color"],
+    );
   });
 
   it("links every code token to Pencil or a declared source value", () => {
@@ -262,23 +533,94 @@ describe("design token contract", () => {
     }
   });
 
-  it("keeps CSS variables and the frontend theme synchronized", () => {
+  it("keeps CSS variables and all three themes synchronized", () => {
     const css = readWebFile("src", "app", "styles.css");
     const declarations = extractCssVariables(css);
+    const minimalismBlock = extractCssBlockVariables(css, ":root");
+    const literaBlock = extractCssBlockVariables(
+      css,
+      ':root[data-theme="litera"]',
+    );
+    const herbariumBlock = extractCssBlockVariables(
+      css,
+      ':root[data-theme="herbarium"]',
+    );
 
     expect(css).toContain('@import "@fontsource-variable/inter"');
     expect(css).not.toContain("@fontsource-variable/geist");
     expect(css).not.toContain("oklch(");
+    expect(css).not.toContain("@custom-variant dark");
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).toContain("color-scheme: light;");
     expect(css).not.toMatch(
       /--(?:font-heading|font-family-heading-token|font-size-(?:body|body-sm|caption|card-title|meta|nav|page-title|sanskrit|screen-title|section-title)|line-height-(?:body|reading|sanskrit|title))\s*:/,
     );
     expect(css).not.toMatch(/\.font-sanskrit-(?:title|text)\b/);
 
     for (const { path: tokenPath, token } of cssVariableTokens) {
-      expect(declarations.get(token.cssVariable!), tokenPath).toBe(
+      expect(minimalismBlock.get(token.cssVariable!), tokenPath).toBe(
         expectedCssValue(token),
       );
     }
+
+    const rawColorTokens = collectDesignTokens(
+      designTokens.reference.palette,
+    );
+    const rawColorVariables = new Set(
+      rawColorTokens.map(({ token }) => token.cssVariable!),
+    );
+
+    expect(rawColorVariables.size).toBe(29);
+    expect(new Set(literaBlock.keys())).toEqual(rawColorVariables);
+    expect(new Set(herbariumBlock.keys())).toEqual(rawColorVariables);
+
+    for (const theme of ["litera", "herbarium"] as const) {
+      const block = theme === "litera" ? literaBlock : herbariumBlock;
+
+      for (const { path: tokenPath, token } of rawColorTokens) {
+        expect(
+          block.get(token.cssVariable!),
+          `${tokenPath} (${theme})`,
+        ).toBe(token.themeValues?.[theme]);
+      }
+    }
+
+    const allowedHexValues = new Set(
+      Object.values(expectedThemeColors)
+        .flatMap((colors) => Object.values(colors))
+        .map((value) => value.toUpperCase()),
+    );
+    const cssHexValues = [
+      ...new Set(css.match(/#[0-9A-Fa-f]{6,8}/g) ?? []),
+    ];
+
+    expect(
+      cssHexValues.filter(
+        (hexValue) => !allowedHexValues.has(hexValue.toUpperCase()),
+      ),
+    ).toEqual([]);
+
+    for (const legacyVariable of [
+      "--info-border",
+      "--placeholder",
+      "--primary-hover",
+      "--sidebar",
+      "--surface-inset",
+      "--streak-flame-end",
+      "--streak-flame-inner",
+      "--streak-flame-start",
+      "--shadow-streak-color",
+    ]) {
+      expect(declarations.has(legacyVariable), legacyVariable).toBe(false);
+      expect(css, legacyVariable).not.toContain(`${legacyVariable}:`);
+    }
+
+    expect(declarations.get("--brand-border")).toBe(
+      "var(--color-brand-border)",
+    );
+    expect(declarations.get("--component-tip-accordion-border")).toBe(
+      "var(--color-border)",
+    );
   });
 
   it("ships the Sanskrit font faces locally", () => {
@@ -349,7 +691,6 @@ describe("design token contract", () => {
       new Set([
         pwaThemeTokens.backgroundColor.value,
         pwaThemeTokens.iconBrand.value,
-        pwaThemeTokens.iconBrandHover.value,
         pwaThemeTokens.iconSurface.value,
         pwaThemeTokens.iconSurfaceMuted.value,
       ]),

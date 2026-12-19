@@ -1,5 +1,12 @@
 export type TokenPrimitive = number | string;
 
+export const themeNames = ["minimalism", "litera", "herbarium"] as const;
+export type ThemeName = (typeof themeNames)[number];
+export const DEFAULT_THEME = "minimalism" as const satisfies ThemeName;
+export type ThemeTokenValues<T extends TokenPrimitive = TokenPrimitive> = {
+  [Theme in ThemeName]: T;
+};
+
 export type TokenSource =
   | {
       name: string;
@@ -15,6 +22,7 @@ export type DesignToken<T extends TokenPrimitive = TokenPrimitive> = {
   cssValue?: string;
   cssVariable?: `--${string}`;
   source: TokenSource;
+  themeValues?: ThemeTokenValues<T>;
   value: T;
 };
 
@@ -25,6 +33,152 @@ export type FlattenedDesignToken = {
 
 type TokenOptions = Pick<DesignToken, "cssValue" | "cssVariable">;
 
+const penColorValues = {
+  "color-bg": { herbarium: "#F5F9F3", litera: "#FAF7EF", minimalism: "#FFFFFF" },
+  "color-border": {
+    herbarium: "#D4E1D6",
+    litera: "#DFD6C6",
+    minimalism: "#E6EBF2",
+  },
+  "color-border-strong": {
+    herbarium: "#B9CDBE",
+    litera: "#CDBFAA",
+    minimalism: "#D2DBE7",
+  },
+  "color-brand": {
+    herbarium: "#07603F",
+    litera: "#803A27",
+    minimalism: "#305FE2",
+  },
+  "color-brand-border": {
+    herbarium: "#BCD6C4",
+    litera: "#D9C7B2",
+    minimalism: "#C9D9FB",
+  },
+  "color-brand-soft": {
+    herbarium: "#DFEEE1",
+    litera: "#ECE4D5",
+    minimalism: "#EEF4FF",
+  },
+  "color-danger": {
+    herbarium: "#A43A2F",
+    litera: "#A93B2E",
+    minimalism: "#C7352C",
+  },
+  "color-danger-border": {
+    herbarium: "#DDB5AE",
+    litera: "#E1B3AA",
+    minimalism: "#F0B9B3",
+  },
+  "color-danger-soft": {
+    herbarium: "#F6E3DF",
+    litera: "#F6E2DD",
+    minimalism: "#FDECEA",
+  },
+  "color-disabled-bg": {
+    herbarium: "#E3ECE4",
+    litera: "#E7DFD2",
+    minimalism: "#ECF0F5",
+  },
+  "color-disabled-fg": {
+    herbarium: "#8C9A92",
+    litera: "#A89583",
+    minimalism: "#A3AEBD",
+  },
+  "color-focus-ring": {
+    herbarium: "#8FB9A4",
+    litera: "#C9A898",
+    minimalism: "#A9BFF5",
+  },
+  "color-overlay": {
+    herbarium: "#232A2B66",
+    litera: "#29221F66",
+    minimalism: "#18243B66",
+  },
+  "color-success": {
+    herbarium: "#1D6649",
+    litera: "#4D6B3A",
+    minimalism: "#1F7A4D",
+  },
+  "color-success-border": {
+    herbarium: "#B3D4C1",
+    litera: "#C6D5B2",
+    minimalism: "#B7E0C9",
+  },
+  "color-success-soft": {
+    herbarium: "#E1F0E6",
+    litera: "#E9EFE0",
+    minimalism: "#E8F6EE",
+  },
+  "color-surface-elevated": {
+    herbarium: "#FBFDF9",
+    litera: "#FFFDF8",
+    minimalism: "#FFFFFF",
+  },
+  "color-surface-muted": {
+    herbarium: "#EAF2EA",
+    litera: "#F1EADD",
+    minimalism: "#F5F8FC",
+  },
+  "color-text-inverse": {
+    herbarium: "#FFFFFF",
+    litera: "#FFFFFF",
+    minimalism: "#FFFFFF",
+  },
+  "color-text-primary": {
+    herbarium: "#232A2B",
+    litera: "#29221F",
+    minimalism: "#18243B",
+  },
+  "color-text-secondary": {
+    herbarium: "#58675F",
+    litera: "#75655C",
+    minimalism: "#667288",
+  },
+  "color-text-tertiary": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-transparent": {
+    herbarium: "#FFFFFF00",
+    litera: "#FFFFFF00",
+    minimalism: "#FFFFFF00",
+  },
+  "color-warning": {
+    herbarium: "#8A6417",
+    litera: "#9A6A1F",
+    minimalism: "#9A5B13",
+  },
+  "color-warning-border": {
+    herbarium: "#D9CEA8",
+    litera: "#E4C795",
+    minimalism: "#F5D9A8",
+  },
+  "color-warning-soft": {
+    herbarium: "#F2EEDC",
+    litera: "#F7EBD4",
+    minimalism: "#FEF4E6",
+  },
+  "shadow-high-color": {
+    herbarium: "#232A2B24",
+    litera: "#29221F24",
+    minimalism: "#18243B24",
+  },
+  "shadow-low-color": {
+    herbarium: "#232A2B0A",
+    litera: "#29221F0A",
+    minimalism: "#18243B0A",
+  },
+  "shadow-mid-color": {
+    herbarium: "#232A2B14",
+    litera: "#29221F14",
+    minimalism: "#18243B14",
+  },
+} as const satisfies Record<string, ThemeTokenValues<string>>;
+
+type PenColorTokenName = keyof typeof penColorValues;
+
 const fromPencil = <T extends TokenPrimitive>(
   value: T,
   name: string,
@@ -34,6 +188,30 @@ const fromPencil = <T extends TokenPrimitive>(
   source: { name, type: "pencil-variable" },
   value,
 });
+
+const fromPencilColor = (
+  name: PenColorTokenName,
+  options: TokenOptions = {},
+): DesignToken<string> => ({
+  ...options,
+  source: { name, type: "pencil-variable" },
+  themeValues: { ...penColorValues[name] },
+  value: penColorValues[name][DEFAULT_THEME],
+});
+
+const fromPencilColorAlias = (
+  name: PenColorTokenName,
+  cssVariable: `--${string}`,
+): DesignToken<string> =>
+  fromPencilColor(name, {
+    cssValue: `var(--${name})`,
+    cssVariable,
+  });
+
+export const getThemeTokenValue = <T extends TokenPrimitive>(
+  token: DesignToken<T>,
+  theme: ThemeName,
+): T => token.themeValues?.[theme] ?? token.value;
 
 const fromSource = <T extends TokenPrimitive>(
   value: T,
@@ -52,187 +230,197 @@ export const designTokens = {
   reference: {
     palette: {
       brand: {
-        base: fromPencil("#2563EB", "color-brand"),
-        focus: fromPencil("#93C5FD", "color-focus-ring"),
-        hover: fromPencil("#1D4ED8", "color-brand-hover"),
-        soft: fromPencil("#DBEAFE", "color-brand-soft"),
+        base: fromPencilColor("color-brand", {
+          cssVariable: "--color-brand",
+        }),
+        border: fromPencilColor("color-brand-border", {
+          cssVariable: "--color-brand-border",
+        }),
+        focus: fromPencilColor("color-focus-ring", {
+          cssVariable: "--color-focus-ring",
+        }),
+        soft: fromPencilColor("color-brand-soft", {
+          cssVariable: "--color-brand-soft",
+        }),
       },
       danger: {
-        base: fromPencil("#DC2626", "color-danger"),
-        hover: fromPencil("#B91C1C", "color-danger-hover"),
-        soft: fromPencil("#FEE2E2", "color-danger-soft"),
+        base: fromPencilColor("color-danger", {
+          cssVariable: "--color-danger",
+        }),
+        border: fromPencilColor("color-danger-border", {
+          cssVariable: "--color-danger-border",
+        }),
+        soft: fromPencilColor("color-danger-soft", {
+          cssVariable: "--color-danger-soft",
+        }),
+      },
+      success: {
+        base: fromPencilColor("color-success", {
+          cssVariable: "--color-success",
+        }),
+        border: fromPencilColor("color-success-border", {
+          cssVariable: "--color-success-border",
+        }),
+        soft: fromPencilColor("color-success-soft", {
+          cssVariable: "--color-success-soft",
+        }),
+      },
+      warning: {
+        base: fromPencilColor("color-warning", {
+          cssVariable: "--color-warning",
+        }),
+        border: fromPencilColor("color-warning-border", {
+          cssVariable: "--color-warning-border",
+        }),
+        soft: fromPencilColor("color-warning-soft", {
+          cssVariable: "--color-warning-soft",
+        }),
       },
       neutral: {
-        app: fromPencil("#F8FAFC", "color-bg-app"),
-        border: fromPencil("#D6DEE9", "color-border"),
-        borderStrong: fromPencil("#CBD5E1", "color-border-strong"),
-        iconMuted: fromPencil("#94A3B8", "color-icon-muted"),
-        inset: fromPencil("#EEF2F7", "color-surface-inset"),
-        muted: fromPencil("#F1F5F9", "color-surface-muted"),
-        overlay: fromPencil("#0F172A66", "color-overlay"),
-        placeholder: fromPencil("#B8C3D1", "color-text-placeholder"),
-        surface: fromPencil("#FFFFFF", "color-surface"),
-        surfaceTranslucent: fromPencil(
-          "#FFFFFFE6",
-          "color-surface-translucent",
-        ),
-        textInverse: fromPencil("#FFFFFF", "color-text-inverse"),
-        textPrimary: fromPencil("#334155", "color-text-primary"),
-        textSecondary: fromPencil("#64748B", "color-text-secondary"),
-        textTertiary: fromPencil("#94A3B8", "color-text-tertiary"),
-        transparent: fromPencil("#FFFFFF00", "color-transparent"),
+        bg: fromPencilColor("color-bg", {
+          cssVariable: "--color-bg",
+        }),
+        border: fromPencilColor("color-border", {
+          cssVariable: "--color-border",
+        }),
+        borderStrong: fromPencilColor("color-border-strong", {
+          cssVariable: "--color-border-strong",
+        }),
+        disabledBg: fromPencilColor("color-disabled-bg", {
+          cssVariable: "--color-disabled-bg",
+        }),
+        disabledFg: fromPencilColor("color-disabled-fg", {
+          cssVariable: "--color-disabled-fg",
+        }),
+        overlay: fromPencilColor("color-overlay", {
+          cssVariable: "--color-overlay",
+        }),
+        surfaceElevated: fromPencilColor("color-surface-elevated", {
+          cssVariable: "--color-surface-elevated",
+        }),
+        surfaceMuted: fromPencilColor("color-surface-muted", {
+          cssVariable: "--color-surface-muted",
+        }),
+        textInverse: fromPencilColor("color-text-inverse", {
+          cssVariable: "--color-text-inverse",
+        }),
+        textPrimary: fromPencilColor("color-text-primary", {
+          cssVariable: "--color-text-primary",
+        }),
+        textSecondary: fromPencilColor("color-text-secondary", {
+          cssVariable: "--color-text-secondary",
+        }),
+        textTertiary: fromPencilColor("color-text-tertiary", {
+          cssVariable: "--color-text-tertiary",
+        }),
+        transparent: fromPencilColor("color-transparent", {
+          cssVariable: "--color-transparent",
+        }),
       },
-      status: {
-        infoBg: fromPencil("#DBEAFE", "color-info-bg"),
-        infoBorder: fromPencil("#93C5FD", "color-info-border", {
-          cssVariable: "--info-border",
+      shadow: {
+        high: fromPencilColor("shadow-high-color", {
+          cssVariable: "--shadow-high-color",
         }),
-        infoFg: fromPencil("#2563EB", "color-info-fg"),
-        successBg: fromPencil("#DCFCE7", "color-success-bg"),
-        successBorder: fromPencil("#86EFAC", "color-success-border"),
-        successFg: fromPencil("#15803D", "color-success-fg"),
-        warningBg: fromPencil("#FEF3C7", "color-warning-bg"),
-        warningBorder: fromPencil("#FCD34D", "color-warning-border"),
-        warningFg: fromPencil("#B45309", "color-warning-fg"),
-      },
-      streak: {
-        end: fromPencil("#FACC15", "color-streak-flame-end", {
-          cssVariable: "--streak-flame-end",
+        low: fromPencilColor("shadow-low-color", {
+          cssVariable: "--shadow-low-color",
         }),
-        inner: fromPencil("#FFF7AD", "color-streak-flame-inner", {
-          cssVariable: "--streak-flame-inner",
-        }),
-        start: fromPencil("#F97316", "color-streak-flame-start", {
-          cssVariable: "--streak-flame-start",
+        mid: fromPencilColor("shadow-mid-color", {
+          cssVariable: "--shadow-mid-color",
         }),
       },
     },
   },
   semantic: {
     color: {
-      accent: fromPencil("#DBEAFE", "color-brand-soft", {
-        cssVariable: "--accent",
-      }),
-      accentForeground: fromPencil("#2563EB", "color-brand", {
-        cssVariable: "--accent-foreground",
-      }),
-      background: fromPencil("#F8FAFC", "color-bg-app", {
-        cssVariable: "--background",
-      }),
-      border: fromPencil("#D6DEE9", "color-border", {
-        cssVariable: "--border",
-      }),
-      borderStrong: fromPencil("#CBD5E1", "color-border-strong", {
-        cssVariable: "--border-strong",
-      }),
-      card: fromPencil("#FFFFFF", "color-bg-elevated", {
-        cssVariable: "--card",
-      }),
-      cardForeground: fromPencil("#334155", "color-text-primary", {
-        cssVariable: "--card-foreground",
-      }),
-      chartDanger: fromPencil("#DC2626", "color-danger", {
-        cssVariable: "--chart-4",
-      }),
-      chartMuted: fromPencil("#94A3B8", "color-text-tertiary", {
-        cssVariable: "--chart-5",
-      }),
-      chartPrimary: fromPencil("#2563EB", "color-brand", {
-        cssVariable: "--chart-1",
-      }),
-      chartSuccess: fromPencil("#15803D", "color-success-fg", {
-        cssVariable: "--chart-2",
-      }),
-      chartWarning: fromPencil("#B45309", "color-warning-fg", {
-        cssVariable: "--chart-3",
-      }),
-      destructive: fromPencil("#DC2626", "color-danger", {
-        cssVariable: "--destructive",
-      }),
-      dangerBackground: fromPencil("#FEE2E2", "color-danger-soft", {
-        cssVariable: "--danger-background",
-      }),
-      dangerBorder: fromSource(
-        "#FCA5A5",
-        "color-danger-border",
-        "Danger banner border measured from Заучивание — ошибка подтверждена (Ql5lM); Pencil has no named semantic variable for this value.",
-        { cssVariable: "--danger-border" },
+      accent: fromPencilColorAlias("color-brand-soft", "--accent"),
+      accentForeground: fromPencilColorAlias("color-brand", "--accent-foreground"),
+      background: fromPencilColorAlias("color-bg", "--background"),
+      border: fromPencilColorAlias("color-border", "--border"),
+      borderStrong: fromPencilColorAlias(
+        "color-border-strong",
+        "--border-strong",
       ),
-      destructiveForeground: fromPencil("#FFFFFF", "color-text-inverse", {
-        cssVariable: "--destructive-foreground",
-      }),
-      disabledBackground: fromPencil("#E2E8F0", "color-disabled-bg", {
-        cssVariable: "--disabled-background",
-      }),
-      disabledForeground: fromPencil("#94A3B8", "color-disabled-fg", {
-        cssVariable: "--disabled-foreground",
-      }),
-      foreground: fromPencil("#334155", "color-text-primary", {
-        cssVariable: "--foreground",
-      }),
-      input: fromPencil("#D6DEE9", "input-border", {
-        cssVariable: "--input",
-      }),
-      inverseForeground: fromPencil("#FFFFFF", "color-text-inverse", {
-        cssVariable: "--inverse-foreground",
-      }),
-      muted: fromPencil("#F1F5F9", "color-surface-muted", {
-        cssVariable: "--muted",
-      }),
-      mutedForeground: fromPencil("#64748B", "color-text-secondary", {
-        cssVariable: "--muted-foreground",
-      }),
-      overlay: fromPencil("#0F172A66", "color-overlay", {
-        cssVariable: "--overlay",
-      }),
-      placeholder: fromPencil("#B8C3D1", "color-text-placeholder", {
-        cssVariable: "--placeholder",
-      }),
-      popover: fromPencil("#FFFFFF", "color-bg-elevated", {
-        cssVariable: "--popover",
-      }),
-      popoverForeground: fromPencil("#334155", "color-text-primary", {
-        cssVariable: "--popover-foreground",
-      }),
-      primary: fromPencil("#2563EB", "color-brand", {
-        cssVariable: "--primary",
-      }),
-      primaryForeground: fromPencil("#FFFFFF", "color-text-inverse", {
-        cssVariable: "--primary-foreground",
-      }),
-      primaryHover: fromPencil("#1D4ED8", "color-brand-hover", {
-        cssVariable: "--primary-hover",
-      }),
-      ring: fromPencil("#93C5FD", "color-focus-ring", {
-        cssVariable: "--ring",
-      }),
-      secondary: fromPencil("#DBEAFE", "color-brand-soft", {
-        cssVariable: "--secondary",
-      }),
-      secondaryForeground: fromPencil("#2563EB", "color-brand", {
-        cssVariable: "--secondary-foreground",
-      }),
-      surfaceInset: fromPencil("#EEF2F7", "color-surface-inset", {
-        cssVariable: "--surface-inset",
-      }),
-      success: fromPencil("#15803D", "color-success-fg", {
-        cssVariable: "--success",
-      }),
-      successBackground: fromPencil("#DCFCE7", "color-success-bg", {
-        cssVariable: "--success-background",
-      }),
-      successBorder: fromPencil("#86EFAC", "color-success-border", {
-        cssVariable: "--success-border",
-      }),
-      warning: fromPencil("#B45309", "color-warning-fg", {
-        cssVariable: "--warning",
-      }),
-      warningBackground: fromPencil("#FEF3C7", "color-warning-bg", {
-        cssVariable: "--warning-background",
-      }),
-      warningBorder: fromPencil("#FCD34D", "color-warning-border", {
-        cssVariable: "--warning-border",
-      }),
+      brandBorder: fromPencilColorAlias(
+        "color-brand-border",
+        "--brand-border",
+      ),
+      card: fromPencilColorAlias("color-surface-elevated", "--card"),
+      cardForeground: fromPencilColorAlias(
+        "color-text-primary",
+        "--card-foreground",
+      ),
+      chartDanger: fromPencilColorAlias("color-danger", "--chart-4"),
+      chartMuted: fromPencilColorAlias("color-text-tertiary", "--chart-5"),
+      chartPrimary: fromPencilColorAlias("color-brand", "--chart-1"),
+      chartSuccess: fromPencilColorAlias("color-success", "--chart-2"),
+      chartWarning: fromPencilColorAlias("color-warning", "--chart-3"),
+      dangerBackground: fromPencilColorAlias(
+        "color-danger-soft",
+        "--danger-background",
+      ),
+      dangerBorder: fromPencilColorAlias(
+        "color-danger-border",
+        "--danger-border",
+      ),
+      destructive: fromPencilColorAlias("color-danger", "--destructive"),
+      destructiveForeground: fromPencilColorAlias(
+        "color-text-inverse",
+        "--destructive-foreground",
+      ),
+      disabledBackground: fromPencilColorAlias(
+        "color-disabled-bg",
+        "--disabled-background",
+      ),
+      disabledForeground: fromPencilColorAlias(
+        "color-disabled-fg",
+        "--disabled-foreground",
+      ),
+      foreground: fromPencilColorAlias("color-text-primary", "--foreground"),
+      input: fromPencilColorAlias("color-border", "--input"),
+      inverseForeground: fromPencilColorAlias(
+        "color-text-inverse",
+        "--inverse-foreground",
+      ),
+      muted: fromPencilColorAlias("color-surface-muted", "--muted"),
+      mutedForeground: fromPencilColorAlias(
+        "color-text-secondary",
+        "--muted-foreground",
+      ),
+      overlay: fromPencilColorAlias("color-overlay", "--overlay"),
+      popover: fromPencilColorAlias("color-surface-elevated", "--popover"),
+      popoverForeground: fromPencilColorAlias(
+        "color-text-primary",
+        "--popover-foreground",
+      ),
+      primary: fromPencilColorAlias("color-brand", "--primary"),
+      primaryForeground: fromPencilColorAlias(
+        "color-text-inverse",
+        "--primary-foreground",
+      ),
+      ring: fromPencilColorAlias("color-focus-ring", "--ring"),
+      secondary: fromPencilColorAlias("color-brand-soft", "--secondary"),
+      secondaryForeground: fromPencilColorAlias(
+        "color-brand",
+        "--secondary-foreground",
+      ),
+      success: fromPencilColorAlias("color-success", "--success"),
+      successBackground: fromPencilColorAlias(
+        "color-success-soft",
+        "--success-background",
+      ),
+      successBorder: fromPencilColorAlias(
+        "color-success-border",
+        "--success-border",
+      ),
+      warning: fromPencilColorAlias("color-warning", "--warning"),
+      warningBackground: fromPencilColorAlias(
+        "color-warning-soft",
+        "--warning-background",
+      ),
+      warningBorder: fromPencilColorAlias(
+        "color-warning-border",
+        "--warning-border",
+      ),
     },
   },
   typography: {
@@ -382,34 +570,31 @@ export const designTokens = {
   },
   elevation: {
     high: fromSource(
-      "0 16px 40px 0 #0F172A24",
+      "0 16px 40px 0 var(--shadow-high-color)",
       "shadow-high",
       "CSS shadow geometry paired with Pencil shadow-high-color.",
       { cssVariable: "--shadow-high" },
     ),
-    highColor: fromPencil("#0F172A24", "shadow-high-color", {
+    highColor: fromPencilColor("shadow-high-color", {
       cssVariable: "--shadow-high-color",
     }),
     low: fromSource(
-      "0 1px 2px 0 #0F172A0A",
+      "0 1px 2px 0 var(--shadow-low-color)",
       "shadow-low",
       "CSS shadow geometry paired with Pencil shadow-low-color.",
       { cssVariable: "--shadow-low" },
     ),
-    lowColor: fromPencil("#0F172A0A", "shadow-low-color", {
+    lowColor: fromPencilColor("shadow-low-color", {
       cssVariable: "--shadow-low-color",
     }),
     mid: fromSource(
-      "0 8px 24px 0 #0F172A14",
+      "0 8px 24px 0 var(--shadow-mid-color)",
       "shadow-mid",
       "CSS shadow geometry paired with Pencil shadow-mid-color.",
       { cssVariable: "--shadow-mid" },
     ),
-    midColor: fromPencil("#0F172A14", "shadow-mid-color", {
+    midColor: fromPencilColor("shadow-mid-color", {
       cssVariable: "--shadow-mid-color",
-    }),
-    streak: fromPencil("#F973164D", "shadow-streak-color", {
-      cssVariable: "--shadow-streak-color",
     }),
   },
   components: {
@@ -443,12 +628,14 @@ export const designTokens = {
       ),
     },
     bottomNavigation: {
-      background: fromPencil("#FFFFFF", "color-surface", {
-        cssVariable: "--component-bottom-nav-background",
-      }),
-      border: fromPencil("#FFFFFF00", "color-transparent", {
-        cssVariable: "--component-bottom-nav-border",
-      }),
+      background: fromPencilColorAlias(
+        "color-surface-elevated",
+        "--component-bottom-nav-background",
+      ),
+      border: fromPencilColorAlias(
+        "color-transparent",
+        "--component-bottom-nav-border",
+      ),
       gap: fromSource(
         0,
         "component-bottom-nav-gap",
@@ -501,7 +688,7 @@ export const designTokens = {
         cssVariable: "--component-bottom-nav-radius",
       }),
       shadow: fromSource(
-        "0 -4px 16px 0 #0F172A14",
+        "0 -4px 16px 0 var(--shadow-mid-color)",
         "component-bottom-nav-shadow",
         "Shadow geometry from Product / Bottom Navigation (S7Pta) paired with Pencil shadow-mid-color.",
         { cssVariable: "--component-bottom-nav-shadow" },
@@ -524,11 +711,11 @@ export const designTokens = {
         cssVariable: "--button-height",
       }),
       heightSm: fromPencil(36, "button-sm-height"),
-      primaryBg: fromPencil("#2563EB", "button-primary-bg"),
-      primaryFg: fromPencil("#FFFFFF", "button-primary-fg"),
+      primaryBg: fromPencilColor("color-brand"),
+      primaryFg: fromPencilColor("color-text-inverse"),
       radius: fromPencil(8, "button-radius"),
-      secondaryBg: fromPencil("#FFFFFF", "button-secondary-bg"),
-      secondaryFg: fromPencil("#2563EB", "button-secondary-fg"),
+      secondaryBg: fromPencilColor("color-surface-elevated"),
+      secondaryFg: fromPencilColor("color-brand"),
     },
     card: {
       gap: fromSource(
@@ -566,9 +753,9 @@ export const designTokens = {
       }),
     },
     input: {
-      background: fromPencil("#FFFFFF", "input-bg"),
-      border: fromPencil("#D6DEE9", "input-border"),
-      focusBorder: fromPencil("#2563EB", "input-border-focus"),
+      background: fromPencilColor("color-surface-elevated"),
+      border: fromPencilColor("color-border"),
+      focusBorder: fromPencilColor("color-brand"),
       heightMd: fromPencil(44, "input-height-md", {
         cssValue: px(44),
         cssVariable: "--input-height",
@@ -794,9 +981,10 @@ export const designTokens = {
       ),
     },
     tipAccordion: {
-      border: fromPencil("#E2E8F0", "border", {
-        cssVariable: "--component-tip-accordion-border",
-      }),
+      border: fromPencilColorAlias(
+        "color-border",
+        "--component-tip-accordion-border",
+      ),
     },
     helpTooltip: {
       iconSize: fromPencil(18, "component-icon-sm", {
@@ -820,7 +1008,6 @@ export const designTokens = {
 export const pwaThemeTokens = {
   backgroundColor: designTokens.semantic.color.background,
   iconBrand: designTokens.semantic.color.primary,
-  iconBrandHover: designTokens.semantic.color.primaryHover,
   iconSurface: designTokens.semantic.color.card,
   iconSurfaceMuted: designTokens.semantic.color.muted,
   themeColor: designTokens.semantic.color.primary,

@@ -84,6 +84,53 @@ describe("design token guardrails", () => {
     expect(violations).toEqual([]);
   });
 
+  it("flags dark variant, dark utilities, and dark color scheme media queries", () => {
+    const violations = findDesignTokenGuardrailViolations([
+      fixture(
+        "src/app/styles.css",
+        '@custom-variant dark (&:where([data-theme="dark"]));',
+      ),
+      fixture(
+        "src/features/dashboard/ui/dashboard-page.tsx",
+        '<section className="dark:bg-muted" />',
+      ),
+      fixture("src/app/styles.css", ".dark { color: var(--foreground); }"),
+      fixture(
+        "src/app/styles.css",
+        "@media (prefers-color-scheme: dark) { :root { --background: var(--color-bg); } }",
+      ),
+    ]);
+
+    expect(
+      violations.map(({ filePath, kind, value }) => ({
+        filePath,
+        kind,
+        value,
+      })),
+    ).toEqual([
+      {
+        filePath: "src/app/styles.css",
+        kind: "dark-theme",
+        value: "@custom-variant dark",
+      },
+      {
+        filePath: "src/features/dashboard/ui/dashboard-page.tsx",
+        kind: "dark-theme",
+        value: "dark:",
+      },
+      {
+        filePath: "src/app/styles.css",
+        kind: "dark-theme",
+        value: ".dark",
+      },
+      {
+        filePath: "src/app/styles.css",
+        kind: "dark-theme",
+        value: "prefers-color-scheme",
+      },
+    ]);
+  });
+
   it("documents raw color exceptions for token, theme, and PWA artifact layers", () => {
     expect(designTokenGuardrailConfig.colorLiteralExceptions).toEqual([
       expect.objectContaining({
