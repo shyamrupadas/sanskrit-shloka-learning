@@ -1,5 +1,4 @@
-import { BookOpen, Plus, Search, X, type LucideIcon } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -159,7 +158,6 @@ function LibraryShlokaCard({
   shloka: ApiTypes.LibraryShlokaDto;
   tabId: ApiTypes.LibraryTab;
 }) {
-  const navigate = useNavigate();
   const actions = getLibraryCardActions(tabId, shloka.personalStatus);
 
   return (
@@ -167,82 +165,74 @@ function LibraryShlokaCard({
       actions={actions.map((action) => {
         const presentation = cardActionPresentations[action.kind];
 
-        return {
-          disabled:
-            action.kind === "start-learning" || action.kind === "start-review"
-              ? false
-              : isUpdating,
-          Icon: presentation.Icon,
-          label:
-            action.kind !== "start-learning" &&
-            action.kind !== "start-review" &&
-            isUpdating
-              ? strings.library.saving
-              : presentation.label,
-          onClick: () => {
-            if (
-              action.kind === "start-learning" ||
-              action.kind === "start-review"
-            ) {
-              if (action.kind === "start-learning") {
-                void navigate({
-                  params: { shlokaCode: shloka.code },
-                  search: { returnTo: learnShlokaReturnTo.library(tabId) },
-                  to: routePaths.learnShloka,
-                });
-              } else {
-                void navigate({
-                  params: { shlokaCode: shloka.code },
-                  to: routePaths.reviewShloka,
-                });
-              }
-              return;
-            }
+        if (action.kind === "start-learning") {
+          return {
+            label: presentation.label,
+            params: { shlokaCode: shloka.code },
+            search: { returnTo: learnShlokaReturnTo.library(tabId) },
+            to: routePaths.learnShloka,
+            variant: presentation.variant,
+          };
+        }
 
-            onStatusChange(shloka.code, action.nextStatus);
-          },
+        if (action.kind === "start-review") {
+          return {
+            label: presentation.label,
+            params: { shlokaCode: shloka.code },
+            to: routePaths.reviewShloka,
+            variant: presentation.variant,
+          };
+        }
+
+        return {
+          disabled: isUpdating,
+          label: isUpdating ? strings.library.saving : presentation.label,
+          onClick: () => onStatusChange(shloka.code, action.nextStatus),
           variant: presentation.variant,
         };
       })}
+      actionsPosition={tabId === "reviewing" ? "header" : "body"}
+      collapseLabel={`${strings.library.collapseCard} ${shloka.displayTitle}`}
+      expandLabel={`${strings.library.expandCard} ${shloka.displayTitle}`}
+      expandable
       openLabel={`${strings.library.openShloka} ${shloka.displayTitle}`}
+      preview={shloka.text}
       shlokaCode={shloka.code}
-      status={statusLabels[shloka.personalStatus]}
+      status={
+        tabId === "all" ? statusLabels[shloka.personalStatus] : undefined
+      }
       title={shloka.displayTitle}
     />
   );
 }
 
 const statusLabels: Record<ApiTypes.LibraryShlokaStatus, string> = {
-  available: "Доступна",
-  learning: "Буду учить",
-  reviewing: "Повторяю",
+  available: "Не начата",
+  learning: "В процессе",
+  reviewing: "Освоена",
 };
 
 const cardActionPresentations: Record<
   LibraryCardAction["kind"],
   {
-    Icon?: LucideIcon;
     label: string;
-    variant: "default" | "outline";
+    variant: "link" | "secondary-link";
   }
 > = {
   "add-to-learning": {
-    Icon: Plus,
     label: strings.library.addToLearning,
-    variant: "default",
+    variant: "link",
   },
   "start-learning": {
-    Icon: BookOpen,
     label: strings.library.startLearning,
-    variant: "default",
+    variant: "link",
   },
   "remove-from-learning": {
-    Icon: X,
     label: strings.library.removeFromLearning,
-    variant: "outline",
+    variant: "secondary-link",
   },
   "start-review": {
     label: strings.library.startReview,
-    variant: "default",
+    variant: "link",
   },
 };

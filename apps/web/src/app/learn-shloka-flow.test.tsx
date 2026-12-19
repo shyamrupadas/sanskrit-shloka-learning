@@ -129,7 +129,12 @@ describe("app learn shloka flow", () => {
       const card = await screen.findByRole("article", {
         name: learningShloka.displayTitle,
       });
-      await user.click(within(card).getByRole("button", { name: "Учить" }));
+      await user.click(
+        within(card).getByRole("button", {
+          name: `Развернуть ${learningShloka.displayTitle}`,
+        }),
+      );
+      await user.click(within(card).getByRole("link", { name: "Учить" }));
     }
 
     await expectPath("/library/shlokas/gita-1-1/learn");
@@ -1434,7 +1439,12 @@ describe("app learn shloka flow", () => {
       name: learningShloka.displayTitle,
     });
     await user.click(
-      within(learningCard).getByRole("button", { name: "Учить" }),
+      within(learningCard).getByRole("button", {
+        name: `Развернуть ${learningShloka.displayTitle}`,
+      }),
+    );
+    await user.click(
+      within(learningCard).getByRole("link", { name: "Учить" }),
     );
     await user.click(
       await screen.findByRole("button", { name: "Выучил" }),

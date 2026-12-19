@@ -178,6 +178,8 @@ export const strings = {
   },
   library: {
     addToLearning: "Буду учить",
+    collapseCard: "Свернуть",
+    expandCard: "Развернуть",
     loadError: "Не удалось загрузить библиотеку",
     noSearchResultsDescription: "Измените запрос или очистите поиск, чтобы снова увидеть шлоки.",
     noSearchResultsTitle: "Шлоки не найдены",

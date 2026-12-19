@@ -1,24 +1,49 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 import {
   routePaths,
   type LearnShlokaReturnTo,
 } from "@/shared/model/routes";
-import { Button } from "@/shared/ui/button";
 
 import { SanskritTypography, Typography } from "./typography";
 
-export type ShlokaCardAction = {
+export type ShlokaCardActionVariant =
+  | "default"
+  | "outline"
+  | "link"
+  | "secondary-link";
+
+type ShlokaCardActionBase = {
   disabled?: boolean | undefined;
-  Icon?: LucideIcon | undefined;
   label: string;
-  onClick: () => void;
-  variant?: "default" | "outline" | undefined;
+  variant?: ShlokaCardActionVariant | undefined;
 };
+
+export type ShlokaCardAction =
+  | (ShlokaCardActionBase & {
+      onClick: () => void;
+      params?: undefined;
+      search?: undefined;
+      to?: undefined;
+    })
+  | (ShlokaCardActionBase & {
+      onClick?: undefined;
+      params: { shlokaCode: string };
+      search?: { returnTo: LearnShlokaReturnTo } | undefined;
+      to:
+        | typeof routePaths.libraryShloka
+        | typeof routePaths.learnShloka
+        | typeof routePaths.reviewShloka;
+    });
 
 export type ShlokaCardProps = {
   actions?: readonly ShlokaCardAction[] | undefined;
+  actionsPosition?: "body" | "footer" | "header" | undefined;
+  collapseLabel?: string | undefined;
+  expandable?: boolean | undefined;
+  expandLabel?: string | undefined;
   openLabel: string;
   openSearch?: { returnTo: LearnShlokaReturnTo } | undefined;
   openTo?:
@@ -26,6 +51,7 @@ export type ShlokaCardProps = {
     | typeof routePaths.learnShloka
     | typeof routePaths.reviewShloka
     | undefined;
+  preview?: string | undefined;
   shlokaCode: string;
   status?: string | undefined;
   title: string;
@@ -33,21 +59,65 @@ export type ShlokaCardProps = {
 
 export function ShlokaCard({
   actions = [],
+  actionsPosition = "footer",
+  collapseLabel,
+  expandable = false,
+  expandLabel,
   openLabel,
   openSearch,
   openTo = routePaths.libraryShloka,
+  preview,
   shlokaCode,
   status,
   title,
 }: ShlokaCardProps) {
+  const [expanded, setExpanded] = useState(false);
   const searchProps = openSearch ? { search: openSearch } : {};
+  const headerActions =
+    actionsPosition === "header"
+      ? actions
+      : expandable && !expanded
+        ? actions.slice(0, 1)
+        : [];
+  const showHeaderActions = headerActions.length > 0;
+  const showBodyActions =
+    expandable &&
+    expanded &&
+    actionsPosition === "body" &&
+    actions.length > 0;
+  const showFooterActions =
+    actionsPosition === "footer" && actions.length > 0;
 
   return (
     <article
       aria-label={title}
-      className="flex min-w-0 flex-col border-b border-border bg-card text-card-foreground"
+      className={
+        expandable
+          ? "relative flex min-w-0 flex-col after:absolute after:right-0 after:bottom-0 after:left-6.5 after:h-px after:bg-border last:after:hidden"
+          : "flex min-w-0 flex-col border-b border-border last:border-b-0"
+      }
     >
-      <div className="flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-padding)]">
+      <div
+        className={
+          expandable
+            ? "flex min-h-17 min-w-0 items-center gap-2.5"
+            : "flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-padding)]"
+        }
+      >
+        {expandable ? (
+          <button
+            aria-expanded={expanded}
+            aria-label={expanded ? collapseLabel : expandLabel}
+            className="flex size-4 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-tertiary)] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            onClick={() => setExpanded((value) => !value)}
+            type="button"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-full transition-transform ${expanded ? "rotate-180" : ""}`}
+            />
+          </button>
+        ) : null}
         <div className="min-w-0 flex-1">
           <Link
             aria-label={title}
@@ -59,6 +129,7 @@ export function ShlokaCard({
             <SanskritTypography
               as="h3"
               className="block break-words [overflow-wrap:anywhere]"
+              tone="default"
               variant="h2"
               weight="medium"
             >
@@ -76,44 +147,103 @@ export function ShlokaCard({
             </Typography>
           ) : null}
         </div>
-        <Link
-          aria-label={openLabel}
-          className="flex size-[var(--component-card-indicator-size)] shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-tertiary)] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-          params={{ shlokaCode }}
-          {...searchProps}
-          to={openTo}
-        >
-          <ChevronRight aria-hidden="true" className="size-full" />
-        </Link>
+        {showHeaderActions ? (
+          <ShlokaCardActionList actions={headerActions} />
+        ) : null}
+        {!expandable ? (
+          <Link
+            aria-label={openLabel}
+            className="flex size-[var(--component-card-indicator-size)] shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-tertiary)] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            params={{ shlokaCode }}
+            {...searchProps}
+            to={openTo}
+          >
+            <ChevronRight aria-hidden="true" className="size-full" />
+          </Link>
+        ) : null}
       </div>
 
-      {actions.length > 0 ? (
-        <div className="flex flex-wrap justify-end gap-[var(--space-2)] pb-[var(--space-3)]">
-          {actions.map((action) => {
-            const ActionIcon = action.Icon;
+      {expandable && expanded ? (
+        <div className="flex flex-col gap-4 pt-2.5 pb-7.5 ps-6.5">
+          {preview ? (
+            <SanskritTypography
+              as="p"
+              className="block whitespace-pre-line"
+              style={{ lineHeight: "var(--typography-body-line-height)" }}
+              variant="h2"
+              weight="normal"
+            >
+              {preview}
+            </SanskritTypography>
+          ) : null}
+          {showBodyActions ? (
+            <ShlokaCardActionList actions={actions} />
+          ) : null}
+        </div>
+      ) : null}
 
-            return (
-              <Button
-                className={
-                  action.variant === "outline"
-                    ? "h-9 border-transparent bg-transparent px-2 text-[length:var(--button-font-size)] font-medium text-secondary hover:bg-muted"
-                    : "h-11 px-4 text-[length:var(--button-font-size)] font-semibold"
-                }
-                disabled={action.disabled}
-                key={action.label}
-                onClick={action.onClick}
-                type="button"
-                variant={action.variant ?? "outline"}
-              >
-                {ActionIcon ? (
-                  <ActionIcon aria-hidden="true" className="size-4" />
-                ) : null}
-                {action.label}
-              </Button>
-            );
-          })}
+      {showFooterActions ? (
+        <div className="flex flex-wrap justify-end gap-4 pb-[var(--space-3)]">
+          <ShlokaCardActionList actions={actions} />
         </div>
       ) : null}
     </article>
   );
+}
+
+function ShlokaCardActionList({
+  actions,
+}: {
+  actions: readonly ShlokaCardAction[];
+}) {
+  return (
+    <>
+      {actions.map((action) => {
+        const className = actionClassName(action.variant);
+
+        if (action.to) {
+          const searchProps = action.search ? { search: action.search } : {};
+
+          return (
+            <Link
+              className={className}
+              key={action.label}
+              params={action.params}
+              {...searchProps}
+              to={action.to}
+            >
+              {action.label}
+            </Link>
+          );
+        }
+
+        return (
+          <button
+            className={`${className} outline-none disabled:pointer-events-none disabled:opacity-60`}
+            disabled={action.disabled}
+            key={action.label}
+            onClick={action.onClick}
+            type="button"
+          >
+            {action.label}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function actionClassName(
+  variant: ShlokaCardActionVariant | undefined,
+): string {
+  if (variant === "link" || variant === "secondary-link") {
+    const color =
+      variant === "secondary-link"
+        ? "font-medium text-secondary hover:text-foreground"
+        : "font-semibold text-primary hover:opacity-80";
+
+    return `inline-flex items-center rounded-md py-1 text-[length:var(--button-font-size)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${color}`;
+  }
+
+  return "h-11 rounded-md px-4 text-[length:var(--button-font-size)] font-semibold";
 }

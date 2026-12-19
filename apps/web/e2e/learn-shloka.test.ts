@@ -84,7 +84,11 @@ test("preserves the frozen advice list through native Back and reload while the 
   expect(freshReads).toBe(pageReads);
   await page.getByRole("button", { name: "Закрыть совет" }).click();
   await page.getByRole("button", { name: "Отмена" }).click();
-  await page.getByRole("article", { name: firstShloka.displayTitle }).getByRole("button", { name: "Учить" }).click();
+  const card = page.getByRole("article", { name: firstShloka.displayTitle });
+  await card
+    .getByRole("button", { name: `Развернуть ${firstShloka.displayTitle}` })
+    .click();
+  await card.getByRole("link", { name: "Учить" }).click();
   await page.getByRole("button", { name: "Совет", exact: true }).click();
   await expect(page.getByText("Новая версия второго")).toBeVisible();
   expect(freshReads).toBe(pageReads + 1);
@@ -237,10 +241,11 @@ async function openFirstLearningAttempt(
   await storeSession(page);
   await mockLearningApi(page, requests);
   await page.goto("/library?tab=learning");
-  await page
-    .getByRole("article", { name: firstShloka.displayTitle })
-    .getByRole("button", { name: "Учить" })
+  const card = page.getByRole("article", { name: firstShloka.displayTitle });
+  await card
+    .getByRole("button", { name: `Развернуть ${firstShloka.displayTitle}` })
     .click();
+  await card.getByRole("link", { name: "Учить" }).click();
   await expectLearnRoute(page, firstShloka.code);
 }
 

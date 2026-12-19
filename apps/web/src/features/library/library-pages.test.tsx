@@ -200,7 +200,26 @@ describe("library pages", () => {
     ).toBeInTheDocument();
     const learningTabCard = cardForText("Бхагавад-гита 2.10");
     expect(
-      within(learningTabCard).getByRole("button", { name: "Учить" }),
+      within(learningTabCard).getByRole("link", { name: "Учить" }),
+    ).toBeInTheDocument();
+    expect(
+      within(learningTabCard).queryByRole("button", { name: "Убрать" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      within(learningTabCard).getByRole("button", {
+        name: "Развернуть Бхагавад-гита 2.10",
+      }),
+    );
+    expect(
+      within(learningTabCard).getByRole("button", {
+        name: "Свернуть Бхагавад-гита 2.10",
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      within(learningTabCard).getByText(/там увача хришикешах/),
+    ).toBeInTheDocument();
+    expect(
+      within(learningTabCard).getByRole("link", { name: "Учить" }),
     ).toBeInTheDocument();
     expect(
       within(learningTabCard).getByRole("button", { name: "Убрать" }),
@@ -235,15 +254,35 @@ describe("library pages", () => {
 
     const amritaCard = cardForText("Амрита 1");
     expect(
-      within(amritaCard).getByLabelText("Статус: Доступна"),
+      within(amritaCard).getByLabelText("Статус: Не начата"),
+    ).toBeInTheDocument();
+    expect(
+      within(amritaCard).getByRole("button", { name: "Буду учить" }),
+    ).toBeInTheDocument();
+    await user.click(
+      within(amritaCard).getByRole("button", { name: "Развернуть Амрита 1" }),
+    );
+    expect(
+      within(amritaCard).getByText(/первая кириллическая пада/),
     ).toBeInTheDocument();
     expect(
       within(amritaCard).getByRole("button", { name: "Буду учить" }),
     ).toBeInTheDocument();
     const learningCard = cardForText("Бхагавад-гита 2.10");
     expect(
-      within(learningCard).getByLabelText("Статус: Буду учить"),
+      within(learningCard).getByLabelText("Статус: В процессе"),
     ).toBeInTheDocument();
+    expect(
+      within(learningCard).getByRole("link", { name: "Учить" }),
+    ).toBeInTheDocument();
+    expect(
+      within(learningCard).queryByRole("button", { name: "Убрать" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      within(learningCard).getByRole("button", {
+        name: "Развернуть Бхагавад-гита 2.10",
+      }),
+    );
     expect(
       within(learningCard).getByRole("button", { name: "Убрать" }),
     ).toBeInTheDocument();
@@ -272,6 +311,11 @@ describe("library pages", () => {
     await user.clear(search);
     await user.click(
       within(cardForText("Амрита 1")).getByRole("button", {
+        name: "Развернуть Амрита 1",
+      }),
+    );
+    await user.click(
+      within(cardForText("Амрита 1")).getByRole("button", {
         name: "Буду учить",
       }),
     );
@@ -286,6 +330,11 @@ describe("library pages", () => {
     expect(await screen.findByText("Амрита 1")).toBeInTheDocument();
 
     await user.click(
+      within(cardForText("Амрита 1")).getByRole("button", {
+        name: "Развернуть Амрита 1",
+      }),
+    );
+    await user.click(
       within(cardForText("Амрита 1")).getByRole("button", { name: "Убрать" }),
     );
 
@@ -295,6 +344,11 @@ describe("library pages", () => {
         path: "/api/library/items/amrita-1",
       });
     });
+    await user.click(
+      within(cardForText("Бхагавад-гита 2.10")).getByRole("button", {
+        name: "Развернуть Бхагавад-гита 2.10",
+      }),
+    );
     await user.click(
       within(cardForText("Бхагавад-гита 2.10")).getByRole("button", {
         name: "Убрать",
@@ -340,9 +394,26 @@ describe("library pages", () => {
     await user.click(screen.getByRole("link", { name: "Библиотека" }));
     await expectPath(routePaths.library);
     await user.click(await screen.findByRole("tab", { name: "Все" }));
+    const expandedCard = cardForText("Бхагавад-гита 2.47");
     await user.click(
-      screen.getByRole("link", {
-        name: "Открыть шлоку Бхагавад-гита 2.47",
+      within(expandedCard).getByRole("button", {
+        name: "Развернуть Бхагавад-гита 2.47",
+      }),
+    );
+    expect(
+      within(expandedCard).getByText(/карманй эвадхикарас те/),
+    ).toBeInTheDocument();
+    await user.click(
+      within(expandedCard).getByRole("button", {
+        name: "Свернуть Бхагавад-гита 2.47",
+      }),
+    );
+    expect(
+      within(expandedCard).queryByText(/карманй эвадхикарас те/),
+    ).not.toBeInTheDocument();
+    await user.click(
+      within(expandedCard).getByRole("link", {
+        name: "Бхагавад-гита 2.47",
       }),
     );
 

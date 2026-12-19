@@ -330,7 +330,7 @@ describe("app review shloka flow", () => {
       const card = await screen.findByRole("article", {
         name: firstShloka.displayTitle,
       });
-      await user.click(within(card).getByRole("button", { name: "Повторить" }));
+      await user.click(within(card).getByRole("link", { name: "Повторить" }));
 
       await expectPath("/library/shlokas/gita-1-1/review");
       await screen.findByRole("button", { name: "Вспомнил" });

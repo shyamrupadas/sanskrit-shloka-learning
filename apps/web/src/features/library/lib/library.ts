@@ -39,7 +39,10 @@ export function getLibraryCardActions(
   tabId: ApiTypes.LibraryTab,
   personalStatus: ApiTypes.LibraryShlokaStatus,
 ): LibraryCardAction[] {
-  if (personalStatus === "reviewing" && tabId === "reviewing") {
+  if (
+    personalStatus === "reviewing" &&
+    (tabId === "reviewing" || tabId === "all")
+  ) {
     return [{ kind: "start-review" }];
   }
 

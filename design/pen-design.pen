@@ -8223,6 +8223,9 @@
                           "descendants": {
                             "j5iSZ": {
                               "content": "Бхагавад-гита 4.7"
+                            },
+                            "KBkPl": {
+                              "enabled": false
                             }
                           }
                         },
@@ -8422,6 +8425,9 @@
                           "descendants": {
                             "j5iSZ": {
                               "content": "Бхагавад-гита 2.13"
+                            },
+                            "KBkPl": {
+                              "enabled": false
                             }
                           }
                         },
@@ -9250,7 +9256,7 @@
                   "id": "miOKH",
                   "name": "Product / Library Row / Action",
                   "width": 390,
-                  "fill": "$color-surface-elevated",
+                  "fill": "#FFFFFF00",
                   "reusable": true,
                   "layout": "vertical",
                   "children": [
@@ -9342,7 +9348,7 @@
                   "id": "IV0Wn",
                   "name": "Product / Library Row / Status",
                   "width": 390,
-                  "fill": "$color-surface-elevated",
+                  "fill": "#FFFFFF00",
                   "reusable": true,
                   "layout": "vertical",
                   "children": [
@@ -9455,7 +9461,7 @@
                   "id": "p0mXne",
                   "name": "Product / Library Row / Expanded",
                   "width": 390,
-                  "fill": "$color-surface-elevated",
+                  "fill": "#FFFFFF00",
                   "reusable": true,
                   "layout": "vertical",
                   "children": [
@@ -11604,6 +11610,9 @@
                         },
                         "kCBjk": {
                           "content": "Повторить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -11845,6 +11854,9 @@
                         },
                         "kCBjk": {
                           "content": "Учить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -12195,6 +12207,9 @@
                         },
                         "QmRfX": {
                           "content": "Учить"
+                        },
+                        "J1x1pN": {
+                          "enabled": false
                         }
                       }
                     }
@@ -35140,6 +35155,9 @@
                         },
                         "QmRfX": {
                           "content": "Буду учить"
+                        },
+                        "J1x1pN": {
+                          "enabled": false
                         }
                       }
                     }
@@ -40606,6 +40624,9 @@
                         },
                         "kCBjk": {
                           "content": "Повторить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -40850,6 +40871,9 @@
                         },
                         "kCBjk": {
                           "content": "Учить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -41203,6 +41227,9 @@
                         },
                         "QmRfX": {
                           "content": "Учить"
+                        },
+                        "J1x1pN": {
+                          "enabled": false
                         }
                       }
                     }
@@ -42515,6 +42542,9 @@
                         },
                         "kCBjk": {
                           "content": "Повторить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -42759,6 +42789,9 @@
                         },
                         "kCBjk": {
                           "content": "Учить"
+                        },
+                        "jxMhY": {
+                          "enabled": false
                         }
                       }
                     }
@@ -43112,6 +43145,9 @@
                         },
                         "QmRfX": {
                           "content": "Учить"
+                        },
+                        "J1x1pN": {
+                          "enabled": false
                         }
                       }
                     }

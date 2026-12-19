@@ -325,6 +325,7 @@ export function LearnShlokaPage({
           </Typography>
           <SanskritTypography
             className="break-words [overflow-wrap:anywhere]"
+            tone="default"
             variant="h1"
           >
             {shlokaQuery.data.displayTitle}

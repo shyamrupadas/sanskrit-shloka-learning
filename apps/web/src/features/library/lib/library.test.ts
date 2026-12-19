@@ -94,11 +94,13 @@ describe("library rules", () => {
     ]);
   });
 
-  it("offers repeat only for a reviewing shloka on the reviewing tab", () => {
+  it("offers repeat for a reviewing shloka on the reviewing and all tabs", () => {
     expect(getLibraryCardActions("reviewing", "reviewing")).toEqual([
       { kind: "start-review" },
     ]);
     expect(getLibraryCardActions("learning", "reviewing")).toEqual([]);
-    expect(getLibraryCardActions("all", "reviewing")).toEqual([]);
+    expect(getLibraryCardActions("all", "reviewing")).toEqual([
+      { kind: "start-review" },
+    ]);
   });
 });
