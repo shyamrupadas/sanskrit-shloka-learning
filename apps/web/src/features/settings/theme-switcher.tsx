@@ -69,7 +69,7 @@ export function ThemeSwitcher() {
       action={
         <RadioGroup.Root
           aria-labelledby={titleId}
-          className="flex h-9 min-w-0 items-center gap-[3px] rounded-full bg-[var(--color-surface-muted)] p-[3px]"
+          className="ml-auto flex h-9 w-full min-w-0 max-w-64 items-center gap-[3px] rounded-full bg-[var(--color-surface-muted)] p-[3px]"
           onValueChange={(value) => selectTheme(resolveTheme(value))}
           value={theme}
         >

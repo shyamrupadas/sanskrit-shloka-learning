@@ -90,6 +90,15 @@ const shlokaDetail = {
   fullTranslation: "Только на действие у тебя право.",
 } satisfies ApiTypes.LibraryShlokaDto;
 
+const reviewingLibraryShloka = {
+  code: "gita-chapter-2-12",
+  displayTitle: "Бхагавад-гита 2.12",
+  sourceTitle: "Бхагавад-гита",
+  number: "12",
+  text: "на тв эвахам джату насам",
+  personalStatus: "reviewing",
+} satisfies ApiTypes.LibraryShlokaDto;
+
 describe("library pages", () => {
   it("shows the loading and load error states", async () => {
     mockApi(({ method, path }) => {
@@ -203,7 +212,9 @@ describe("library pages", () => {
       within(learningTabCard).getByRole("link", { name: "Учить" }),
     ).toBeInTheDocument();
     expect(
-      within(learningTabCard).queryByRole("button", { name: "Убрать" }),
+      within(learningTabCard).queryByRole("button", {
+        name: "Убрать из списка",
+      }),
     ).not.toBeInTheDocument();
     await user.click(
       within(learningTabCard).getByRole("button", {
@@ -222,7 +233,9 @@ describe("library pages", () => {
       within(learningTabCard).getByRole("link", { name: "Учить" }),
     ).toBeInTheDocument();
     expect(
-      within(learningTabCard).getByRole("button", { name: "Убрать" }),
+      within(learningTabCard).getByRole("button", {
+        name: "Убрать из списка",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("Так обратился Хришикеша."),
@@ -254,8 +267,8 @@ describe("library pages", () => {
 
     const amritaCard = cardForText("Амрита 1");
     expect(
-      within(amritaCard).getByLabelText("Статус: Не начата"),
-    ).toBeInTheDocument();
+      within(amritaCard).queryByLabelText(/^Статус:/),
+    ).not.toBeInTheDocument();
     expect(
       within(amritaCard).getByRole("button", { name: "Буду учить" }),
     ).toBeInTheDocument();
@@ -270,13 +283,15 @@ describe("library pages", () => {
     ).toBeInTheDocument();
     const learningCard = cardForText("Бхагавад-гита 2.10");
     expect(
-      within(learningCard).getByLabelText("Статус: В процессе"),
+      within(learningCard).getByLabelText("Статус: Буду учить"),
     ).toBeInTheDocument();
     expect(
       within(learningCard).getByRole("link", { name: "Учить" }),
     ).toBeInTheDocument();
     expect(
-      within(learningCard).queryByRole("button", { name: "Убрать" }),
+      within(learningCard).queryByRole("button", {
+        name: "Убрать из списка",
+      }),
     ).not.toBeInTheDocument();
     await user.click(
       within(learningCard).getByRole("button", {
@@ -284,7 +299,9 @@ describe("library pages", () => {
       }),
     );
     expect(
-      within(learningCard).getByRole("button", { name: "Убрать" }),
+      within(learningCard).getByRole("button", {
+        name: "Убрать из списка",
+      }),
     ).toBeInTheDocument();
 
     const search = screen.getByRole("searchbox", { name: "Поиск" });
@@ -335,7 +352,9 @@ describe("library pages", () => {
       }),
     );
     await user.click(
-      within(cardForText("Амрита 1")).getByRole("button", { name: "Убрать" }),
+      within(cardForText("Амрита 1")).getByRole("button", {
+        name: "Убрать из списка",
+      }),
     );
 
     await waitFor(() => {
@@ -351,13 +370,53 @@ describe("library pages", () => {
     );
     await user.click(
       within(cardForText("Бхагавад-гита 2.10")).getByRole("button", {
-        name: "Убрать",
+        name: "Убрать из списка",
       }),
     );
     expect(
       await screen.findByText("Пока нет шлок для заучивания"),
     ).toBeInTheDocument();
     expect(libraryRequestCount).toBeGreaterThanOrEqual(4);
+  });
+
+  it("shows learning and reviewing captions without available status in all tab", async () => {
+    const user = userEvent.setup();
+    mockApi(({ method, path }) => {
+      if (method === "GET" && path === "/api/library") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            allShlokas: [
+              sortedLibraryShlokas[0],
+              sortedLibraryShlokas[2],
+              reviewingLibraryShloka,
+            ],
+          },
+        };
+      }
+
+      throw new Error(`Unhandled test API request: ${method} ${path}`);
+    });
+    storeTestSession(session);
+    renderLibraryAt(routePaths.library);
+
+    await user.click(await screen.findByRole("tab", { name: "Все" }));
+
+    expect(
+      within(cardForText("Амрита 1")).queryByLabelText(/^Статус:/),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Не начата")).not.toBeInTheDocument();
+    expect(
+      within(cardForText("Бхагавад-гита 2.10")).getByLabelText(
+        "Статус: Буду учить",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(cardForText("Бхагавад-гита 2.12")).getByLabelText(
+        "Статус: Повторяю",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("opens the shloka text and translation from the card body and arrow", async () => {

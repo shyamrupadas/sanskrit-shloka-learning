@@ -983,6 +983,26 @@ export const designTokens = {
         },
       ),
     },
+    studyButton: {
+      height: fromSource(
+        44,
+        "component-study-button-height",
+        "Study Button height measured from Библиотека — буду учить (g0MoYL); Pencil has no named variable for this value.",
+        {
+          cssValue: px(44),
+          cssVariable: "--component-study-button-height",
+        },
+      ),
+      minWidth: fromSource(
+        105,
+        "component-study-button-min-width",
+        "Study Button min width measured from Библиотека — буду учить (g0MoYL); Pencil has no named variable for this value.",
+        {
+          cssValue: px(105),
+          cssVariable: "--component-study-button-min-width",
+        },
+      ),
+    },
     tipAccordion: {
       border: fromPencilColorAlias(
         "color-border",

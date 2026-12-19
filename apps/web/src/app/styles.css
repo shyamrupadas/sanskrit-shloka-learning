@@ -202,6 +202,8 @@ body {
   --component-settings-row-padding: 14px;
   --component-settings-row-radius: 12px;
   --component-streak-counter-size: 28px;
+  --component-study-button-height: 44px;
+  --component-study-button-min-width: 105px;
   --component-tab-height: 40px;
   --component-tab-label-size: 14px;
   --component-tip-accordion-border: var(--color-border);

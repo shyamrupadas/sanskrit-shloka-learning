@@ -6,12 +6,14 @@ import {
   routePaths,
   type LearnShlokaReturnTo,
 } from "@/shared/model/routes";
+import { Button } from "@/shared/ui/button";
 
 import { SanskritTypography, Typography } from "./typography";
 
 export type ShlokaCardActionVariant =
   | "default"
   | "outline"
+  | "primary"
   | "link"
   | "secondary-link";
 
@@ -177,7 +179,9 @@ export function ShlokaCard({
             </SanskritTypography>
           ) : null}
           {showBodyActions ? (
-            <ShlokaCardActionList actions={actions} />
+            <div className="flex flex-wrap items-center gap-4">
+              <ShlokaCardActionList actions={actions} />
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -199,6 +203,39 @@ function ShlokaCardActionList({
   return (
     <>
       {actions.map((action) => {
+        if (action.variant === "primary") {
+          const className =
+            "h-[var(--component-study-button-height)] min-w-[var(--component-study-button-min-width)] rounded-xl px-4 text-[length:var(--button-font-size)] font-semibold";
+
+          if (action.to) {
+            const searchProps = action.search ? { search: action.search } : {};
+
+            return (
+              <Button asChild className={className} key={action.label}>
+                <Link
+                  params={action.params}
+                  {...searchProps}
+                  to={action.to}
+                >
+                  {action.label}
+                </Link>
+              </Button>
+            );
+          }
+
+          return (
+            <Button
+              className={className}
+              disabled={action.disabled}
+              key={action.label}
+              onClick={action.onClick}
+              type="button"
+            >
+              {action.label}
+            </Button>
+          );
+        }
+
         const className = actionClassName(action.variant);
 
         if (action.to) {
@@ -234,12 +271,12 @@ function ShlokaCardActionList({
 }
 
 function actionClassName(
-  variant: ShlokaCardActionVariant | undefined,
+  variant: Exclude<ShlokaCardActionVariant, "primary"> | undefined,
 ): string {
   if (variant === "link" || variant === "secondary-link") {
     const color =
       variant === "secondary-link"
-        ? "font-medium text-secondary hover:text-foreground"
+        ? "font-medium text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]"
         : "font-semibold text-primary hover:opacity-80";
 
     return `inline-flex items-center rounded-md py-1 text-[length:var(--button-font-size)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${color}`;

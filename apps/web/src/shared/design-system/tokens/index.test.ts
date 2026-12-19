@@ -247,6 +247,7 @@ describe("design token contract", () => {
       "pageHeader",
       "settingsRow",
       "streakIndicator",
+      "studyButton",
       "tipAccordion",
       "helpTooltip",
       "tabs",

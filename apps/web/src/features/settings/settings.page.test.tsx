@@ -120,7 +120,7 @@ describe("settings page", () => {
     const radios = within(themeGroup).getAllByRole("radio");
 
     expect(radios.map((radio) => radio.textContent)).toEqual([
-      "Минимализм",
+      "Стандарт",
       "Литера",
       "Гербарий",
     ]);

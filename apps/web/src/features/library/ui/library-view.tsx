@@ -180,7 +180,7 @@ function LibraryShlokaCard({
             label: presentation.label,
             params: { shlokaCode: shloka.code },
             to: routePaths.reviewShloka,
-            variant: presentation.variant,
+            variant: tabId === "reviewing" ? "link" : presentation.variant,
           };
         }
 
@@ -199,33 +199,42 @@ function LibraryShlokaCard({
       preview={shloka.text}
       shlokaCode={shloka.code}
       status={
-        tabId === "all" ? statusLabels[shloka.personalStatus] : undefined
+        tabId === "all" ? statusLabel(shloka.personalStatus) : undefined
       }
       title={shloka.displayTitle}
     />
   );
 }
 
-const statusLabels: Record<ApiTypes.LibraryShlokaStatus, string> = {
-  available: "Не начата",
-  learning: "В процессе",
-  reviewing: "Освоена",
-};
+function statusLabel(
+  status: ApiTypes.LibraryShlokaStatus,
+): string | undefined {
+  switch (status) {
+    case "learning":
+      return strings.library.statusLearning;
+    case "reviewing":
+      return strings.library.statusReviewing;
+    case "available":
+      return undefined;
+    default:
+      return undefined;
+  }
+}
 
 const cardActionPresentations: Record<
   LibraryCardAction["kind"],
   {
     label: string;
-    variant: "link" | "secondary-link";
+    variant: "primary" | "secondary-link";
   }
 > = {
   "add-to-learning": {
     label: strings.library.addToLearning,
-    variant: "link",
+    variant: "primary",
   },
   "start-learning": {
     label: strings.library.startLearning,
-    variant: "link",
+    variant: "primary",
   },
   "remove-from-learning": {
     label: strings.library.removeFromLearning,
@@ -233,6 +242,6 @@ const cardActionPresentations: Record<
   },
   "start-review": {
     label: strings.library.startReview,
-    variant: "link",
+    variant: "primary",
   },
 };
