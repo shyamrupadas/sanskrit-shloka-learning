@@ -45,7 +45,9 @@ export type ShlokaCardProps = {
   actionsPosition?: "body" | "footer" | "header" | undefined;
   collapseLabel?: string | undefined;
   expandable?: boolean | undefined;
+  expanded?: boolean | undefined;
   expandLabel?: string | undefined;
+  onExpandedChange?: ((expanded: boolean) => void) | undefined;
   openLabel: string;
   openSearch?: { returnTo: LearnShlokaReturnTo } | undefined;
   openTo?:
@@ -64,7 +66,9 @@ export function ShlokaCard({
   actionsPosition = "footer",
   collapseLabel,
   expandable = false,
+  expanded: controlledExpanded,
   expandLabel,
+  onExpandedChange,
   openLabel,
   openSearch,
   openTo = routePaths.libraryShloka,
@@ -73,20 +77,19 @@ export function ShlokaCard({
   status,
   title,
 }: ShlokaCardProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [uncontrolledExpanded, setUncontrolledExpanded] = useState(false);
+  const expanded = controlledExpanded ?? uncontrolledExpanded;
   const searchProps = openSearch ? { search: openSearch } : {};
   const headerActions =
     actionsPosition === "header"
-      ? actions
+      ? expandable && expanded
+        ? []
+        : actions
       : expandable && !expanded
         ? actions.slice(0, 1)
         : [];
   const showHeaderActions = headerActions.length > 0;
-  const showBodyActions =
-    expandable &&
-    expanded &&
-    actionsPosition === "body" &&
-    actions.length > 0;
+  const showBodyActions = expandable && expanded && actions.length > 0;
   const showFooterActions =
     actionsPosition === "footer" && actions.length > 0;
 
@@ -111,7 +114,14 @@ export function ShlokaCard({
             aria-expanded={expanded}
             aria-label={expanded ? collapseLabel : expandLabel}
             className="flex size-4 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-tertiary)] outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-            onClick={() => setExpanded((value) => !value)}
+            onClick={() => {
+              const nextExpanded = !expanded;
+
+              if (controlledExpanded === undefined) {
+                setUncontrolledExpanded(nextExpanded);
+              }
+              onExpandedChange?.(nextExpanded);
+            }}
             type="button"
           >
             <ChevronDown
@@ -150,7 +160,10 @@ export function ShlokaCard({
           ) : null}
         </div>
         {showHeaderActions ? (
-          <ShlokaCardActionList actions={headerActions} />
+          <ShlokaCardActionList
+            actions={headerActions}
+            forceLinkStyle={expandable && !expanded}
+          />
         ) : null}
         {!expandable ? (
           <Link
@@ -197,13 +210,20 @@ export function ShlokaCard({
 
 function ShlokaCardActionList({
   actions,
+  forceLinkStyle = false,
 }: {
   actions: readonly ShlokaCardAction[];
+  forceLinkStyle?: boolean;
 }) {
   return (
     <>
       {actions.map((action) => {
-        if (action.variant === "primary") {
+        const variant =
+          forceLinkStyle && action.variant !== "secondary-link"
+            ? "link"
+            : action.variant;
+
+        if (variant === "primary") {
           const className =
             "h-[var(--component-study-button-height)] min-w-[var(--component-study-button-min-width)] rounded-xl px-4 text-[length:var(--button-font-size)] font-semibold";
 
@@ -236,7 +256,7 @@ function ShlokaCardActionList({
           );
         }
 
-        const className = actionClassName(action.variant);
+        const className = actionClassName(variant);
 
         if (action.to) {
           const searchProps = action.search ? { search: action.search } : {};

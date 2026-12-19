@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { useState } from "react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -47,6 +48,7 @@ export function LibraryView({ model }: { model: LibraryModel }) {
 
             return tab ? (
               <LibraryTabPanel
+                key={tab.id}
                 mutationError={model.updateError}
                 onSearchChange={model.setSearchQuery}
                 onStatusChange={model.updateStatus}
@@ -84,6 +86,9 @@ function LibraryTabPanel({
   tab: ApiTypes.LibraryTabDto;
   updatingShlokaCode: string | undefined;
 }) {
+  const [expandedShlokaCode, setExpandedShlokaCode] = useState<string | null>(
+    null,
+  );
   const visibleShlokas = getVisibleShlokas(tab.id, shlokas, searchQuery);
   const isSearchEmpty =
     tab.id === "all" && shlokas.length > 0 && visibleShlokas.length === 0;
@@ -118,8 +123,12 @@ function LibraryTabPanel({
         <div>
           {visibleShlokas.map((shloka) => (
             <LibraryShlokaCard
+              expanded={expandedShlokaCode === shloka.code}
               isUpdating={updatingShlokaCode === shloka.code}
               key={shloka.code}
+              onExpandedChange={(expanded) => {
+                setExpandedShlokaCode(expanded ? shloka.code : null);
+              }}
               onStatusChange={onStatusChange}
               shloka={shloka}
               tabId={tab.id}
@@ -145,12 +154,16 @@ function LibraryTabPanel({
 }
 
 function LibraryShlokaCard({
+  expanded,
   isUpdating,
+  onExpandedChange,
   onStatusChange,
   shloka,
   tabId,
 }: {
+  expanded: boolean;
   isUpdating: boolean;
+  onExpandedChange: (expanded: boolean) => void;
   onStatusChange: (
     shlokaCode: string,
     personalStatus: ApiTypes.UpdateLibraryShlokaStatus,
@@ -180,7 +193,7 @@ function LibraryShlokaCard({
             label: presentation.label,
             params: { shlokaCode: shloka.code },
             to: routePaths.reviewShloka,
-            variant: tabId === "reviewing" ? "link" : presentation.variant,
+            variant: presentation.variant,
           };
         }
 
@@ -191,10 +204,12 @@ function LibraryShlokaCard({
           variant: presentation.variant,
         };
       })}
-      actionsPosition={tabId === "reviewing" ? "header" : "body"}
+      actionsPosition="body"
       collapseLabel={`${strings.library.collapseCard} ${shloka.displayTitle}`}
       expandLabel={`${strings.library.expandCard} ${shloka.displayTitle}`}
       expandable
+      expanded={expanded}
+      onExpandedChange={onExpandedChange}
       openLabel={`${strings.library.openShloka} ${shloka.displayTitle}`}
       preview={shloka.text}
       shlokaCode={shloka.code}

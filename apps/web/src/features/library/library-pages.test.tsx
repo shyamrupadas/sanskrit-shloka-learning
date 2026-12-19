@@ -379,6 +379,57 @@ describe("library pages", () => {
     expect(libraryRequestCount).toBeGreaterThanOrEqual(4);
   });
 
+  it("keeps only one expanded library card open at a time", async () => {
+    const user = userEvent.setup();
+    mockApi(({ method, path }) => {
+      if (method === "GET" && path === "/api/library") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            allShlokas: sortedLibraryShlokas.map((shloka) => ({
+              ...shloka,
+            })),
+          },
+        };
+      }
+
+      throw new Error(`Unhandled test API request: ${method} ${path}`);
+    });
+    storeTestSession(session);
+    renderLibraryAt(routePaths.library);
+
+    await user.click(await screen.findByRole("tab", { name: "Все" }));
+    const amritaCard = cardForText("Амрита 1");
+    await user.click(
+      within(amritaCard).getByRole("button", { name: "Развернуть Амрита 1" }),
+    );
+    expect(
+      within(amritaCard).getByText(/первая кириллическая пада/),
+    ).toBeInTheDocument();
+
+    const learningCard = cardForText("Бхагавад-гита 2.10");
+    await user.click(
+      within(learningCard).getByRole("button", {
+        name: "Развернуть Бхагавад-гита 2.10",
+      }),
+    );
+    expect(
+      within(learningCard).getByText(/там увача хришикешах/),
+    ).toBeInTheDocument();
+    expect(
+      within(amritaCard).queryByText(/первая кириллическая пада/),
+    ).not.toBeInTheDocument();
+    expect(
+      within(amritaCard).getByRole("button", { name: "Развернуть Амрита 1" }),
+    ).toBeInTheDocument();
+    expect(
+      within(learningCard).getByRole("button", {
+        name: "Свернуть Бхагавад-гита 2.10",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("shows learning and reviewing captions without available status in all tab", async () => {
     const user = userEvent.setup();
     mockApi(({ method, path }) => {

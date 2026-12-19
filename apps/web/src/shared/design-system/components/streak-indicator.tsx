@@ -55,7 +55,10 @@ export function StreakIcon({
           : "text-primary",
       )}
     >
-      <Zap className={size === "hero" ? "size-6" : "size-4.5"} />
+      <Zap
+        className={size === "hero" ? "size-6" : "size-4.5"}
+        fill={muted ? "none" : "currentColor"}
+      />
     </span>
   );
 }
