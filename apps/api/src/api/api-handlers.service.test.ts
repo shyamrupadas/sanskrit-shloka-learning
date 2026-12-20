@@ -282,7 +282,17 @@ describe("ApiHandlersService protected resources", () => {
     assert.equal(libraryResponse.body.defaultTab, "reviewing");
     assert.deepEqual(
       libraryResponse.body.tabs.map((tab) => tab.id),
-      ["reviewing", "learning", "all"],
+      ["reviewing", "learning", "available", "all"],
+    );
+    assert.deepEqual(
+      libraryResponse.body.tabs.find((tab) => tab.id === "available"),
+      {
+        id: "available",
+        label: "Доступные",
+        emptyTitle: "Вы взяли в работу все шлоки из библиотеки.",
+        emptyDescription:
+          "Все доступные шлоки уже добавлены в списки «Буду учить» или «Повторяю».",
+      },
     );
     assert.deepEqual(libraryResponse.body.allShlokas, []);
 

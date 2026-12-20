@@ -5663,28 +5663,63 @@
                 {
                   "type": "frame",
                   "id": "qXfWi",
-                  "name": "Core / Icon / Streak Bolt / Active",
-                  "width": 28,
-                  "height": 28,
+                  "name": "Core / Icon / Streak Ember / Active",
+                  "width": 20,
+                  "height": 20,
                   "fill": "$color-transparent",
                   "reusable": true,
-                  "justifyContent": "center",
-                  "alignItems": "center",
+                  "layout": "none",
                   "children": [
                     {
                       "type": "path",
                       "id": "G8oLW",
-                      "name": "Streak Bolt Glyph Filled",
-                      "width": 24,
-                      "height": 24,
-                      "fill": "$color-brand",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Streak Ember Flame",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$color-streak-flame-active",
                       "fillRule": "evenodd",
-                      "geometry": "M13 2l-10 12h7l-1 8 12-12h-7l1-8z",
+                      "geometry": "M11.4 0.23c0.26-0.14 0.57 0.06 0.48 0.36-1.34 5.66 6.09 6.49 6.09 11.46 0 4.45-3.49 7.29-7.95 7.29-4.51 0-7.98-3.04-7.98-7.12 0-2.34 1.15-4.56 2.85-5.87 0.29-0.22 0.56-0.08 0.56 0.18 0.01 1.28 0.54 2.17 1.32 2.57-0.41-3.31 1.44-6.95 4.63-8.87z",
                       "viewBox": [
                         0,
                         0,
-                        24,
-                        24
+                        20,
+                        20
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "F4yWEP",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Streak Ember Core",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$color-streak-core-active",
+                      "geometry": "M10.08 6.16c0.57 3.2 5.09 4.64 4.86 8.32-0.21 2.89-2.27 4.85-4.94 4.85-2.68 0-4.78-2.11-4.78-4.58 0-3.23 3.58-3.92 4.86-8.59z",
+                      "viewBox": [
+                        0,
+                        0,
+                        20,
+                        20
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "f0fiH",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Streak Ember Highlight",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$color-streak-light-active",
+                      "geometry": "M10.7 12.18c0 1.65 1.75 2.97 1.75 4.52 0 1.54-0.95 2.63-2.45 2.63-1.43 0-2.42-1.21-2.42-2.46 0-2.35 2.25-2.81 3.12-4.69z",
+                      "viewBox": [
+                        0,
+                        0,
+                        20,
+                        20
                       ]
                     }
                   ]
@@ -5692,23 +5727,46 @@
                 {
                   "type": "frame",
                   "id": "Hkdae",
-                  "name": "Core / Icon / Streak Bolt / Muted",
-                  "width": 28,
-                  "height": 28,
+                  "name": "Core / Icon / Streak Ember / Pending",
+                  "width": 20,
+                  "height": 20,
                   "fill": "$color-transparent",
                   "reusable": true,
-                  "justifyContent": "center",
-                  "alignItems": "center",
+                  "layout": "none",
                   "children": [
                     {
-                      "type": "icon",
-                      "id": "faEki",
-                      "name": "Streak Bolt Glyph",
-                      "width": 24,
-                      "height": 24,
-                      "library": "lucide",
-                      "icon": "zap",
-                      "fill": "$color-text-tertiary"
+                      "type": "path",
+                      "id": "XlrL6",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Streak Ember Flame",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$color-text-tertiary",
+                      "geometry": "M11.4 0.23c0.26-0.14 0.57 0.06 0.48 0.36-1.34 5.66 6.09 6.49 6.09 11.46 0 4.45-3.49 7.29-7.95 7.29-4.51 0-7.98-3.04-7.98-7.12 0-2.34 1.15-4.56 2.85-5.87 0.29-0.22 0.56-0.08 0.56 0.18 0.01 1.28 0.54 2.17 1.32 2.57-0.41-3.31 1.44-6.95 4.63-8.87z",
+                      "viewBox": [
+                        0,
+                        0,
+                        20,
+                        20
+                      ]
+                    },
+                    {
+                      "type": "path",
+                      "id": "xu3K6",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Streak Ember Core",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$color-streak-core-pending",
+                      "geometry": "M10.08 6.16c0.57 3.2 5.09 4.64 4.86 8.32-0.21 2.89-2.27 4.85-4.94 4.85-2.68 0-4.78-2.11-4.78-4.58 0-3.23 3.58-3.92 4.86-8.59z",
+                      "viewBox": [
+                        0,
+                        0,
+                        20,
+                        20
+                      ]
                     }
                   ]
                 }
@@ -9123,15 +9181,17 @@
                         "action": "open-streak",
                         "accessibleName": "Открыть страницу серии дней"
                       },
+                      "width": 56,
                       "height": 32,
-                      "fill": "$color-brand-soft",
-                      "cornerRadius": "$radius-pill",
+                      "fill": "$color-streak-bg-active",
+                      "cornerRadius": 16,
                       "reusable": true,
                       "gap": 4,
                       "padding": [
                         0,
-                        12
+                        8
                       ],
+                      "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
                         {
@@ -9139,13 +9199,23 @@
                           "type": "ref",
                           "ref": "qXfWi",
                           "name": "Streak Icon / Active",
-                          "width": 18,
-                          "height": 18,
+                          "width": 20,
+                          "height": 20,
                           "descendants": {
                             "G8oLW": {
-                              "width": 18,
-                              "height": 18,
-                              "fill": "$color-brand"
+                              "width": 20,
+                              "height": 20,
+                              "fill": "$color-streak-flame-active"
+                            },
+                            "F4yWEP": {
+                              "width": 20,
+                              "height": 20,
+                              "fill": "$color-streak-core-active"
+                            },
+                            "f0fiH": {
+                              "width": 20,
+                              "height": 20,
+                              "fill": "$color-streak-light-active"
                             }
                           }
                         },
@@ -9153,7 +9223,7 @@
                           "type": "text",
                           "id": "RKrzK",
                           "name": "Streak Days",
-                          "fill": "$color-brand",
+                          "fill": "$color-streak-number-active",
                           "fontFamily": "$font-sans",
                           "fontSize": 16,
                           "fontWeight": "600",
@@ -9185,35 +9255,42 @@
                     {
                       "type": "frame",
                       "id": "Z8FXTa",
-                      "name": "Product / Streak Button / Inactive",
+                      "name": "Product / Streak Button / Pending",
                       "metadata": {
                         "type": "navigation",
                         "action": "open-streak",
                         "accessibleName": "Открыть страницу серии дней"
                       },
+                      "width": 56,
                       "height": 32,
-                      "fill": "$color-surface-muted",
-                      "cornerRadius": "$radius-pill",
+                      "fill": "$color-streak-bg-pending",
+                      "cornerRadius": 16,
                       "reusable": true,
                       "gap": 4,
                       "padding": [
                         0,
-                        12
+                        8
                       ],
+                      "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
                         {
                           "id": "J4ZR38",
                           "type": "ref",
                           "ref": "Hkdae",
-                          "name": "Streak Icon / Muted",
-                          "width": 18,
-                          "height": 18,
+                          "name": "Streak Icon / Pending",
+                          "width": 20,
+                          "height": 20,
                           "descendants": {
-                            "faEki": {
-                              "width": 18,
-                              "height": 18,
+                            "XlrL6": {
+                              "width": 20,
+                              "height": 20,
                               "fill": "$color-text-tertiary"
+                            },
+                            "xu3K6": {
+                              "width": 20,
+                              "height": 20,
+                              "fill": "$color-streak-core-pending"
                             }
                           }
                         },
@@ -12159,19 +12236,15 @@
                     {
                       "id": "cxre3",
                       "type": "ref",
-                      "ref": "IV0Wn",
+                      "ref": "miOKH",
                       "name": "Бхагавад-гита 2.13",
                       "width": "fill_container",
                       "descendants": {
-                        "wCxWA": {
+                        "A0o6g": {
                           "content": "Бхагавад-гита 2.13"
                         },
-                        "zbsuJ": {
-                          "content": "Не начата",
-                          "enabled": false
-                        },
-                        "QmRfX": {
-                          "content": "Учить"
+                        "kCBjk": {
+                          "content": "Буду учить"
                         }
                       }
                     },
@@ -12196,21 +12269,17 @@
                     {
                       "id": "V1EMA",
                       "type": "ref",
-                      "ref": "IV0Wn",
+                      "ref": "miOKH",
                       "name": "Бхагавад-гита 4.8",
                       "width": "fill_container",
                       "descendants": {
-                        "wCxWA": {
+                        "A0o6g": {
                           "content": "Бхагавад-гита 4.8"
                         },
-                        "zbsuJ": {
-                          "content": "Не начата",
-                          "enabled": false
+                        "kCBjk": {
+                          "content": "Буду учить"
                         },
-                        "QmRfX": {
-                          "content": "Учить"
-                        },
-                        "J1x1pN": {
+                        "jxMhY": {
                           "enabled": false
                         }
                       }
@@ -14757,319 +14826,301 @@
           "height": 694,
           "fill": "$color-bg",
           "reusable": true,
-          "layout": "vertical",
-          "gap": 28,
-          "justifyContent": "center",
-          "alignItems": "center",
+          "layout": "none",
           "children": [
             {
+              "id": "jph0I",
+              "type": "ref",
+              "ref": "t89Gb",
+              "name": "Streak Fire Hero",
+              "x": 29,
+              "y": 6,
+              "width": 300,
+              "height": 300
+            },
+            {
+              "type": "text",
+              "id": "jhWox",
+              "x": 0,
+              "y": 280,
+              "name": "Days Count",
+              "width": 358,
+              "fill": "$color-text-primary",
+              "fontFamily": "$font-ui",
+              "fontSize": 32,
+              "fontWeight": "$typography-weight-bold",
+              "lineHeight": "$typography-heading-line",
+              "textAlign": "center",
+              "content": "0 дней подряд",
+              "textGrowth": "fixed-width"
+            },
+            {
               "type": "frame",
-              "id": "SsiU9",
-              "name": "Streak Summary",
-              "width": "fill_container",
-              "layout": "vertical",
-              "gap": 20,
-              "alignItems": "center",
+              "id": "xS4uf",
+              "x": 38,
+              "y": 380,
+              "name": "Five Day History",
+              "width": 282,
+              "gap": 8,
               "children": [
                 {
                   "type": "frame",
-                  "id": "eGvF1",
-                  "name": "Active Streak Icon Hero",
-                  "width": 104,
-                  "height": 104,
-                  "fill": "$color-brand-soft",
-                  "cornerRadius": "$radius-pill",
-                  "justifyContent": "center",
+                  "id": "K4ifNm",
+                  "name": "Day 1",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "id": "sgkaP",
-                      "type": "ref",
-                      "ref": "qXfWi",
-                      "name": "Streak Icon / Active",
-                      "width": 64,
-                      "height": 64
+                      "type": "text",
+                      "id": "fSgMz",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пн",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UgLvs",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Cgt2E",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
                   "type": "frame",
-                  "id": "Jc3z3",
-                  "name": "Streak Counter",
+                  "id": "gp8pT",
+                  "name": "Day 2",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "text",
-                      "id": "n079Pi",
-                      "name": "Days Count",
-                      "fill": "$color-text-primary",
+                      "id": "V3k2WS",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
                       "fontFamily": "$font-ui",
-                      "fontSize": 28,
-                      "fontWeight": "$typography-weight-bold",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
                       "lineHeight": "$typography-heading-line",
-                      "content": "0 дней подряд"
+                      "textAlign": "center",
+                      "content": "Вт",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ifSOh",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "aTag1",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "vOKvy",
-              "name": "Five Day History",
-              "width": 240,
-              "layout": "vertical",
-              "alignItems": "center",
-              "children": [
+                },
                 {
                   "type": "frame",
-                  "id": "MGEZ1",
-                  "name": "History Days",
-                  "width": "fill_container",
-                  "justifyContent": "space_between",
+                  "id": "BxznY",
+                  "name": "Day 3",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "yEJm5",
-                      "name": "Day 1",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "Ue1sl",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "HVdbg",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "Ak8RU",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
+                      "type": "text",
+                      "id": "Bhj1p",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Ср",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "EfAAu",
-                      "name": "Day 2",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "qySAK",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "uqU8P",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "В"
-                        },
-                        {
                           "type": "frame",
-                          "id": "iqUMj",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
+                          "id": "gqmuW",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
                           "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "fill": "#00000000",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "H2HOd",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
+                          "layout": "none"
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jYWeq",
+                  "name": "Day 4",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Px1zX",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Чт",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "QBLyP",
-                      "name": "Day 3",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "n3WDN",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "qvRS0",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "С"
-                        },
-                        {
                           "type": "frame",
-                          "id": "oFoGq",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
+                          "id": "LYwM3",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
                           "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
+                          "fill": "#00000000",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "xoNN6",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
+                          "layout": "none"
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qZSSp",
+                  "name": "Day 5",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EoLjv",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пт",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "aTPTm",
-                      "name": "Day 4",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "L8W8o",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "stroke": "$color-streak-completed",
+                      "strokeWidth": 1.75,
+                      "strokeAlignment": "inner",
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "O5VZsn",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "Ч"
-                        },
-                        {
                           "type": "frame",
-                          "id": "blBoo",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
+                          "id": "u4SHj",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
                           "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "fill": "#00000000",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "Iphff",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "wUlcZ",
-                      "name": "Day 5",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "mBNiT",
-                          "name": "Weekday",
-                          "fill": "$color-text-primary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-bold",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "xcVlQ",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "pTWwi",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
+                          "layout": "none"
                         }
                       ]
                     }
@@ -15079,9 +15130,11 @@
             },
             {
               "type": "text",
-              "id": "oYBnw",
+              "id": "CILdL",
+              "x": 39,
+              "y": 494,
               "name": "State Message",
-              "width": 320,
+              "width": 280,
               "fill": "$color-text-primary",
               "fontFamily": "$font-ui",
               "fontSize": "$typography-p3-size",
@@ -15103,322 +15156,319 @@
           "height": 694,
           "fill": "$color-bg",
           "reusable": true,
-          "layout": "vertical",
-          "gap": 28,
-          "justifyContent": "center",
-          "alignItems": "center",
+          "layout": "none",
           "children": [
             {
+              "id": "EcjET",
+              "type": "ref",
+              "ref": "t89Gb",
+              "name": "Streak Fire Hero",
+              "x": 29,
+              "y": 6,
+              "width": 300,
+              "height": 300
+            },
+            {
+              "type": "text",
+              "id": "ipP3g",
+              "x": 0,
+              "y": 280,
+              "name": "Days Count",
+              "width": 358,
+              "fill": "$color-text-primary",
+              "fontFamily": "$font-ui",
+              "fontSize": 32,
+              "fontWeight": "$typography-weight-bold",
+              "lineHeight": "$typography-heading-line",
+              "textAlign": "center",
+              "content": "1 день подряд",
+              "textGrowth": "fixed-width"
+            },
+            {
               "type": "frame",
-              "id": "yOs5p",
-              "name": "Streak Summary",
-              "width": "fill_container",
-              "layout": "vertical",
-              "gap": 20,
-              "alignItems": "center",
+              "id": "hC8SH",
+              "x": 38,
+              "y": 380,
+              "name": "Five Day History",
+              "width": 282,
+              "gap": 8,
               "children": [
                 {
                   "type": "frame",
-                  "id": "AFnsm",
-                  "name": "Active Streak Icon Hero",
-                  "width": 104,
-                  "height": 104,
-                  "fill": "$color-brand-soft",
-                  "cornerRadius": "$radius-pill",
-                  "justifyContent": "center",
+                  "id": "rfejF",
+                  "name": "Day 1",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "id": "FVSwL",
-                      "type": "ref",
-                      "ref": "qXfWi",
-                      "name": "Streak Icon / Active",
-                      "width": 64,
-                      "height": 64
+                      "type": "text",
+                      "id": "uiiWw",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пн",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HXzgj",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JBACX",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
                   "type": "frame",
-                  "id": "f4ljm",
-                  "name": "Streak Counter",
+                  "id": "Gm6Kp",
+                  "name": "Day 2",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "text",
-                      "id": "nd07c",
-                      "name": "Days Count",
-                      "fill": "$color-text-primary",
+                      "id": "vaFpf",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
                       "fontFamily": "$font-ui",
-                      "fontSize": 28,
-                      "fontWeight": "$typography-weight-bold",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
                       "lineHeight": "$typography-heading-line",
-                      "content": "1 день подряд"
+                      "textAlign": "center",
+                      "content": "Вт",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uGeER",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c6iAf",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "NdpzR",
-              "name": "Five Day History",
-              "width": 240,
-              "layout": "vertical",
-              "alignItems": "center",
-              "children": [
+                },
                 {
                   "type": "frame",
-                  "id": "S5iI4",
-                  "name": "History Days",
-                  "width": "fill_container",
-                  "justifyContent": "space_between",
+                  "id": "p4267",
+                  "name": "Day 3",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "AwBgE",
-                      "name": "Day 1",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "qlQ9f",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "YCAXz",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "omwLi",
-                              "x": 9,
-                              "y": 9,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
+                      "type": "text",
+                      "id": "h2Fkf",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Ср",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "z6sNsY",
-                      "name": "Day 2",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "TUkma",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "W0Lb1",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "В"
-                        },
+                          "type": "frame",
+                          "id": "FeHcu",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qyG6J",
+                  "name": "Day 4",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nteIb",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Чт",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l83a7",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "nOQGJ",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "id": "fjsaJ",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color-streak-completed",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
+                          "layout": "none",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "rUt2o",
+                              "type": "path",
+                              "id": "njOAl",
                               "x": 0,
                               "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
+                              "name": "Day Check",
+                              "width": 38,
+                              "height": 38,
+                              "stroke": "$color-text-inverse",
+                              "strokeWidth": 3.2,
+                              "fill": "#00000000",
+                              "geometry": "M11.8 19.6l4.6 4.6 9.8-9.8",
+                              "viewBox": [
+                                0,
+                                0,
+                                38,
+                                38
+                              ]
                             }
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gXXH9",
+                  "name": "Day 5",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JaKro",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пт",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "vAyWU",
-                      "name": "Day 3",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "J9TGTq",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "stroke": "$color-streak-completed",
+                      "strokeWidth": 1.75,
+                      "strokeAlignment": "inner",
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "ndZdg",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "С"
-                        },
-                        {
                           "type": "frame",
-                          "id": "E0dz3",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
+                          "id": "OJIlh",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
                           "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "fill": "#00000000",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "g34ON3",
-                              "x": 9,
-                              "y": 9,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "L5lAv",
-                      "name": "Day 4",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "TEe93",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "Ч"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "J392F",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "xFE0G",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "n3gxc3",
-                      "name": "Day 5",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "GqwS7",
-                          "name": "Weekday",
-                          "fill": "$color-text-primary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-bold",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "D3JKn8",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "KP40l",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
+                          "layout": "none"
                         }
                       ]
                     }
@@ -15428,9 +15478,11 @@
             },
             {
               "type": "text",
-              "id": "JNV54",
+              "id": "Tm4ft",
+              "x": 39,
+              "y": 494,
               "name": "State Message",
-              "width": 320,
+              "width": 280,
               "fill": "$color-text-primary",
               "fontFamily": "$font-ui",
               "fontSize": "$typography-p3-size",
@@ -15452,311 +15504,371 @@
           "height": 694,
           "fill": "$color-bg",
           "reusable": true,
-          "layout": "vertical",
-          "gap": 28,
-          "justifyContent": "center",
-          "alignItems": "center",
+          "layout": "none",
           "children": [
             {
+              "id": "wi7Zr",
+              "type": "ref",
+              "ref": "t89Gb",
+              "name": "Streak Fire Hero",
+              "x": 29,
+              "y": 6,
+              "width": 300,
+              "height": 300
+            },
+            {
+              "type": "text",
+              "id": "PjC0o",
+              "x": 0,
+              "y": 280,
+              "name": "Days Count",
+              "width": 358,
+              "fill": "$color-text-primary",
+              "fontFamily": "$font-ui",
+              "fontSize": 32,
+              "fontWeight": "$typography-weight-bold",
+              "lineHeight": "$typography-heading-line",
+              "textAlign": "center",
+              "content": "7 дней подряд",
+              "textGrowth": "fixed-width"
+            },
+            {
               "type": "frame",
-              "id": "m6RxM",
-              "name": "Streak Summary",
-              "width": "fill_container",
-              "layout": "vertical",
-              "gap": 20,
-              "alignItems": "center",
+              "id": "cZaQW",
+              "x": 38,
+              "y": 380,
+              "name": "Five Day History",
+              "width": 282,
+              "gap": 8,
               "children": [
                 {
                   "type": "frame",
-                  "id": "T0mkS",
-                  "name": "Active Streak Icon Hero",
-                  "width": 104,
-                  "height": 104,
-                  "fill": "$color-brand-soft",
-                  "cornerRadius": "$radius-pill",
-                  "justifyContent": "center",
+                  "id": "hk4mA",
+                  "name": "Day 1",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "id": "PSzos",
-                      "type": "ref",
-                      "ref": "qXfWi",
-                      "name": "Streak Icon / Active",
-                      "width": 64,
-                      "height": 64
+                      "type": "text",
+                      "id": "Fzqdv",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пн",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pIGoa",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "H9foto",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color-streak-completed",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "Zx6Ht",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Day Check",
+                              "width": 38,
+                              "height": 38,
+                              "stroke": "$color-text-inverse",
+                              "strokeWidth": 3.2,
+                              "fill": "#00000000",
+                              "geometry": "M11.8 19.6l4.6 4.6 9.8-9.8",
+                              "viewBox": [
+                                0,
+                                0,
+                                38,
+                                38
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
                   "type": "frame",
-                  "id": "GWg8P",
-                  "name": "Streak Counter",
+                  "id": "mSF06",
+                  "name": "Day 2",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "text",
-                      "id": "Snb83",
-                      "name": "Days Count",
-                      "fill": "$color-text-primary",
+                      "id": "l74Jka",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
                       "fontFamily": "$font-ui",
-                      "fontSize": 28,
-                      "fontWeight": "$typography-weight-bold",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
                       "lineHeight": "$typography-heading-line",
-                      "content": "7 дней подряд"
+                      "textAlign": "center",
+                      "content": "Вт",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ybY1R",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BsrtM",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "stroke": "$color-streak-empty-border",
+                          "strokeWidth": 1.65,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": "$radius-pill",
+                          "layout": "none"
+                        }
+                      ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "tn2sU",
-              "name": "Five Day History",
-              "width": 240,
-              "layout": "vertical",
-              "alignItems": "center",
-              "children": [
+                },
                 {
                   "type": "frame",
-                  "id": "i2aUu",
-                  "name": "History Days",
-                  "width": "fill_container",
-                  "justifyContent": "space_between",
+                  "id": "zAABQ",
+                  "name": "Day 3",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "QKxRM",
-                      "name": "Day 1",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "rhCas",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "cHbhz",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "Q5L5wo",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
+                      "type": "text",
+                      "id": "HvLGY",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Ср",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "arWv2",
-                      "name": "Day 2",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "z22eY",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "AoT4v",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "В"
-                        },
-                        {
                           "type": "frame",
-                          "id": "n7EBg",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-border-strong",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "id": "NKNsY",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color-streak-completed",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
+                          "layout": "none",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "F6Y8S",
+                              "type": "path",
+                              "id": "Sf6SN",
                               "x": 0,
                               "y": 0,
-                              "name": "Activity Check",
-                              "enabled": false,
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
+                              "name": "Day Check",
+                              "width": 38,
+                              "height": 38,
+                              "stroke": "$color-text-inverse",
+                              "strokeWidth": 3.2,
+                              "fill": "#00000000",
+                              "geometry": "M11.8 19.6l4.6 4.6 9.8-9.8",
+                              "viewBox": [
+                                0,
+                                0,
+                                38,
+                                38
+                              ]
                             }
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dzc2N",
+                  "name": "Day 4",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dTIhX",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Чт",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "t5tiDT",
-                      "name": "Day 3",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "b9n3wF",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "Q2eayD",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "С"
-                        },
-                        {
                           "type": "frame",
-                          "id": "rY7Ta",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
+                          "id": "bHQLR",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color-streak-completed",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
+                          "layout": "none",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "vpyVT",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
+                              "type": "path",
+                              "id": "RQNl3",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Day Check",
+                              "width": 38,
+                              "height": 38,
+                              "stroke": "$color-text-inverse",
+                              "strokeWidth": 3.2,
+                              "fill": "#00000000",
+                              "geometry": "M11.8 19.6l4.6 4.6 9.8-9.8",
+                              "viewBox": [
+                                0,
+                                0,
+                                38,
+                                38
+                              ]
                             }
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EDUSh",
+                  "name": "Day 5",
+                  "width": 50,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FLkIP",
+                      "name": "Weekday",
+                      "width": 50,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h3-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Пт",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "frame",
-                      "id": "p7dqF",
-                      "name": "Day 4",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
+                      "id": "M3Xtym",
+                      "name": "Day Circle Slot",
+                      "width": 46,
+                      "height": 46,
+                      "stroke": "$color-streak-completed",
+                      "strokeWidth": 1.75,
+                      "strokeAlignment": "inner",
+                      "fill": "#00000000",
+                      "cornerRadius": "$radius-pill",
+                      "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "uL5Hm",
-                          "name": "Weekday",
-                          "fill": "$color-text-secondary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "Ч"
-                        },
-                        {
                           "type": "frame",
-                          "id": "uOiJs",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
+                          "id": "GL04v",
+                          "x": 4,
+                          "y": 4,
+                          "name": "Day Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color-streak-completed",
                           "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
+                          "layout": "none",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "m2N8c0",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "z3W2aT",
-                      "name": "Day 5",
-                      "width": 40,
-                      "layout": "vertical",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "YvXUY",
-                          "name": "Weekday",
-                          "fill": "$color-text-primary",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$typography-p2-size",
-                          "fontWeight": "$typography-weight-bold",
-                          "content": "П"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "t221p",
-                          "name": "Activity Cell",
-                          "width": 36,
-                          "height": 36,
-                          "stroke": "$color-success-border",
-                          "strokeWidth": "$stroke-hairline",
-                          "strokeAlignment": "inner",
-                          "fill": "$color-success-soft",
-                          "cornerRadius": "$radius-pill",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "IMbCS",
-                              "name": "Activity Check",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "check",
-                              "fill": "$color-success"
+                              "type": "path",
+                              "id": "HwEGQ",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Day Check",
+                              "width": 38,
+                              "height": 38,
+                              "stroke": "$color-text-inverse",
+                              "strokeWidth": 3.2,
+                              "fill": "#00000000",
+                              "geometry": "M11.8 19.6l4.6 4.6 9.8-9.8",
+                              "viewBox": [
+                                0,
+                                0,
+                                38,
+                                38
+                              ]
                             }
                           ]
                         }
@@ -15768,9 +15880,11 @@
             },
             {
               "type": "text",
-              "id": "mhjLv",
+              "id": "zz7td",
+              "x": 39,
+              "y": 494,
               "name": "State Message",
-              "width": 320,
+              "width": 280,
               "fill": "$color-text-primary",
               "fontFamily": "$font-ui",
               "fontSize": "$typography-p3-size",
@@ -15779,465 +15893,6 @@
               "textAlign": "center",
               "content": "Отлично! Возвращайся завтра, чтобы продолжить серию.",
               "textGrowth": "fixed-width"
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "sMGWf",
-          "x": 120,
-          "y": 8429,
-          "name": "Подряд — 0 дней",
-          "metadata": {
-            "type": "screen",
-            "route": "/streak",
-            "state": "zero"
-          },
-          "width": 390,
-          "height": 844,
-          "fill": "$color-bg",
-          "layout": "vertical",
-          "gap": 14,
-          "padding": [
-            0,
-            16,
-            16,
-            16
-          ],
-          "clip": true,
-          "children": [
-            {
-              "type": "frame",
-              "id": "FeABH",
-              "name": "Status Bar",
-              "width": 358,
-              "height": 62,
-              "justifyContent": "space_between",
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "akcW8",
-                  "name": "Status Time",
-                  "fill": "$color-text-primary",
-                  "fontFamily": "$font",
-                  "fontSize": 14,
-                  "fontWeight": "700",
-                  "content": "9:41"
-                },
-                {
-                  "type": "frame",
-                  "id": "z3HZsh",
-                  "name": "Status Icons",
-                  "gap": 6,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "xhTZI",
-                      "name": "Signal Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "signal",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "x1A91",
-                      "name": "Wifi Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "wifi",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "aDnYX",
-                      "name": "Battery Icon",
-                      "width": 18,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "battery",
-                      "fill": "$color-text-primary"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "dEXqm",
-              "name": "Back Header",
-              "width": 358,
-              "height": 44,
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "Z078H",
-                  "type": "ref",
-                  "ref": "Qm2hL",
-                  "name": "Back Button"
-                },
-                {
-                  "type": "frame",
-                  "id": "bEqaQ",
-                  "name": "Header Title Slot",
-                  "width": 278,
-                  "height": 44,
-                  "layout": "vertical",
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "E9OVbj",
-                      "name": "Header Title",
-                      "width": "fill_container",
-                      "fill": "$color-text-primary",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-h1-size",
-                      "fontWeight": "$typography-weight-bold",
-                      "lineHeight": "$typography-heading-line",
-                      "textAlign": "center",
-                      "content": "Подряд",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "OjjpY",
-                  "name": "Header Right Spacer",
-                  "width": 40,
-                  "height": 40
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "oqv3G",
-              "name": "Content",
-              "width": 358,
-              "height": 694,
-              "layout": "vertical",
-              "children": [
-                {
-                  "id": "yR5DY",
-                  "type": "ref",
-                  "ref": "Vz3kf",
-                  "name": "Streak Page Body",
-                  "width": "fill_container",
-                  "height": "fill_container"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "nrci3",
-          "x": 610,
-          "y": 8429,
-          "name": "Подряд — ожидает продолжения",
-          "metadata": {
-            "type": "screen",
-            "route": "/streak",
-            "state": "waiting-today"
-          },
-          "width": 390,
-          "height": 844,
-          "fill": "$color-bg",
-          "layout": "vertical",
-          "gap": 14,
-          "padding": [
-            0,
-            16,
-            16,
-            16
-          ],
-          "clip": true,
-          "children": [
-            {
-              "type": "frame",
-              "id": "Nkopd",
-              "name": "Status Bar",
-              "width": 358,
-              "height": 62,
-              "justifyContent": "space_between",
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "i9trZl",
-                  "name": "Status Time",
-                  "fill": "$color-text-primary",
-                  "fontFamily": "$font",
-                  "fontSize": 14,
-                  "fontWeight": "700",
-                  "content": "9:41"
-                },
-                {
-                  "type": "frame",
-                  "id": "VzRMv",
-                  "name": "Status Icons",
-                  "gap": 6,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "hgvJO",
-                      "name": "Signal Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "signal",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "wjGdr",
-                      "name": "Wifi Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "wifi",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "PqC57",
-                      "name": "Battery Icon",
-                      "width": 18,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "battery",
-                      "fill": "$color-text-primary"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "bE02K",
-              "name": "Back Header",
-              "width": 358,
-              "height": 44,
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "Enivj",
-                  "type": "ref",
-                  "ref": "Qm2hL",
-                  "name": "Back Button"
-                },
-                {
-                  "type": "frame",
-                  "id": "RW1cq",
-                  "name": "Header Title Slot",
-                  "width": 278,
-                  "height": 44,
-                  "layout": "vertical",
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "T3l1Vo",
-                      "name": "Header Title",
-                      "width": "fill_container",
-                      "fill": "$color-text-primary",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-h1-size",
-                      "fontWeight": "$typography-weight-bold",
-                      "lineHeight": "$typography-heading-line",
-                      "textAlign": "center",
-                      "content": "Подряд",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "B2ju2q",
-                  "name": "Header Right Spacer",
-                  "width": 40,
-                  "height": 40
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "PVwCF",
-              "name": "Content",
-              "width": 358,
-              "height": 694,
-              "layout": "vertical",
-              "children": [
-                {
-                  "id": "d9vg0",
-                  "type": "ref",
-                  "ref": "ggEJw",
-                  "name": "Streak Page Body",
-                  "width": "fill_container",
-                  "height": "fill_container"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "O8Klu6",
-          "x": 1100,
-          "y": 8429,
-          "name": "Подряд — продолжено сегодня",
-          "metadata": {
-            "type": "screen",
-            "route": "/streak",
-            "state": "continued-today"
-          },
-          "width": 390,
-          "height": 844,
-          "fill": "$color-bg",
-          "layout": "vertical",
-          "gap": 14,
-          "padding": [
-            0,
-            16,
-            16,
-            16
-          ],
-          "clip": true,
-          "children": [
-            {
-              "type": "frame",
-              "id": "eqrgC",
-              "name": "Status Bar",
-              "width": 358,
-              "height": 62,
-              "justifyContent": "space_between",
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "OIvWF",
-                  "name": "Status Time",
-                  "fill": "$color-text-primary",
-                  "fontFamily": "$font",
-                  "fontSize": 14,
-                  "fontWeight": "700",
-                  "content": "9:41"
-                },
-                {
-                  "type": "frame",
-                  "id": "Fhw1c",
-                  "name": "Status Icons",
-                  "gap": 6,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "M9GkY",
-                      "name": "Signal Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "signal",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "kJH8G",
-                      "name": "Wifi Icon",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "wifi",
-                      "fill": "$color-text-primary"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "jdH7t",
-                      "name": "Battery Icon",
-                      "width": 18,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "battery",
-                      "fill": "$color-text-primary"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "NizyG",
-              "name": "Back Header",
-              "width": 358,
-              "height": 44,
-              "alignItems": "center",
-              "children": [
-                {
-                  "id": "jPcdL",
-                  "type": "ref",
-                  "ref": "Qm2hL",
-                  "name": "Back Button"
-                },
-                {
-                  "type": "frame",
-                  "id": "kQlxF",
-                  "name": "Header Title Slot",
-                  "width": 278,
-                  "height": 44,
-                  "layout": "vertical",
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "xbPDz",
-                      "name": "Header Title",
-                      "width": "fill_container",
-                      "fill": "$color-text-primary",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-h1-size",
-                      "fontWeight": "$typography-weight-bold",
-                      "lineHeight": "$typography-heading-line",
-                      "textAlign": "center",
-                      "content": "Подряд",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "cQ5de",
-                  "name": "Header Right Spacer",
-                  "width": 40,
-                  "height": 40
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "TPhez",
-              "name": "Content",
-              "width": 358,
-              "height": 694,
-              "layout": "vertical",
-              "children": [
-                {
-                  "id": "ZLXcC",
-                  "type": "ref",
-                  "ref": "W9OIY",
-                  "name": "Streak Page Body",
-                  "width": "fill_container",
-                  "height": "fill_container"
-                }
-              ]
             }
           ]
         },
@@ -35119,17 +34774,14 @@
                     {
                       "id": "Mth4c",
                       "type": "ref",
-                      "ref": "IV0Wn",
+                      "ref": "miOKH",
                       "name": "Бхагавад-гита 1.1",
                       "width": "fill_container",
                       "descendants": {
-                        "wCxWA": {
+                        "A0o6g": {
                           "content": "Бхагавад-гита 1.1"
                         },
-                        "zbsuJ": {
-                          "content": "Повторяю"
-                        },
-                        "QmRfX": {
+                        "kCBjk": {
                           "content": "Буду учить"
                         }
                       }
@@ -35137,17 +34789,14 @@
                     {
                       "id": "FhLC9",
                       "type": "ref",
-                      "ref": "IV0Wn",
+                      "ref": "miOKH",
                       "name": "Бхагавад-гита 1.2",
                       "width": "fill_container",
                       "descendants": {
-                        "wCxWA": {
+                        "A0o6g": {
                           "content": "Бхагавад-гита 1.2"
                         },
-                        "zbsuJ": {
-                          "content": "Буду учить"
-                        },
-                        "QmRfX": {
+                        "kCBjk": {
                           "content": "Буду учить"
                         }
                       }
@@ -35155,21 +34804,17 @@
                     {
                       "id": "l7mq5",
                       "type": "ref",
-                      "ref": "IV0Wn",
+                      "ref": "miOKH",
                       "name": "Бхагавад-гита 4.7",
                       "width": "fill_container",
                       "descendants": {
-                        "wCxWA": {
+                        "A0o6g": {
                           "content": "Бхагавад-гита 4.7"
                         },
-                        "zbsuJ": {
-                          "content": "Не начата",
-                          "enabled": false
-                        },
-                        "QmRfX": {
+                        "kCBjk": {
                           "content": "Буду учить"
                         },
-                        "J1x1pN": {
+                        "jxMhY": {
                           "enabled": false
                         }
                       }
@@ -43228,32 +42873,6 @@
           ]
         },
         {
-          "type": "text",
-          "id": "fNBGV",
-          "x": -3315,
-          "y": 18320,
-          "name": "Group Header — Литера",
-          "fill": "$color-text-primary",
-          "fontFamily": "$font-sans",
-          "fontSize": 40,
-          "fontWeight": "$typography-weight-bold",
-          "lineHeight": 1.2,
-          "content": "ТЕМА «ЛИТЕРА» — ПАЛИТРА И ЭКРАНЫ"
-        },
-        {
-          "type": "text",
-          "id": "GFr1i",
-          "x": -1300,
-          "y": 18320,
-          "name": "Group Header — Гербарий",
-          "fill": "$color-text-primary",
-          "fontFamily": "$font-sans",
-          "fontSize": 40,
-          "fontWeight": "$typography-weight-bold",
-          "lineHeight": 1.2,
-          "content": "ТЕМА «ГЕРБАРИЙ» — ПАЛИТРА И ЭКРАНЫ"
-        },
-        {
           "type": "frame",
           "id": "C509A",
           "x": -3315,
@@ -45331,17 +44950,778 @@
           ]
         },
         {
-          "type": "text",
-          "id": "cg609",
-          "x": 700,
-          "y": 18320,
-          "name": "Group Header — Минимализм",
-          "fill": "$color-text-primary",
-          "fontFamily": "$font-sans",
-          "fontSize": 40,
-          "fontWeight": "$typography-weight-bold",
-          "lineHeight": 1.2,
-          "content": "ТЕМА «МИНИМАЛИЗМ» — ПАЛИТРА"
+          "type": "frame",
+          "id": "D8tjH",
+          "x": 2190,
+          "y": 2777,
+          "name": "Библиотека — доступные — пусто",
+          "width": 390,
+          "height": 844,
+          "fill": "$color-bg",
+          "layout": "vertical",
+          "gap": 14,
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "LSH1u",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 62,
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "TKLVR",
+                  "name": "Status Time",
+                  "fill": "$color-text-primary",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "OPZ98",
+                  "name": "Status Icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Ijoc0",
+                      "name": "Signal",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "DsYhS",
+                      "name": "Wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "nMj1q",
+                      "name": "Battery",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$color-text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FlSZf",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                12,
+                20,
+                0,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "aCDB8",
+                  "name": "Screen Title",
+                  "fill": "$color-text-primary",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$typography-h1-size",
+                  "fontWeight": "$typography-weight-bold",
+                  "lineHeight": "$typography-heading-line",
+                  "content": "Библиотека"
+                },
+                {
+                  "id": "VqFrm",
+                  "type": "ref",
+                  "ref": "T8Ktz7",
+                  "name": "Tabs / Library",
+                  "width": "fill_container",
+                  "descendants": {
+                    "xSkJY": {
+                      "fill": "$color-transparent"
+                    },
+                    "Wsc2d": {
+                      "fill": "$color-text-secondary"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-brand-soft"
+                    },
+                    "D0sebP": {
+                      "fill": "$color-brand"
+                    }
+                  }
+                },
+                {
+                  "id": "nuDfP",
+                  "type": "ref",
+                  "ref": "RPtlw",
+                  "name": "Available Empty State",
+                  "width": "fill_container",
+                  "descendants": {
+                    "U6y4X": {
+                      "content": "Вы взяли в работу все шлоки из библиотеки."
+                    },
+                    "NuUfs": {
+                      "enabled": false
+                    },
+                    "Wmath": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "x1dAsD",
+              "type": "ref",
+              "ref": "S7Pta",
+              "name": "Bottom Navigation — Библиотека",
+              "width": "fill_container",
+              "descendants": {
+                "X1d4e": {
+                  "fill": "$color-transparent",
+                  "cornerRadius": "$radius-none"
+                },
+                "UmJEF/MVykX": {
+                  "fill": "$color-text-secondary"
+                },
+                "M1O7R": {
+                  "fill": "$color-text-secondary",
+                  "fontWeight": "$typography-weight-medium"
+                },
+                "bQROH": {
+                  "fill": "$color-transparent",
+                  "cornerRadius": "$radius-none"
+                },
+                "p5239B/QAmN2": {
+                  "fill": "$color-brand"
+                },
+                "L6CXp6": {
+                  "fill": "$color-brand",
+                  "fontWeight": "$typography-weight-medium"
+                },
+                "U1VK6D": {
+                  "fill": "$color-transparent",
+                  "cornerRadius": "$radius-none"
+                },
+                "O2M7dC/qjK28": {
+                  "fill": "$color-text-secondary"
+                },
+                "Jl09H": {
+                  "fill": "$color-text-secondary",
+                  "fontWeight": "$typography-weight-medium"
+                },
+                "JIRDA": {
+                  "fill": "$color-transparent",
+                  "cornerRadius": "$radius-none"
+                },
+                "n18urE/YBJd7": {
+                  "fill": "$color-text-secondary"
+                },
+                "KuIBo": {
+                  "fill": "$color-text-secondary",
+                  "fontWeight": "$typography-weight-medium"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "t89Gb",
+          "x": -1300,
+          "y": 5600,
+          "name": "Product / Streak Page / Fire Hero / Active",
+          "width": 300,
+          "height": 300,
+          "reusable": true,
+          "layout": "none",
+          "children": [
+            {
+              "type": "path",
+              "id": "eyojV",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 58",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 222c32.03252 0 58 3.13401 58 7 0 3.86599-25.96748 7-58 7-32.03252 0-58-3.13401-58-7 0-3.86599 25.96748-7 58-7z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "fGoPF",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 50",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 222.9c27.61424 0 50 2.73106 50 6.1 0 3.36894-22.38576 6.1-50 6.1-27.61424 0-50-2.73106-50-6.1 0-3.36894 22.38576-6.1 50-6.1z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "n3DVsb",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 42",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 223.8c23.19596 0 42 2.32812 42 5.2 0 2.87188-18.80404 5.2-42 5.2-23.19596 0-42-2.32812-42-5.2 0-2.87188 18.80404-5.2 42-5.2z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "lXzcD",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 34",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 224.6c18.77768 0 34 1.96995 34 4.4 0 2.43005-15.22232 4.4-34 4.4-18.77768 0-34-1.96995-34-4.4 0-2.43005 15.22232-4.4 34-4.4z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "jOta2",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 26",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 225.4c14.3594 0 26 1.61177 26 3.6 0 1.98823-11.6406 3.6-26 3.6-14.3594 0-26-1.61177-26-3.6 0-1.98823 11.6406-3.6 26-3.6z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "mWVw7",
+              "x": 0,
+              "y": 0,
+              "name": "Streak Fire Shadow 18",
+              "opacity": 0.028,
+              "width": 300,
+              "height": 300,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M150 226.2c9.94113 0 18 1.2536 18 2.8 0 1.5464-8.05887 2.8-18 2.8-9.94113 0-18-1.2536-18-2.8 0-1.5464 8.05887-2.8 18-2.8z",
+              "viewBox": [
+                0,
+                0,
+                300,
+                300
+              ]
+            },
+            {
+              "type": "path",
+              "id": "SVtxB",
+              "x": 73.5,
+              "y": 70.049,
+              "name": "Streak Fire Shell",
+              "width": 153,
+              "height": 153,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M12.448 0.103c0.268-0.146 0.566 0.062 0.457 0.374-1.813 5.776 5.596 6.611 5.252 11.583-0.153 4.441-3.677 7.28-8.137 7.28-4.51 0-7.99-3.038-7.9-7.111 0.126-2.336 1.451-4.558 3.277-5.875 0.311-0.221 0.57-0.08 0.547 0.181-0.1 1.286 0.363 2.178 1.119 2.578-0.136-3.323 2.052-7.026 5.385-9.01z",
+              "viewBox": [
+                0,
+                0,
+                20,
+                20
+              ]
+            },
+            {
+              "type": "path",
+              "id": "mnuPV",
+              "x": 73.5,
+              "y": 70.049,
+              "name": "Streak Fire Core",
+              "width": 153,
+              "height": 153,
+              "fill": "$color-streak-core-active",
+              "geometry": "M10.28 6.435c0.351 3.091 4.862 4.49 4.609 8.092-0.174 2.854-2.219 4.803-4.889 4.803-2.68 0-4.809-2.098-4.863-4.538-0.032-3.165 3.584-3.838 5.143-8.357z",
+              "viewBox": [
+                0,
+                0,
+                20,
+                20
+              ]
+            },
+            {
+              "type": "path",
+              "id": "BmcfI",
+              "x": 73.5,
+              "y": 70.049,
+              "name": "Streak Fire Highlight",
+              "width": 153,
+              "height": 153,
+              "fill": "$color-streak-light-active",
+              "geometry": "M10.433 12.25c0.089 1.623 1.904 2.927 1.966 4.463 0.04 1.53-0.899 2.617-2.399 2.617-1.43 0-2.432-1.206-2.463-2.448-0.1-2.328 2.127-2.782 2.896-4.632z",
+              "viewBox": [
+                0,
+                0,
+                20,
+                20
+              ]
+            },
+            {
+              "type": "path",
+              "id": "dGxOS",
+              "x": 72.7,
+              "y": 154.65,
+              "name": "Streak Fire Spark 1",
+              "opacity": 0.1,
+              "width": 6.6000000000000005,
+              "height": 8.7,
+              "fill": "$color-streak-spark",
+              "geometry": "M0-1.45q0.22 1.25 1.1 1.45-0.9 0.2-1.1 1.45-0.2-1.25-1.1-1.45 0.9-0.2 1.1-1.45z",
+              "viewBox": [
+                -1.1,
+                -1.45,
+                2.2,
+                2.9
+              ]
+            },
+            {
+              "type": "path",
+              "id": "u317OD",
+              "x": 96.1,
+              "y": 88.41499999999999,
+              "name": "Streak Fire Spark 2",
+              "opacity": 0.417,
+              "width": 9.9,
+              "height": 13.049999999999999,
+              "fill": "$color-streak-flame-active",
+              "geometry": "M0-1.45q0.22 1.25 1.1 1.45-0.9 0.2-1.1 1.45-0.2-1.25-1.1-1.45 0.9-0.2 1.1-1.45z",
+              "viewBox": [
+                -1.1,
+                -1.45,
+                2.2,
+                2.9
+              ]
+            },
+            {
+              "type": "path",
+              "id": "SyaXp",
+              "x": 209.26,
+              "y": 74.85,
+              "name": "Streak Fire Spark 3",
+              "opacity": 0.836,
+              "width": 11,
+              "height": 14.5,
+              "fill": "$color-streak-spark",
+              "geometry": "M0-1.45q0.22 1.25 1.1 1.45-0.9 0.2-1.1 1.45-0.2-1.25-1.1-1.45 0.9-0.2 1.1-1.45z",
+              "viewBox": [
+                -1.1,
+                -1.45,
+                2.2,
+                2.9
+              ]
+            },
+            {
+              "type": "path",
+              "id": "D8mBB",
+              "x": 228.27,
+              "y": 155.21,
+              "name": "Streak Fire Spark 4",
+              "opacity": 0.631,
+              "width": 4.4,
+              "height": 5.8,
+              "fill": "$color-streak-spark",
+              "geometry": "M0-1.45q0.22 1.25 1.1 1.45-0.9 0.2-1.1 1.45-0.2-1.25-1.1-1.45 0.9-0.2 1.1-1.45z",
+              "viewBox": [
+                -1.1,
+                -1.45,
+                2.2,
+                2.9
+              ]
+            },
+            {
+              "type": "path",
+              "id": "bNOSo",
+              "x": 189.24,
+              "y": 75.91,
+              "name": "Streak Fire Spark 5",
+              "opacity": 0.1,
+              "width": 4.4,
+              "height": 5.8,
+              "fill": "$color-streak-spark",
+              "geometry": "M0-1.45q0.22 1.25 1.1 1.45-0.9 0.2-1.1 1.45-0.2-1.25-1.1-1.45 0.9-0.2 1.1-1.45z",
+              "viewBox": [
+                -1.1,
+                -1.45,
+                2.2,
+                2.9
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "KQea0",
+          "x": 1020,
+          "y": 19724,
+          "name": "Подряд — продолжено сегодня — Литера",
+          "theme": {
+            "Theme": "Litera"
+          },
+          "metadata": {
+            "type": "screen",
+            "route": "/streak",
+            "state": "continued-today"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$color-bg",
+          "layout": "vertical",
+          "gap": 14,
+          "padding": [
+            0,
+            16,
+            16,
+            16
+          ],
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cUQr8",
+              "name": "Status Bar",
+              "width": 358,
+              "height": 62,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "OFhX4",
+                  "name": "Status Time",
+                  "fill": "$color-text-primary",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "l57Ik",
+                  "name": "Status Icons",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "EaZtW",
+                      "name": "Signal Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "obQ1v",
+                      "name": "Wifi Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "KEDGv",
+                      "name": "Battery Icon",
+                      "width": 18,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "battery",
+                      "fill": "$color-text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "E2xfsq",
+              "name": "Back Header",
+              "width": 358,
+              "height": 44,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "l9ujtk",
+                  "type": "ref",
+                  "ref": "Qm2hL",
+                  "name": "Back Button"
+                },
+                {
+                  "type": "frame",
+                  "id": "HR7Zu",
+                  "name": "Header Title Slot",
+                  "width": 278,
+                  "height": 44,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "c2oz6u",
+                      "name": "Header Title",
+                      "width": "fill_container",
+                      "fill": "$color-text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h1-size",
+                      "fontWeight": "$typography-weight-bold",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Подряд",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "D4Mp0",
+                  "name": "Header Right Spacer",
+                  "width": 40,
+                  "height": 40
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RiOfd",
+              "name": "Content",
+              "width": 358,
+              "height": 694,
+              "layout": "vertical",
+              "children": [
+                {
+                  "id": "K5ebb",
+                  "type": "ref",
+                  "ref": "W9OIY",
+                  "name": "Streak Page Body",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "yNj4K",
+          "x": 1020,
+          "y": 22784,
+          "name": "Подряд — продолжено сегодня — Гербарий",
+          "theme": {
+            "Theme": "Herbarium"
+          },
+          "metadata": {
+            "type": "screen",
+            "route": "/streak",
+            "state": "continued-today"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$color-bg",
+          "layout": "vertical",
+          "gap": 14,
+          "padding": [
+            0,
+            16,
+            16,
+            16
+          ],
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "pYnKg",
+              "name": "Status Bar",
+              "width": 358,
+              "height": 62,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zydPu",
+                  "name": "Status Time",
+                  "fill": "$color-text-primary",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "i20iL",
+                  "name": "Status Icons",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "qSjum",
+                      "name": "Signal Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "cJO1O",
+                      "name": "Wifi Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "jG5KO",
+                      "name": "Battery Icon",
+                      "width": 18,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "battery",
+                      "fill": "$color-text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RqZIL",
+              "name": "Back Header",
+              "width": 358,
+              "height": 44,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "pePY1",
+                  "type": "ref",
+                  "ref": "Qm2hL",
+                  "name": "Back Button"
+                },
+                {
+                  "type": "frame",
+                  "id": "Tmteu",
+                  "name": "Header Title Slot",
+                  "width": 278,
+                  "height": 44,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "VTzQM",
+                      "name": "Header Title",
+                      "width": "fill_container",
+                      "fill": "$color-text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h1-size",
+                      "fontWeight": "$typography-weight-bold",
+                      "lineHeight": "$typography-heading-line",
+                      "textAlign": "center",
+                      "content": "Подряд",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CA9wr",
+                  "name": "Header Right Spacer",
+                  "width": 40,
+                  "height": 40
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "g2W0QS",
+              "name": "Content",
+              "width": 358,
+              "height": 694,
+              "layout": "vertical",
+              "children": [
+                {
+                  "id": "TlrSO",
+                  "type": "ref",
+                  "ref": "W9OIY",
+                  "name": "Streak Page Body",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -46059,11 +46439,11 @@
     },
     "component-streak-icon-size": {
       "type": "number",
-      "value": 17
+      "value": 20
     },
     "component-streak-size": {
       "type": "number",
-      "value": 26
+      "value": 32
     },
     "component-badge-height": {
       "type": "number",
@@ -46327,6 +46707,259 @@
         },
         {
           "value": "#F2EEDC",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-flame-active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F15A24",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#D94A18",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#E8531F",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-core-active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFB322",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#FFB322",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#FFB322",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-light-active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFE89A",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#FFE89A",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#FFE89A",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-bg-active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF0DF",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#F8E7D3",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#FBEBD7",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-number-active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#A44312",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#913813",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#9B4012",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-core-pending": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F1F4F8",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#EFEBE3",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#E8EEE7",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-bg-pending": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F1F4F8",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#EFEBE3",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#E8EEE7",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-spark": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFAE27",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#EE9024",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#FFA321",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-completed": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#305FE2",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#803A27",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#1D6649",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-flame-pending": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#99A6B9",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#A89583",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#698572",
+          "theme": {
+            "Theme": "Herbarium"
+          }
+        }
+      ]
+    },
+    "color-streak-empty-border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#99A6B9",
+          "theme": {
+            "Theme": "Minimalism"
+          }
+        },
+        {
+          "value": "#A89583",
+          "theme": {
+            "Theme": "Litera"
+          }
+        },
+        {
+          "value": "#698572",
           "theme": {
             "Theme": "Herbarium"
           }

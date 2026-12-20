@@ -21,6 +21,7 @@ import {
 } from "@/app/route-components";
 import {
   parseLearnShlokaReturnTo,
+  parseLibrarySearch,
   routePaths,
   routeSegments,
 } from "@/shared/model/routes";
@@ -290,16 +291,6 @@ async function requireAdmin(session: SessionContextValue): Promise<void> {
   if (!account.roles.includes("admin")) {
     throw redirect({ to: routePaths.dashboard });
   }
-}
-
-function parseLibrarySearch(search: Record<string, unknown>): {
-  tab?: ApiTypes.LibraryTab;
-} {
-  return search.tab === "reviewing" ||
-    search.tab === "learning" ||
-    search.tab === "all"
-    ? { tab: search.tab }
-    : {};
 }
 
 declare module "@tanstack/react-router" {

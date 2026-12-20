@@ -138,9 +138,11 @@ function LibraryTabPanel({
       ) : (
         <EmptyState
           description={
-            isSearchEmpty
-              ? strings.library.noSearchResultsDescription
-              : tab.emptyDescription
+            tab.id === "available"
+              ? undefined
+              : isSearchEmpty
+                ? strings.library.noSearchResultsDescription
+                : tab.emptyDescription
           }
           title={
             isSearchEmpty

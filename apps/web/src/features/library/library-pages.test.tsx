@@ -10,7 +10,11 @@ import userEvent from "@testing-library/user-event";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 import { describe, expect, it } from "vitest";
 
-import { routePaths, routeSegments } from "@/shared/model/routes";
+import {
+  parseLibrarySearch,
+  routePaths,
+  routeSegments,
+} from "@/shared/model/routes";
 import {
   expectPath,
   mockApi,
@@ -41,6 +45,13 @@ const emptyLibrary = {
       emptyTitle: "Пока нет шлок для заучивания",
       emptyDescription:
         "Выберите шлоку из общего списка и добавьте ее в личную библиотеку.",
+    },
+    {
+      id: "available",
+      label: "Доступные",
+      emptyTitle: "Вы взяли в работу все шлоки из библиотеки.",
+      emptyDescription:
+        "Все доступные шлоки уже добавлены в списки «Буду учить» или «Повторяю».",
     },
     {
       id: "all",
@@ -470,6 +481,180 @@ describe("library pages", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the available tab from the URL and adds the last available shloka without leaving the tab", async () => {
+    const user = userEvent.setup();
+    const libraryShlokas: ApiTypes.LibraryShlokaDto[] = [
+      { ...sortedLibraryShlokas[0]! },
+    ];
+    mockApi((request) => {
+      if (request.method === "GET" && request.path === "/api/library") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            allShlokas: libraryShlokas,
+          },
+        };
+      }
+
+      const itemMatch = request.path.match(/^\/api\/library\/items\/([^/]+)$/);
+      if (request.method === "PATCH" && itemMatch) {
+        expect(itemMatch[1]).toBe("amrita-1");
+        const body = request.body as ApiTypes.UpdateLibraryItemRequest;
+        expect(body).toEqual({ personalStatus: "learning" });
+        libraryShlokas[0]!.personalStatus = body.personalStatus;
+        return { status: 200, body: libraryShlokas[0] };
+      }
+
+      throw new Error(
+        `Unhandled test API request: ${request.method} ${request.path}`,
+      );
+    });
+    storeTestSession(session);
+    renderLibraryAt("/library?tab=available");
+
+    const availableTab = await screen.findByRole("tab", {
+      name: "Доступные",
+    });
+    expect(availableTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.textContent),
+    ).toEqual(["Повторяю", "Буду учить", "Доступные", "Все"]);
+    expect(
+      screen.queryByRole("searchbox", { name: "Поиск" }),
+    ).not.toBeInTheDocument();
+
+    const card = cardForText("Амрита 1");
+    expect(
+      within(card).queryByLabelText(/^Статус:/),
+    ).not.toBeInTheDocument();
+    expect(
+      within(card).getByRole("button", { name: "Буду учить" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(card).getByRole("button", { name: "Развернуть Амрита 1" }),
+    );
+    expect(
+      within(card).getByRole("button", { name: "Буду учить" }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).queryByRole("button", { name: "Убрать из списка" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(card).getByRole("button", { name: "Буду учить" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByText("Амрита 1")).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("tab", { name: "Доступные" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      screen.getByText(
+        "Вы взяли в работу все шлоки из библиотеки.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Все доступные шлоки уже добавлены в списки «Буду учить» или «Повторяю».",
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "В библиотеку" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the available tab visible with a placeholder when the list is empty", async () => {
+    mockApi(({ method, path }) => {
+      if (method === "GET" && path === "/api/library") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            allShlokas: [{ ...sortedLibraryShlokas[2]! }],
+          },
+        };
+      }
+
+      throw new Error(`Unhandled test API request: ${method} ${path}`);
+    });
+    storeTestSession(session);
+    renderLibraryAt("/library?tab=available");
+
+    const availableTab = await screen.findByRole("tab", {
+      name: "Доступные",
+    });
+    expect(availableTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Вы взяли в работу все шлоки из библиотеки.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Все доступные шлоки уже добавлены в списки «Буду учить» или «Повторяю».",
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Буду учить" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables the available action while updating and shows the error message", async () => {
+    const user = userEvent.setup();
+    let resolvePatch: ((response: MockApiResponse) => void) | undefined;
+    const patchResponse = new Promise<MockApiResponse>((resolve) => {
+      resolvePatch = resolve;
+    });
+    mockApi((request) => {
+      if (request.method === "GET" && request.path === "/api/library") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            allShlokas: [{ ...sortedLibraryShlokas[0]! }],
+          },
+        };
+      }
+
+      if (request.method === "PATCH") {
+        return patchResponse;
+      }
+
+      throw new Error(
+        `Unhandled test API request: ${request.method} ${request.path}`,
+      );
+    });
+    storeTestSession(session);
+    renderLibraryAt("/library?tab=available");
+
+    const card = await screen.findByRole("article", { name: "Амрита 1" });
+    await user.click(
+      within(card).getByRole("button", { name: "Буду учить" }),
+    );
+    expect(
+      within(card).getByRole("button", { name: "Сохраняем..." }),
+    ).toBeDisabled();
+
+    resolvePatch!({
+      status: 500,
+      body: { message: "Не удалось изменить статус шлоки" },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Не удалось изменить статус шлоки",
+    );
+    expect(screen.getByRole("tab", { name: "Доступные" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(cardForText("Амрита 1")).toBeInTheDocument();
+  });
+
   it("opens the shloka text and translation from the card body and arrow", async () => {
     const user = userEvent.setup();
     mockApi(successfulLibraryApi);
@@ -563,15 +748,22 @@ function createLibraryTestRouter() {
     component: Outlet,
   });
   const libraryRoute = createRoute({
-    component: LibraryPage,
+    component: LibraryTestRoute,
     getParentRoute: () => rootRoute,
     path: routeSegments.library,
+    validateSearch: parseLibrarySearch,
   });
   const shlokaRoute = createRoute({
     component: ShlokaTestRoute,
     getParentRoute: () => rootRoute,
     path: routeSegments.libraryShloka,
   });
+
+  function LibraryTestRoute() {
+    const { tab } = libraryRoute.useSearch();
+
+    return <LibraryPage initialTab={tab} />;
+  }
 
   function ShlokaTestRoute() {
     const { shlokaCode } = shlokaRoute.useParams();

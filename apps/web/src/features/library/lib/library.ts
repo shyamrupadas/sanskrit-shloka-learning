@@ -23,6 +23,10 @@ export function getVisibleShlokas(
     return shlokas.filter((shloka) => shloka.personalStatus === "learning");
   }
 
+  if (tabId === "available") {
+    return shlokas.filter((shloka) => shloka.personalStatus === "available");
+  }
+
   const normalizedSearch = normalizeForSearch(searchQuery);
   if (!normalizedSearch) {
     return shlokas;
@@ -46,7 +50,10 @@ export function getLibraryCardActions(
     return [{ kind: "start-review" }];
   }
 
-  if (personalStatus === "available" && tabId === "all") {
+  if (
+    personalStatus === "available" &&
+    (tabId === "available" || tabId === "all")
+  ) {
     return [{
       kind: "add-to-learning",
       nextStatus: "learning",

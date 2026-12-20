@@ -9,16 +9,15 @@ import {
   ScreenLayout,
   StatusCard,
   StreakCounter,
-  StreakIcon,
+  StreakFire,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
-import { cn } from "@/shared/lib/utils";
 import { getBrowserTimeZone } from "@/shared/lib/time-zone";
 import { routePaths } from "@/shared/model/routes";
 import { useSession, useUnauthorizedRedirect } from "@/shared/session";
 
-const weekdayLetters = ["В", "П", "В", "С", "Ч", "П", "С"] as const;
+const weekdayLetters = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"] as const;
 const accessibleDateFormatter = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",
@@ -87,9 +86,7 @@ function StreakContent({ streak }: { streak: ApiTypes.DashboardStreakDto }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-7">
       <div className="flex w-full flex-col items-center gap-5">
-        <div className="flex size-26 items-center justify-center rounded-full bg-secondary">
-          <StreakIcon size="hero" />
-        </div>
+        <StreakFire />
         <StreakCounter days={streak.days} />
       </div>
       <StreakHistory history={streak.history} />
@@ -106,10 +103,7 @@ function StreakHistory({
   history: ApiTypes.DashboardStreakHistoryDayDto[];
 }) {
   return (
-    <ul
-      aria-label={strings.streak.historyLabel}
-      className="m-0 flex w-60 list-none justify-between p-0"
-    >
+    <ul aria-label={strings.streak.historyLabel} className="streak-history">
       {history.map((day, index) => {
         const calendarDay = parseUserDay(day.userDay);
         const isToday = index === history.length - 1;
@@ -120,25 +114,22 @@ function StreakHistory({
         return (
           <li
             aria-label={`${accessibleDateFormatter.format(calendarDay)}, ${accessibleWeekdayFormatter.format(calendarDay)}: ${activityLabel}`}
-            className="flex w-10 flex-col items-center gap-1.5"
+            className="streak-history-day"
             key={day.userDay}
           >
             <Typography
               as="span"
-              tone={isToday ? "default" : "muted"}
-              variant="p2"
-              weight={isToday ? "bold" : "medium"}
+              tone={isToday ? "brand" : "muted"}
+              variant="h3"
+              weight="medium"
             >
               {weekdayLetters[calendarDay.getUTCDay()]}
             </Typography>
             <span
               aria-hidden="true"
-              className={cn(
-                "flex size-9 items-center justify-center rounded-full border",
-                day.hasActivity
-                  ? "border-[var(--success-border)] bg-[var(--success-background)] [color:var(--success)]"
-                  : "border-[var(--border-strong)] bg-card",
-              )}
+              className="streak-day"
+              data-completed={day.hasActivity ? "true" : undefined}
+              data-today={isToday ? "true" : undefined}
             >
               {day.hasActivity ? <Check className="size-4.5" /> : null}
             </span>

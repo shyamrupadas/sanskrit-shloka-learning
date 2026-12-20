@@ -222,6 +222,7 @@ namespace SanskritShlokaLearning {
   enum LibraryTab {
     reviewing: "reviewing",
     learning: "learning",
+    available: "available",
     all: "all",
   }
 

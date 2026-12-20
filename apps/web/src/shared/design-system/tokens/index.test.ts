@@ -132,6 +132,61 @@ const expectedThemeColors = {
     litera: "#FFFDF8",
     minimalism: "#FFFFFF",
   },
+  "color-streak-bg-active": {
+    herbarium: "#FBEBD7",
+    litera: "#F8E7D3",
+    minimalism: "#FFF0DF",
+  },
+  "color-streak-bg-pending": {
+    herbarium: "#E8EEE7",
+    litera: "#EFEBE3",
+    minimalism: "#F1F4F8",
+  },
+  "color-streak-completed": {
+    herbarium: "#1D6649",
+    litera: "#803A27",
+    minimalism: "#305FE2",
+  },
+  "color-streak-core-active": {
+    herbarium: "#FFB322",
+    litera: "#FFB322",
+    minimalism: "#FFB322",
+  },
+  "color-streak-core-pending": {
+    herbarium: "#E8EEE7",
+    litera: "#EFEBE3",
+    minimalism: "#F1F4F8",
+  },
+  "color-streak-empty-border": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-streak-flame-active": {
+    herbarium: "#E8531F",
+    litera: "#D94A18",
+    minimalism: "#F15A24",
+  },
+  "color-streak-flame-pending": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-streak-light-active": {
+    herbarium: "#FFE89A",
+    litera: "#FFE89A",
+    minimalism: "#FFE89A",
+  },
+  "color-streak-number-active": {
+    herbarium: "#9B4012",
+    litera: "#913813",
+    minimalism: "#A44312",
+  },
+  "color-streak-spark": {
+    herbarium: "#FFA321",
+    litera: "#EE9024",
+    minimalism: "#FFAE27",
+  },
   "color-surface-muted": {
     herbarium: "#EAF2EA",
     litera: "#F1EADD",
@@ -231,6 +286,7 @@ describe("design token contract", () => {
       "warning",
       "neutral",
       "shadow",
+      "streak",
     ]);
 
     expect(Object.keys(designTokens.components)).toEqual([
@@ -392,10 +448,10 @@ describe("design token contract", () => {
     ).toEqual([]);
   });
 
-  it("exposes all three color themes with exactly the 29 pen.dev color tokens", () => {
+  it("exposes all three color themes with exactly the 40 pen.dev color tokens", () => {
     const referenceTokens = collectDesignTokens(designTokens.reference.palette);
 
-    expect(referenceTokens).toHaveLength(29);
+    expect(referenceTokens).toHaveLength(40);
     expect(
       new Set(referenceTokens.map(({ token }) => token.source.name)),
     ).toEqual(new Set(expectedPenColorSourceNames));
@@ -571,7 +627,7 @@ describe("design token contract", () => {
       rawColorTokens.map(({ token }) => token.cssVariable!),
     );
 
-    expect(rawColorVariables.size).toBe(29);
+    expect(rawColorVariables.size).toBe(40);
     expect(new Set(literaBlock.keys())).toEqual(rawColorVariables);
     expect(new Set(herbariumBlock.keys())).toEqual(rawColorVariables);
 

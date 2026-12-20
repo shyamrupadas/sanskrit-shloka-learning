@@ -200,6 +200,13 @@ function emptyLibrary(): ApiTypes.LibraryResponseDto {
         emptyDescription: "Выберите шлоку из общего списка и добавьте ее в личную библиотеку.",
       },
       {
+        id: "available",
+        label: "Доступные",
+        emptyTitle: "Вы взяли в работу все шлоки из библиотеки.",
+        emptyDescription:
+          "Все доступные шлоки уже добавлены в списки «Буду учить» или «Повторяю».",
+      },
+      {
         id: "all",
         label: "Все",
         emptyTitle: "Библиотека пока пуста",

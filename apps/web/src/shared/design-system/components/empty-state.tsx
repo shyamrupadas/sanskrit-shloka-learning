@@ -9,7 +9,7 @@ export type EmptyStateProps = {
   action?: ReactElement | undefined;
   actionFullWidth?: boolean;
   showIcon?: boolean;
-  description: string;
+  description?: string | undefined;
   title: string;
 };
 
@@ -33,13 +33,15 @@ export function EmptyState({
       >
         {title}
       </Typography>
-      <Typography
-        className="break-words [overflow-wrap:anywhere]"
-        tone="muted"
-        variant="p2"
-      >
-        {description}
-      </Typography>
+      {description ? (
+        <Typography
+          className="break-words [overflow-wrap:anywhere]"
+          tone="muted"
+          variant="p2"
+        >
+          {description}
+        </Typography>
+      ) : null}
       {action ? (
         <Button
           asChild

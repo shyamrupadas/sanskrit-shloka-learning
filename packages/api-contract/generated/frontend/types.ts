@@ -218,7 +218,7 @@ export interface LibraryShlokaDto {
 
 export type LibraryShlokaStatus = "available" | "learning" | "reviewing";
 
-export type LibraryTab = "reviewing" | "learning" | "all";
+export type LibraryTab = "reviewing" | "learning" | "available" | "all";
 
 export interface LibraryTabDto {
   id: LibraryTab;

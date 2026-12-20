@@ -155,6 +155,10 @@ describe("generated OpenAPI library shloka contract", () => {
       schemas["SanskritShlokaLearning.CompleteLearningDto"]?.properties?.remainingLearningShlokas?.items?.$ref,
       "#/components/schemas/SanskritShlokaLearning.LibraryShlokaDto",
     );
+    assert.deepEqual(
+      schemas["SanskritShlokaLearning.LibraryTab"]?.enum,
+      ["reviewing", "learning", "available", "all"],
+    );
   });
 });
 

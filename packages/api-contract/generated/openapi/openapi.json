@@ -2593,6 +2593,7 @@
         "enum": [
           "reviewing",
           "learning",
+          "available",
           "all"
         ]
       },

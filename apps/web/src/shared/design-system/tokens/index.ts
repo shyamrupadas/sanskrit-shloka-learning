@@ -175,6 +175,61 @@ const penColorValues = {
     litera: "#29221F14",
     minimalism: "#18243B14",
   },
+  "color-streak-bg-active": {
+    herbarium: "#FBEBD7",
+    litera: "#F8E7D3",
+    minimalism: "#FFF0DF",
+  },
+  "color-streak-bg-pending": {
+    herbarium: "#E8EEE7",
+    litera: "#EFEBE3",
+    minimalism: "#F1F4F8",
+  },
+  "color-streak-completed": {
+    herbarium: "#1D6649",
+    litera: "#803A27",
+    minimalism: "#305FE2",
+  },
+  "color-streak-core-active": {
+    herbarium: "#FFB322",
+    litera: "#FFB322",
+    minimalism: "#FFB322",
+  },
+  "color-streak-core-pending": {
+    herbarium: "#E8EEE7",
+    litera: "#EFEBE3",
+    minimalism: "#F1F4F8",
+  },
+  "color-streak-empty-border": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-streak-flame-active": {
+    herbarium: "#E8531F",
+    litera: "#D94A18",
+    minimalism: "#F15A24",
+  },
+  "color-streak-flame-pending": {
+    herbarium: "#698572",
+    litera: "#A89583",
+    minimalism: "#99A6B9",
+  },
+  "color-streak-light-active": {
+    herbarium: "#FFE89A",
+    litera: "#FFE89A",
+    minimalism: "#FFE89A",
+  },
+  "color-streak-number-active": {
+    herbarium: "#9B4012",
+    litera: "#913813",
+    minimalism: "#A44312",
+  },
+  "color-streak-spark": {
+    herbarium: "#FFA321",
+    litera: "#EE9024",
+    minimalism: "#FFAE27",
+  },
 } as const satisfies Record<string, ThemeTokenValues<string>>;
 
 type PenColorTokenName = keyof typeof penColorValues;
@@ -326,6 +381,41 @@ export const designTokens = {
         }),
         mid: fromPencilColor("shadow-mid-color", {
           cssVariable: "--shadow-mid-color",
+        }),
+      },
+      streak: {
+        activeBackground: fromPencilColor("color-streak-bg-active", {
+          cssVariable: "--color-streak-bg-active",
+        }),
+        activeCore: fromPencilColor("color-streak-core-active", {
+          cssVariable: "--color-streak-core-active",
+        }),
+        activeFlame: fromPencilColor("color-streak-flame-active", {
+          cssVariable: "--color-streak-flame-active",
+        }),
+        activeLight: fromPencilColor("color-streak-light-active", {
+          cssVariable: "--color-streak-light-active",
+        }),
+        activeNumber: fromPencilColor("color-streak-number-active", {
+          cssVariable: "--color-streak-number-active",
+        }),
+        completed: fromPencilColor("color-streak-completed", {
+          cssVariable: "--color-streak-completed",
+        }),
+        emptyBorder: fromPencilColor("color-streak-empty-border", {
+          cssVariable: "--color-streak-empty-border",
+        }),
+        pendingBackground: fromPencilColor("color-streak-bg-pending", {
+          cssVariable: "--color-streak-bg-pending",
+        }),
+        pendingCore: fromPencilColor("color-streak-core-pending", {
+          cssVariable: "--color-streak-core-pending",
+        }),
+        pendingFlame: fromPencilColor("color-streak-flame-pending", {
+          cssVariable: "--color-streak-flame-pending",
+        }),
+        spark: fromPencilColor("color-streak-spark", {
+          cssVariable: "--color-streak-spark",
         }),
       },
     },
@@ -974,12 +1064,46 @@ export const designTokens = {
     },
     streakIndicator: {
       counterSize: fromSource(
-        28,
+        32,
         "component-streak-counter-size",
         "Counter size measured from Product / Streak Page Body states (Vz3kf, ggEJw, W9OIY); Pencil has no named component variable for this value.",
         {
-          cssValue: px(28),
+          cssValue: px(32),
           cssVariable: "--component-streak-counter-size",
+        },
+      ),
+      gap: fromPencil(4, "space-1", {
+        cssValue: px(4),
+        cssVariable: "--component-streak-gap",
+      }),
+      height: fromPencil(32, "component-streak-size", {
+        cssValue: px(32),
+        cssVariable: "--component-streak-height",
+      }),
+      heroSize: fromSource(
+        300,
+        "component-streak-hero-size",
+        "Hero fire width and height measured from Product / Streak Page Body states (Vz3kf, ggEJw, W9OIY); Pencil has no named component variable for this value.",
+        {
+          cssValue: px(300),
+          cssVariable: "--component-streak-hero-size",
+        },
+      ),
+      iconSize: fromPencil(20, "component-streak-icon-size", {
+        cssValue: px(20),
+        cssVariable: "--component-streak-icon-size",
+      }),
+      radius: fromPencil(16, "radius-xl", {
+        cssValue: px(16),
+        cssVariable: "--component-streak-radius",
+      }),
+      width: fromSource(
+        56,
+        "component-streak-width",
+        "Streak button width measured from Product / Streak Button / Active (BL4l9) and Pending (Z8FXTa); Pencil has no named component variable for this value.",
+        {
+          cssValue: px(56),
+          cssVariable: "--component-streak-width",
         },
       ),
     },

@@ -154,11 +154,13 @@ describe("dashboard page", () => {
 
     renderDashboard();
 
-    expect(
-      await screen.findByRole("link", {
-        name: "Открыть страницу серии дней: 7 дней подряд",
-      }),
-    ).toBeInTheDocument();
+    const streakLink = await screen.findByRole("link", {
+      name: "Открыть страницу серии дней: 7 дней подряд",
+    });
+    expect(streakLink).toHaveAttribute(
+      "data-state",
+      continuedToday ? "active" : "pending",
+    );
   });
 
   it("requests initial limits and expands both authoritative lists in place", async () => {

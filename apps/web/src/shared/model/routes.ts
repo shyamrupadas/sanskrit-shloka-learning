@@ -1,3 +1,5 @@
+import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
+
 export const routePaths = {
   root: "/",
   login: "/login",
@@ -44,7 +46,7 @@ export const routeSegments = {
   adminShlokaEdit: "admin/shlokas/$shlokaCode/edit",
 } as const;
 
-export type LibraryTabRoute = "all" | "learning" | "reviewing";
+export type LibraryTabRoute = ApiTypes.LibraryTab;
 
 export type LearnShlokaReturnTo =
   | typeof routePaths.dashboard
@@ -57,17 +59,35 @@ export const learnShlokaReturnTo = {
     `${routePaths.library}?tab=${tab}` as LearnShlokaReturnTo,
 } as const;
 
+function isLibraryTabRoute(value: unknown): value is LibraryTabRoute {
+  return (
+    value === "reviewing" ||
+    value === "learning" ||
+    value === "available" ||
+    value === "all"
+  );
+}
+
+export function parseLibrarySearch(search: Record<string, unknown>): {
+  tab?: LibraryTabRoute;
+} {
+  return isLibraryTabRoute(search.tab) ? { tab: search.tab } : {};
+}
+
 export function parseLearnShlokaReturnTo(value: unknown): LearnShlokaReturnTo {
   if (value === routePaths.dashboard || value === routePaths.library) {
     return value;
   }
 
   if (
-    value === `${routePaths.library}?tab=reviewing` ||
-    value === `${routePaths.library}?tab=learning` ||
-    value === `${routePaths.library}?tab=all`
+    typeof value === "string" &&
+    value.startsWith(`${routePaths.library}?tab=`)
   ) {
-    return value as LearnShlokaReturnTo;
+    const tab = value.slice(`${routePaths.library}?tab=`.length);
+
+    if (isLibraryTabRoute(tab)) {
+      return learnShlokaReturnTo.library(tab);
+    }
   }
 
   return learnShlokaReturnTo.dashboard;

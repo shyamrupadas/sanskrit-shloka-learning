@@ -31,10 +31,13 @@ export { ShlokaTranslation } from "./shloka-translation";
 export { StatusCard, type StatusCardProps } from "./status-card";
 export {
   StreakCounter,
+  StreakFire,
   StreakIcon,
   StreakIndicator,
+  type StreakFireProps,
   type StreakIconProps,
   type StreakIndicatorProps,
+  type StreakVisualState,
 } from "./streak-indicator";
 export {
   TipAccordionItem,

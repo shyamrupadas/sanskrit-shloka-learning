@@ -43,6 +43,7 @@ describe("library rules", () => {
   it.each([
     ["reviewing", ["amrita-1"]],
     ["learning", ["gita-chapter-2-10"]],
+    ["available", ["gita-chapter-1-2"]],
   ] as const)("filters the %s tab by personal status", (tabId, expectedCodes) => {
     expect(
       getVisibleShlokas(tabId, shlokas, "").map((shloka) => shloka.code),
@@ -74,7 +75,11 @@ describe("library rules", () => {
     expect(result[0]?.displayTitle).toBe("Бха̄гавата-пура̄н̣а 1.1");
   });
 
-  it("returns the add action only for an available shloka on the all tab", () => {
+  it("returns the add action for an available shloka on the available and all tabs", () => {
+    expect(getLibraryCardActions("available", "available")).toEqual([{
+      kind: "add-to-learning",
+      nextStatus: "learning",
+    }]);
     expect(getLibraryCardActions("all", "available")).toEqual([{
       kind: "add-to-learning",
       nextStatus: "learning",
