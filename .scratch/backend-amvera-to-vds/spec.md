@@ -1,6 +1,6 @@
 # Перенос backend с Amvera на VDS без контейнеров
 
-Status: needs-triage
+Status: awaiting-human-review
 
 Решение зафиксировано в `docs/adr/0010-backend-on-vds-without-containers.md`
 и в переработанном плане `infra/docs/runbooks/backend-hosting-migration.md`

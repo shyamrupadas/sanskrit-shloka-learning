@@ -14,6 +14,7 @@
 **Blocked by:** 02 (Cutover — единственный деплой-контур).
 
 **Status:** awaiting-human-review
+Accepted: 2026-12-25
 
 - [ ] `Dockerfile`, `docker/api-entrypoint.sh`, `amvera.yaml` удалены
 - [ ] Скрипт promote-механики и его тесты удалены; ссылок/вызовов на них в
