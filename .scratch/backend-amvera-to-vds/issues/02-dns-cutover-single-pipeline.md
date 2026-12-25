@@ -15,6 +15,7 @@ runbook `infra/docs/runbooks/shlokahub-api-dns-cutover.md`; агент в тот
 **Blocked by:** 01 (Трассирующий деплой backend на VDS).
 
 **Status:** awaiting-human-review
+Accepted: 2026-12-25
 
 - [ ] Старый Amvera backend workflow удалён из CI, ветка `amvera-api` больше
       не пушится
