@@ -11,8 +11,9 @@ Initial product discovery / pre-MVP.
 - Product spec: `.scratch/initial-product/spec.md`
 - Domain language: `GLOSSARY.md`
 - Architecture decisions: `docs/adr/`
-- Amvera/Neon production runbook: [настройка и обычный выпуск backend](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-production.md)
-- ShlokaHub API custom-domain runbook: [домен API в Amvera](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-domain-cutover.md)
+- ShlokaHub API VDS platform runbook: [процессовая платформа backend на VDS](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-api-vds-platform.md)
+- ShlokaHub API deploy runbook: [деплой backend на VDS](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-api-deploy.md)
+- ShlokaHub API DNS cutover runbook: [переключение домена API на VDS](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-api-dns-cutover.md)
 - ShlokaHub static-domain runbook: [`docs/runbooks/shlokahub-static-domains.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-static-domains.md)
 - ShlokaHub application release-inputs runbook: [`docs/runbooks/shlokahub-application-release-inputs.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-application-release-inputs.md)
 - VDS secure-access runbook: [`docs/runbooks/vds-secure-access.md`](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/vds-secure-access.md)
@@ -65,9 +66,11 @@ For a manual run of compiled migrations after `pnpm build`:
 pnpm --filter @sanskrit-shloka-learning/api db:migrate:production
 ```
 
-Production in Amvera runs compiled migrations automatically at container startup,
-before the API starts. Keep one replica; a separate release step for migrations is
-required before scaling. See the [production runbook](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/amvera-production.md).
+Production on VDS is deployed by CI: `.github/workflows/backend-vds-deploy.yml`
+builds and smoke-tests the release artifact, then runs the root-owned deploy script
+on the server. The deploy script runs compiled migrations from the new release
+exactly once per release before switching `current` and restarting the service.
+See the [deploy runbook](https://github.com/shyamrupadas/infra/blob/main/docs/runbooks/shlokahub-api-deploy.md).
 
 Workspace layout:
 
