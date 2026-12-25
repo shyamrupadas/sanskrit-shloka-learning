@@ -22,6 +22,7 @@ sudoers) уже готова владельцем по platform-рунбуку �
 **Blocked by:** None (can start immediately).
 
 **Status:** awaiting-human-review
+Accepted: 2026-12-25
 
 - [ ] Push в `main` с backend-изменениями проходит полный цикл: CI зелёный,
       артефакт собран, smoke выполнен ровно тем артефактом, который едет на VDS
@@ -40,4 +41,4 @@ sudoers) уже готова владельцем по platform-рунбуку �
 - [ ] Секреты Neon не появляются в CI: `DATABASE_URL`/`DATABASE_DIRECT_URL`
       живут только в root-owned EnvironmentFile на VDS
 
-**Implementation notes:** Добавлен `.github/workflows/backend-vds-deploy.yml`: push в `main` по backend-путям или ручной запуск → typecheck/тесты/build → `pnpm --filter @sanskrit-shloka-learning/api --prod deploy` → tar+sha256+40-hex release id → smoke из того же тарболла с проверкой `/health/live` → rsync трёх файлов в `/opt/shlokahub-api/incoming/` → одна ssh-команда `sudo -n /opt/shlokahub-api/bin/deploy-release.sh`. Существующие Amvera workflow/скрипты не изменены; новых секретов/vars не требуется. Проверка на живом VDS и push в `main` остаются за владельцем (нужен прогон workflow и ручная проверка авто-отката по runbook).
+**Implementation notes:** Добавлен `.github/workflows/backend-vds-deploy.yml`: push в `main` по backend-путям или ручной запуск → typecheck/тесты/build → `pnpm --filter @sanskrit-shloka-learning/api --prod deploy` → tar+sha256+40-hex release id → smoke из того же тарболла с проверкой `/health/live` → rsync трёх файлов в `/opt/shlokahub-api/incoming/` → одна ssh-команда `sudo -n /opt/shlokahub-api/bin/deploy-release.sh`. Существующие Amvera workflow/скрипты не изменены; новых секретов/vars не требуется. После исправления platform/deploy runbook'ов (шаблонный `shlokahub-api-migrate@.service`) workflow run `51713088910` зелёный; владелец подтвердил работу на VDS.
