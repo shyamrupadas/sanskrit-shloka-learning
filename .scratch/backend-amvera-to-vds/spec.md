@@ -1,6 +1,7 @@
 # Перенос backend с Amvera на VDS без контейнеров
 
 Status: awaiting-human-review
+Accepted: 2026-12-25
 
 Решение зафиксировано в `docs/adr/0010-backend-on-vds-without-containers.md`
 и в переработанном плане `infra/docs/runbooks/backend-hosting-migration.md`
