@@ -14,7 +14,7 @@ runbook `infra/docs/runbooks/shlokahub-api-dns-cutover.md`; агент в тот
 
 **Blocked by:** 01 (Трассирующий деплой backend на VDS).
 
-**Status:** ready-for-agent
+**Status:** awaiting-human-review
 
 - [ ] Старый Amvera backend workflow удалён из CI, ветка `amvera-api` больше
       не пушится
@@ -28,3 +28,14 @@ runbook `infra/docs/runbooks/shlokahub-api-dns-cutover.md`; агент в тот
       зелёная после переключения
 - [ ] Amvera-приложение заморожено на последнем пре-cutover релизе; процедура
       отката (возврат CNAME) описана в cutover-рунбуке
+
+**Implementation notes:** Удалён `.github/workflows/backend-ci.yml` — Amvera
+promote-механика (`backend-release.mjs`) больше не запускается и ветка
+`amvera-api` больше не пушится. `.github/workflows/backend-vds-deploy.yml`
+остался единственным backend-деплой-контуром; файлы Docker/Amvera-хвостов и
+скрипт с тестами оставлены до тикета 03 по спеке. Владельцу остаётся выполнить
+ручные шаги по `shlokahub-api-dns-cutover.md` и `shlokahub-api-vds-platform.md`:
+переключить CNAME `api` в Cloudflare на A-запись VDS, выпустить TLS Certbot,
+заменить vhost, проверить внешний smoke/CORS, убедиться в UFW 22/80/443 и
+зелёной проверке hetrixtools, заморозить Amvera на последнем пре-cutover
+релизе, а после push в `main` подтвердить зелёный прогон нового workflow.
