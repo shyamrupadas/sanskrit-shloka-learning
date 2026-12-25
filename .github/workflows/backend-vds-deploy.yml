@@ -1,0 +1,166 @@
+name: Backend VDS deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/api/**"
+      - "packages/api-contract/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "turbo.json"
+      - ".github/workflows/backend-vds-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-vds-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy backend to VDS
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node from package metadata
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - name: Enable pnpm from package metadata
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build API workspace dependencies
+        run: pnpm --filter "@sanskrit-shloka-learning/api^..." build
+
+      - name: Typecheck API and workspace dependencies
+        run: pnpm --filter @sanskrit-shloka-learning/api... typecheck
+
+      - name: Test API and workspace dependencies
+        run: pnpm --filter @sanskrit-shloka-learning/api... test
+
+      - name: Build API and workspace dependencies
+        run: pnpm --filter @sanskrit-shloka-learning/api... build
+
+      - name: Package production release artifact
+        run: |
+          set -euo pipefail
+          RELEASE_DIR="$RUNNER_TEMP/backend-release"
+          rm -rf "$RELEASE_DIR"
+          mkdir -p "$RELEASE_DIR"
+          pnpm --filter @sanskrit-shloka-learning/api --prod deploy "$RELEASE_DIR/artifact"
+          rm -f "$RELEASE_DIR/artifact/pnpm-lock.yaml" "$RELEASE_DIR/artifact/pnpm-workspace.yaml"
+          test -f "$RELEASE_DIR/artifact/dist/main.js"
+          test -f "$RELEASE_DIR/artifact/dist/database/migrate.js"
+          tar -czf "$RELEASE_DIR/release.tar.gz" -C "$RELEASE_DIR/artifact" .
+          (
+            cd "$RELEASE_DIR"
+            sha256sum release.tar.gz > release.tar.gz.sha256
+          )
+          printf '%s\n' "$GITHUB_SHA" > "$RELEASE_DIR/release.id"
+          grep -Eq '^[0-9a-f]{40}$' "$RELEASE_DIR/release.id"
+          echo "RELEASE_DIR=$RELEASE_DIR" >> "$GITHUB_ENV"
+
+      - name: Smoke-test packaged release artifact
+        run: |
+          set -euo pipefail
+          SMOKE_DIR="$RUNNER_TEMP/backend-smoke"
+          rm -rf "$SMOKE_DIR"
+          mkdir -p "$SMOKE_DIR"
+          tar -xzf "$RELEASE_DIR/release.tar.gz" -C "$SMOKE_DIR"
+          (
+            cd "$SMOKE_DIR"
+            NODE_ENV=production \
+            PORT=8080 \
+            FRONTEND_ORIGIN=https://app.example.invalid \
+            DATABASE_POOL_MAX=5 \
+            DATABASE_URL=postgresql://fixture:fixture@db.invalid/app \
+            DATABASE_DIRECT_URL=postgresql://fixture:fixture@direct.invalid/app \
+            node dist/main.js &
+            SMOKE_PID=$!
+            cleanup() {
+              kill "$SMOKE_PID" 2>/dev/null || true
+              wait "$SMOKE_PID" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            for _ in $(seq 1 30); do
+              if ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+                wait "$SMOKE_PID" || true
+                echo "API exited before smoke check" >&2
+                exit 1
+              fi
+              if body="$(
+                curl --fail --silent --max-time 2 http://127.0.0.1:8080/health/live
+              )"; then
+                test "$body" = '{"status":"ok"}'
+                echo "Packaged artifact smoke check: PASS"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "API startup smoke test timed out" >&2
+            exit 1
+          )
+
+      - name: Verify deployment target
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          test "$DEPLOY_USER" = "deploy"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]]
+
+      - name: Prepare trusted SSH configuration
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+          install -d -m 700 "$RUNNER_TEMP/shlokahub-ssh"
+          install -m 600 /dev/null "$RUNNER_TEMP/shlokahub-ssh/id_ed25519"
+          install -m 600 /dev/null "$RUNNER_TEMP/shlokahub-ssh/known_hosts"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/shlokahub-ssh/id_ed25519"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$RUNNER_TEMP/shlokahub-ssh/known_hosts"
+          test -s "$RUNNER_TEMP/shlokahub-ssh/id_ed25519"
+          test -s "$RUNNER_TEMP/shlokahub-ssh/known_hosts"
+
+      - name: Upload release to VDS
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          rsync \
+            --archive \
+            --compress \
+            --rsh "ssh -i $RUNNER_TEMP/shlokahub-ssh/id_ed25519 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/shlokahub-ssh/known_hosts" \
+            "$RELEASE_DIR/release.tar.gz" \
+            "$RELEASE_DIR/release.tar.gz.sha256" \
+            "$RELEASE_DIR/release.id" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/opt/shlokahub-api/incoming/"
+
+      - name: Deploy release on VDS
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          ssh \
+            -i "$RUNNER_TEMP/shlokahub-ssh/id_ed25519" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/shlokahub-ssh/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            'sudo -n /opt/shlokahub-api/bin/deploy-release.sh'
