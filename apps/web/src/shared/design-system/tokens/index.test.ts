@@ -747,16 +747,23 @@ describe("design token contract", () => {
   it("keeps PWA theme artifacts synchronized", () => {
     const manifest = JSON.parse(
       readWebFile("public", "manifest.webmanifest"),
-    ) as { background_color: string; theme_color: string };
-    const html = readWebFile("index.html");
+    ) as { background_color: string };
+    const html = new DOMParser().parseFromString(
+      readWebFile("index.html"),
+      "text/html",
+    );
 
-    expect(manifest.theme_color).toBe(pwaThemeTokens.themeColor.value);
+    const viewport = html.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const themeColor = html.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+
+    expect(manifest).not.toHaveProperty("theme_color");
     expect(manifest.background_color).toBe(
       pwaThemeTokens.backgroundColor.value,
     );
-    expect(html).toContain(
-      `<meta name="theme-color" content="${pwaThemeTokens.themeColor.value}" />`,
-    );
+    expect(viewport?.content).toContain("viewport-fit=cover");
+    expect(themeColor?.content).toBe(pwaThemeTokens.themeColor.value);
 
     const faviconColors = new Set(
       readWebFile("public", "icons", "favicon.svg").match(
