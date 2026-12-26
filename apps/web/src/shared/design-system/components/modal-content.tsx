@@ -25,7 +25,7 @@ export function ModalContent({
       <Dialog.Content
         {...props}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 mx-auto max-h-dvh w-full max-w-[var(--component-modal-mobile-width)] overflow-y-auto rounded-t-[var(--component-modal-mobile-radius)] bg-card px-5 pt-3 pb-[calc(var(--component-modal-padding-bottom)+env(safe-area-inset-bottom))] shadow-[var(--component-modal-shadow)] outline-none md:top-1/2 md:bottom-auto md:max-h-[calc(100dvh-var(--space-5)*2)] md:-translate-y-1/2 md:rounded-2xl md:pb-[var(--component-modal-padding-bottom)]",
+          "fixed inset-x-0 bottom-0 z-50 mx-auto max-h-dvh w-full max-w-[var(--component-modal-mobile-width)] overflow-y-auto rounded-t-[var(--component-modal-mobile-radius)] bg-card px-[var(--screen-gutter)] pt-3 pb-[calc(var(--component-modal-padding-bottom)+env(safe-area-inset-bottom))] shadow-[var(--component-modal-shadow)] outline-none md:top-1/2 md:bottom-auto md:max-h-[calc(100dvh-var(--space-5)*2)] md:-translate-y-1/2 md:rounded-2xl md:pb-[var(--component-modal-padding-bottom)]",
           modalSizes[size],
           className,
         )}

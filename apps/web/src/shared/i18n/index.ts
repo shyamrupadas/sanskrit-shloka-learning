@@ -231,7 +231,6 @@ export const strings = {
     completedTitle: "Шлока добавлена в повторение",
     completing: "Сохраняем…",
     continueTitle: "Хотите продолжить?",
-    eyebrow: "Шлока для заучивания",
     finish: "Закончить",
     helper: "Помощник",
     helperAction: "Действие помощника",

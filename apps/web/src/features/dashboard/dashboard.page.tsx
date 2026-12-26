@@ -26,7 +26,7 @@ const initialLearningLimit = 3;
 export function DashboardPage() {
   return (
     <ScreenLayout
-      contentClassName="px-5 pt-3.5 pb-5 sm:px-6"
+      contentClassName="px-[var(--screen-gutter)] py-[var(--space-4)]"
       footer={<BottomNavigation activeSection="dashboard" fixed={false} />}
     >
       <DashboardContent />
@@ -101,7 +101,7 @@ function DashboardContent() {
     reviewList.hasReviewingShlokas || learningList.hasLearningShlokas;
 
   return (
-    <section className="space-y-9">
+    <section className="space-y-[var(--screen-section-gap)]">
       {hasPersonalShlokas ? (
         <>
           <ReviewBlock
@@ -151,8 +151,12 @@ function ReviewBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-4.5">
-      <SectionTitle action={action} title={strings.dashboard.reviewTitle} />
+    <section className="[&>:first-child]:mb-[var(--component-page-header-content-gap)]">
+      <SectionTitle
+        action={action}
+        size="section"
+        title={strings.dashboard.reviewTitle}
+      />
       {list.state === "completed" ? (
         <div className="flex flex-col gap-2.5 rounded-xl bg-[var(--success-background)] p-4">
           <Typography as="h2" tone="success" variant="h1">
@@ -197,8 +201,8 @@ function LearningBlock({
   onExpand: () => void;
 }) {
   return (
-    <section className="space-y-4.5">
-      <SectionTitle title={strings.dashboard.wantToLearnTitle} />
+    <section className="[&>:first-child]:mb-[var(--component-page-header-content-gap)]">
+      <SectionTitle size="section" title={strings.dashboard.wantToLearnTitle} />
       {list.items.length > 0 ? (
         <DashboardShlokaList
           items={list.items}
@@ -264,24 +268,20 @@ function ExpansionActionSlot({
   onExpand: () => void;
   showAction: boolean;
 }) {
-  if (!showAction && !isExpanded) {
+  if (!showAction || isExpanded) {
     return null;
   }
 
   return (
-    <div className="min-h-0">
-      {showAction && !isExpanded ? (
-        <button
-          className="inline-flex items-center gap-1.5 rounded-md pb-1 pt-3 text-[length:var(--button-font-size)] font-semibold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
-          disabled={isExpanding}
-          onClick={onExpand}
-          type="button"
-        >
-          {label}
-          <ChevronDown aria-hidden="true" className="size-4" />
-        </button>
-      ) : null}
-    </div>
+    <button
+      className="mt-[var(--space-1)] flex min-h-11 items-center gap-2 rounded-md py-2 text-[length:var(--button-font-sm)] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60"
+      disabled={isExpanding}
+      onClick={onExpand}
+      type="button"
+    >
+      {label}
+      <ChevronDown aria-hidden="true" className="size-5" />
+    </button>
   );
 }
 
@@ -293,9 +293,13 @@ function LearningEmptyState({
   showSectionTitle?: boolean;
 }) {
   return (
-    <section className="space-y-4.5">
+    <section className="space-y-[var(--component-page-header-content-gap)]">
       {showSectionTitle ? (
-        <SectionTitle action={action} title={strings.dashboard.wantToLearnTitle} />
+        <SectionTitle
+          action={action}
+          size="section"
+          title={strings.dashboard.wantToLearnTitle}
+        />
       ) : null}
       <EmptyState
         action={<Link to={routePaths.library}>{strings.dashboard.add}</Link>}
@@ -314,7 +318,7 @@ function DashboardStatus({
   title: string;
 }) {
   return (
-    <section className="space-y-4.5">
+    <section className="space-y-[var(--component-page-header-content-gap)]">
       <SectionTitle title={strings.dashboard.title} />
       <StatusCard description={description} title={title} />
     </section>

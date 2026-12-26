@@ -58,7 +58,7 @@ export function StreakIndicator({ continuedToday, days }: StreakIndicatorProps) 
       to={routePaths.streak}
     >
       <StreakIcon state={state} />
-      <Typography as="span" tone="inherit" variant="h3" weight="bold">
+      <Typography as="span" tone="inherit" variant="p2" weight="medium">
         {days}
       </Typography>
     </Link>

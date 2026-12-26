@@ -281,6 +281,12 @@ const fromSource = <T extends TokenPrimitive>(
 
 const px = (value: number) => `${value}px`;
 
+const fromPencilPx = (value: number, name: string) =>
+  fromPencil(value, name, {
+    cssValue: px(value),
+    cssVariable: `--${name}`,
+  });
+
 export const designTokens = {
   reference: {
     palette: {
@@ -526,10 +532,7 @@ export const designTokens = {
         }),
       },
       sizes: {
-        h1: fromPencil(24, "typography-h1-size", {
-          cssValue: px(24),
-          cssVariable: "--typography-h1-size",
-        }),
+        h1: fromPencilPx(24, "typography-h1-size"),
         h2: fromPencil(18, "typography-h2-size", {
           cssValue: px(18),
           cssVariable: "--typography-h2-size",
@@ -542,21 +545,15 @@ export const designTokens = {
           cssValue: px(12),
           cssVariable: "--typography-p1-size",
         }),
-        p2: fromPencil(15, "typography-p2-size", {
-          cssValue: px(15),
-          cssVariable: "--typography-p2-size",
-        }),
-        p3: fromPencil(17, "typography-p3-size", {
-          cssValue: px(17),
-          cssVariable: "--typography-p3-size",
-        }),
+        p2: fromPencilPx(14, "typography-p2-size"),
+        p3: fromPencilPx(16, "typography-p3-size"),
         p4: fromPencil(22, "typography-p4-size", {
           cssValue: px(22),
           cssVariable: "--typography-p4-size",
         }),
       },
       weights: {
-        bold: fromPencil("700", "typography-weight-bold", {
+        bold: fromPencil("500", "typography-weight-bold", {
           cssVariable: "--typography-weight-bold",
         }),
         medium: fromPencil("500", "typography-weight-medium", {
@@ -573,19 +570,13 @@ export const designTokens = {
           '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
         cssVariable: "--font-family-data-token",
       }),
-      sanskrit: fromSource(
-        "Roboto",
-        "font-sanskrit",
-        "AOSP Roboto Regular, Medium and Bold static faces",
-        {
-          cssValue: '"Roboto", ui-sans-serif, system-ui, sans-serif',
-          cssVariable: "--font-family-sanskrit-token",
-        },
-      ),
-      transliteration: fromPencil("Inter", "font-transliteration"),
-      ui: fromPencil("Inter", "font-ui", {
-        cssValue:
-          '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      sanskrit: fromPencil("Roboto", "font-sanskrit", {
+        cssValue: "var(--font-family-sans-token)",
+        cssVariable: "--font-family-sanskrit-token",
+      }),
+      transliteration: fromPencil("Roboto", "font-transliteration"),
+      ui: fromPencil("Roboto", "font-ui", {
+        cssValue: '"Roboto", ui-sans-serif, system-ui, sans-serif',
         cssVariable: "--font-family-sans-token",
       }),
     },
@@ -625,11 +616,14 @@ export const designTokens = {
     }),
     "10": fromPencil(40, "space-10"),
     "12": fromPencil(48, "space-12"),
-    screenGutter: fromPencil(20, "screen-gutter", {
-      cssValue: px(20),
+    screenGutter: fromPencil(24, "screen-gutter", {
+      cssValue: px(24),
       cssVariable: "--screen-gutter",
     }),
-    screenSectionGap: fromPencil(24, "screen-section-gap"),
+    screenSectionGap: fromPencil(24, "screen-section-gap", {
+      cssValue: px(24),
+      cssVariable: "--screen-section-gap",
+    }),
   },
   radius: {
     default: fromPencil(8, "radius", {
@@ -735,40 +729,30 @@ export const designTokens = {
           cssVariable: "--component-bottom-nav-gap",
         },
       ),
-      height: fromPencil(64, "component-bottom-nav-height", {
-        cssValue: px(64),
-        cssVariable: "--component-bottom-nav-height",
-      }),
+      height: fromPencilPx(56, "component-bottom-nav-height"),
       iconSize: fromPencil(22, "component-nav-icon-size", {
         cssValue: px(22),
         cssVariable: "--component-bottom-nav-icon-size",
       }),
-      itemGap: fromSource(
-        2,
-        "component-bottom-nav-item-gap",
-        "Item spacing measured from Product / Bottom Navigation (S7Pta); Pencil has no named variable for this value.",
-        {
-          cssValue: px(2),
-          cssVariable: "--component-bottom-nav-item-gap",
-        },
-      ),
+      itemGap: fromPencilPx(2, "component-bottom-nav-item-gap"),
       itemRadius: fromPencil(0, "radius-none", {
         cssValue: px(0),
         cssVariable: "--component-bottom-nav-item-radius",
       }),
-      labelSize: fromSource(
-        12,
-        "component-bottom-nav-label-size",
-        "Label size measured from Product / Bottom Navigation (S7Pta); Pencil has no named component variable for this value.",
+      labelSize: fromPencilPx(12, "component-bottom-nav-label-size"),
+      labelLineHeight: fromSource(
+        15,
+        "component-bottom-nav-label-line-height",
+        "Bottom navigation (S7Pta): component-bottom-nav-label-line × component-bottom-nav-label-size.",
         {
-          cssValue: px(12),
-          cssVariable: "--component-bottom-nav-label-size",
+          cssValue: px(15),
+          cssVariable: "--component-bottom-nav-label-line-height",
         },
       ),
       padding: fromSource(
-        "8px 0",
+        "4px 0",
         "component-bottom-nav-padding",
-        "Container padding measured from Product / Bottom Navigation (S7Pta); Pencil has no named variable for this value.",
+        "Bottom navigation (S7Pta) uses space-1 vertically and no horizontal padding.",
         {
           cssVariable: "--component-bottom-nav-padding",
         },
@@ -794,7 +778,10 @@ export const designTokens = {
         cssValue: px(16),
         cssVariable: "--button-font-size",
       }),
-      fontSm: fromPencil(14, "button-font-sm"),
+      fontSm: fromPencil(14, "button-font-sm", {
+        cssValue: px(14),
+        cssVariable: "--button-font-sm",
+      }),
       heightLg: fromPencil(52, "button-lg-height"),
       heightMd: fromPencil(48, "button-md-height", {
         cssValue: px(48),
@@ -820,17 +807,19 @@ export const designTokens = {
           cssVariable: "--component-card-gap",
         },
       ),
-      indicatorSize: fromSource(
-        20,
-        "component-card-indicator-size",
-        "Chevron size measured from Product / Shloka Row (Vzs9b); Pencil has no named variable for this value.",
+      indicatorSize: fromPencilPx(24, "component-card-indicator-size"),
+      rowPadding: fromPencilPx(12, "component-card-row-padding"),
+      titleLineHeight: fromSource(
+        24,
+        "component-card-title-line-height",
+        "Shloka row (Vzs9b): component-card-title-line × typography-p3-size.",
         {
-          cssValue: px(20),
-          cssVariable: "--component-card-indicator-size",
+          cssValue: px(24),
+          cssVariable: "--component-card-title-line-height",
         },
       ),
-      padding: fromPencil(14, "component-card-padding", {
-        cssValue: px(14),
+      padding: fromPencil(24, "component-card-padding", {
+        cssValue: px(24),
         cssVariable: "--component-card-padding",
       }),
       width: fromPencil(390, "component-card-width"),
@@ -861,10 +850,7 @@ export const designTokens = {
         cssValue: px(10),
         cssVariable: "--input-radius",
       }),
-      textSize: fromPencil(15, "input-text-size", {
-        cssValue: px(15),
-        cssVariable: "--input-text-size",
-      }),
+      textSize: fromPencilPx(16, "input-text-size"),
     },
     modal: {
       mobileRadius: fromSource(
@@ -1010,6 +996,18 @@ export const designTokens = {
       ),
     },
     pageHeader: {
+      lineHeight: fromSource(
+        28,
+        "component-page-header-line-height",
+        "Page and section titles (haku8, MTM4W): component-page-header-line × typography-h1-size and component-page-header-section-line × component-page-header-section-size both resolve to 28px.",
+        {
+          cssValue: px(28),
+          cssVariable: "--component-page-header-line-height",
+        },
+      ),
+      sectionSize: fromPencilPx(22, "component-page-header-section-size"),
+      sectionHeight: fromPencilPx(32, "component-page-header-section-height"),
+      contentGap: fromPencilPx(8, "component-page-header-content-gap"),
       actionSize: fromSource(
         40,
         "component-page-header-action-size",
@@ -1019,15 +1017,7 @@ export const designTokens = {
           cssVariable: "--component-page-header-action-size",
         },
       ),
-      height: fromSource(
-        44,
-        "component-page-header-height",
-        "Header height measured from Product / Layout / Back Header (haku8); Pencil has no named variable for this value.",
-        {
-          cssValue: px(44),
-          cssVariable: "--component-page-header-height",
-        },
-      ),
+      height: fromPencilPx(44, "component-page-header-height"),
       iconSize: fromSource(
         22,
         "component-page-header-icon-size",
@@ -1061,6 +1051,17 @@ export const designTokens = {
         cssValue: px(12),
         cssVariable: "--component-settings-row-radius",
       }),
+    },
+    shlokaContent: {
+      lineHeight: fromSource(
+        1.75,
+        "component-shloka-content-line-height",
+        "Verse and translation line spacing in design/references/minimalism/02-memorization.png.",
+        {
+          cssValue: "1.75",
+          cssVariable: "--component-shloka-content-line-height",
+        },
+      ),
     },
     streakIndicator: {
       counterSize: fromSource(

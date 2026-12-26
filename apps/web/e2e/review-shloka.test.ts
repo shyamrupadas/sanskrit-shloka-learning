@@ -20,7 +20,7 @@ test("keeps review header and actions fixed while long content scrolls through c
   const itemReady = new Promise<void>((resolve) => {
     releaseItem = resolve;
   });
-  await page.setViewportSize({ width: 390, height: 480 });
+  await page.setViewportSize({ width: 320, height: 480 });
   await page.addInitScript(() => {
     localStorage.setItem("sanskrit-shloka-learning.access-token", "access-token-1");
     localStorage.setItem("sanskrit-shloka-learning.account", JSON.stringify({
@@ -78,9 +78,17 @@ test("keeps review header and actions fixed while long content scrolls through c
   await expect(header).toBeInViewport();
   await expect(footer).toBeInViewport();
   const headerBefore = await header.boundingBox();
-  const footerBefore = await footer.boundingBox();
+  const recallButton = await page.getByRole("button", { name: "Вспомнил" }).boundingBox();
 
   await page.getByRole("button", { name: "Вспомнил" }).click();
+  const assessment = footer.getByText(/^оцените себя честно$/i);
+  const help = footer.getByRole("button", { name: "Почему важно оценивать честно" });
+  const correct = footer.getByRole("button", { name: "Все правильно" });
+  await expect(assessment).toBeInViewport();
+  await expect(help).toBeInViewport();
+  const helpBefore = await help.boundingBox();
+  const footerBefore = await footer.boundingBox();
+  expect((await correct.boundingBox())?.y).toBe(recallButton?.y);
   const canonicalText = page.getByLabel("Канонический текст шлоки");
   await expect(canonicalText).toContainText("Строка шлоки 36");
   await canonicalText.evaluate((element) => element.scrollIntoView({ block: "end" }));
@@ -104,8 +112,20 @@ test("keeps review header and actions fixed while long content scrolls through c
   )).toBeLessThanOrEqual(1);
   expect((await header.boundingBox())?.y).toBe(headerBefore?.y);
   expect((await footer.boundingBox())?.y).toBe(footerBefore?.y);
+  await expect(assessment).toBeInViewport();
+  expect(await help.boundingBox()).toEqual(helpBefore);
+  await help.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toBeVisible();
+  const bubble = page.locator('[data-slot="tooltip-content"]');
+  await expect(bubble).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => bubble.evaluate((element) =>
+    element.getBoundingClientRect().bottom,
+  )).toBeLessThanOrEqual(helpBefore!.y);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
 
-  await page.getByRole("button", { name: "Все правильно" }).click();
+  await correct.click();
   await expect(page.getByRole("heading", { name: "Повторение завершено" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Закончить" })).toBeInViewport();
   await expect.poll(async () => page.evaluate(() =>

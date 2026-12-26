@@ -25,9 +25,9 @@ export function AdminShell({
   title: string;
 }) {
   return (
-    <ScreenLayout contentClassName="px-4 pt-6 pb-8 sm:px-6">
+    <ScreenLayout contentClassName="px-[var(--screen-gutter)] pt-6 pb-8">
       <section className="min-w-0 space-y-5">
-        <Link className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-bold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50" to={backTo}>
+        <Link className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-semibold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50" to={backTo}>
           <ChevronLeft aria-hidden="true" className="size-5" />{backLabel}
         </Link>
         <SectionTitle title={title} />
