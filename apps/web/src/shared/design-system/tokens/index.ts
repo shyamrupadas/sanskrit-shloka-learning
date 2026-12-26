@@ -1160,8 +1160,11 @@ export const designTokens = {
 export const pwaThemeTokens = {
   backgroundColor: designTokens.semantic.color.background,
   iconBrand: designTokens.semantic.color.primary,
-  iconSurface: designTokens.semantic.color.card,
-  iconSurfaceMuted: designTokens.semantic.color.muted,
+  faviconBackground: fromSource(
+    "#4C74D4",
+    "favicon-background",
+    "Shlokahub landing page favicon background.",
+  ),
   themeColor: designTokens.semantic.color.primary,
 } as const;
 

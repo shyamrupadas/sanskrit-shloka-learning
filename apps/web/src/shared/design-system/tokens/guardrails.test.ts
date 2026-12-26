@@ -146,7 +146,7 @@ describe("design token guardrails", () => {
         path: "public/manifest.webmanifest",
       }),
       expect.objectContaining({
-        path: "public/icons/app-icon.svg",
+        path: "public/icons/favicon.svg",
       }),
       expect.objectContaining({
         path: "public/icons/maskable-icon.svg",
@@ -221,7 +221,7 @@ describe("design token guardrails", () => {
       ),
       fixture("src/app/styles.css", ":root { --demo: #112233; }"),
       fixture("public/manifest.webmanifest", '{ "theme_color": "#112233" }'),
-      fixture("public/icons/app-icon.svg", '<svg><rect fill="#112233" /></svg>'),
+      fixture("public/icons/favicon.svg", '<svg><rect fill="#112233" /></svg>'),
     ]);
 
     expect(violations).toEqual([]);

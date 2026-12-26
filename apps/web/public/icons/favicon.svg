@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Shlokahub</title>
+  <desc id="desc">Белая монограмма S на синем фоне.</desc>
+  <rect width="512" height="512" rx="112" fill="#4C74D4" />
+  <path
+    d="M345 154C323 128 291 116 252 116C194 116 156 145 156 189C156 235 197 249 257 259C317 269 355 286 355 329C355 375 315 400 257 400C215 400 179 386 151 355"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="72"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

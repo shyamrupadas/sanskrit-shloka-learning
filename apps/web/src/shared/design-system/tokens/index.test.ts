@@ -725,6 +725,25 @@ describe("design token contract", () => {
     expect(existsSync(boldFontPath)).toBe(true);
   });
 
+  it("uses Shlokahub for installation and separates the tab and home screen icons", () => {
+    const manifest = JSON.parse(readWebFile("public", "manifest.webmanifest"));
+    const html = new DOMParser().parseFromString(
+      readWebFile("index.html"),
+      "text/html",
+    );
+    const appleTitle = html.querySelector('meta[name="apple-mobile-web-app-title"]');
+    const favicon = html.querySelector('link[rel="icon"]');
+    const appleIcon = html.querySelector('link[rel="apple-touch-icon"]');
+
+    expect(manifest).toMatchObject({
+      name: "Shlokahub",
+      short_name: "Shlokahub",
+    });
+    expect(appleTitle?.getAttribute("content")).toBe("Shlokahub");
+    expect(favicon?.getAttribute("href")).toBe("/icons/favicon.svg");
+    expect(appleIcon?.getAttribute("href")).toBe("/icons/apple-touch-icon.png");
+  });
+
   it("keeps PWA theme artifacts synchronized", () => {
     const manifest = JSON.parse(
       readWebFile("public", "manifest.webmanifest"),
@@ -739,17 +758,15 @@ describe("design token contract", () => {
       `<meta name="theme-color" content="${pwaThemeTokens.themeColor.value}" />`,
     );
 
-    const appIconColors = new Set(
-      readWebFile("public", "icons", "app-icon.svg").match(
+    const faviconColors = new Set(
+      readWebFile("public", "icons", "favicon.svg").match(
         /#[0-9A-Fa-f]{6,8}/g,
       ),
     );
-    expect(appIconColors).toEqual(
+    expect(faviconColors).toEqual(
       new Set([
         pwaThemeTokens.backgroundColor.value,
-        pwaThemeTokens.iconBrand.value,
-        pwaThemeTokens.iconSurface.value,
-        pwaThemeTokens.iconSurfaceMuted.value,
+        pwaThemeTokens.faviconBackground.value,
       ]),
     );
 

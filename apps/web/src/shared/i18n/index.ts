@@ -1,6 +1,6 @@
 export const strings = {
   app: {
-    name: "Sanskrit Shloka Learning",
+    name: "Shlokahub",
   },
   auth: {
     accountAccess: "Доступ к учетной записи",

@@ -54,9 +54,9 @@ export const designTokenGuardrailConfig = {
         "Manifest theme colors are static PWA artifacts checked against pwaThemeTokens.",
     },
     {
-      path: "public/icons/app-icon.svg",
+      path: "public/icons/favicon.svg",
       reason:
-        "App icon colors are static PWA artifacts checked against pwaThemeTokens.",
+        "Landing page favicon colors are checked against pwaThemeTokens.",
     },
     {
       path: "public/icons/maskable-icon.svg",
