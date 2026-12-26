@@ -9,7 +9,8 @@ import {
   PageHeader,
   SanskritTypography,
   ScreenLayout,
-  ShlokaTranslation,
+  ShlokaContent,
+  ShlokaLines,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
@@ -121,7 +122,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   if (!flow) {
     if (shlokaQuery.error || candidatesQuery.error) {
       return (
-        <ReviewLayout contentClassName="p-5">
+        <ReviewLayout contentClassName="px-[var(--screen-gutter)] py-5">
           <ReviewStatus
             description={getApiErrorMessage(
               shlokaQuery.error ?? candidatesQuery.error,
@@ -134,7 +135,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
     }
 
     return (
-      <ReviewLayout contentClassName="p-5">
+      <ReviewLayout contentClassName="px-[var(--screen-gutter)] py-5">
         <ReviewSkeleton />
       </ReviewLayout>
     );
@@ -212,14 +213,11 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
     );
   }
 
-  const RecallTypography =
-    stage === "hidden" ? Typography : SanskritTypography;
-
   return (
     <ReviewLayout
-      contentClassName="space-y-[18px] px-5 pt-5 pb-[18px]"
+      contentClassName="flex flex-col gap-6 px-[var(--screen-gutter)] pt-12 pb-4"
       footer={
-        <div className="space-y-2.5 px-5 py-3">
+        <div className="space-y-2.5 px-[var(--screen-gutter)] py-3">
           {stage === "hidden" ? (
             <>
               <ReviewButton
@@ -308,36 +306,21 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
         </div>
       }
     >
-      {stage === "full" && fullTextOutcome === "self" ? (
-        <ReviewAssessmentHelp />
-      ) : (
-        <Typography tone="brand" variant="p2" weight="bold">
-          {stageLabel(stage)}
-        </Typography>
-      )}
-
-      <article className="space-y-3.5 rounded-xl border border-border bg-card p-[18px]">
-        <SanskritTypography
-          as="h2"
-          className="break-words [overflow-wrap:anywhere]"
-          variant="h1"
-        >
-          {currentShloka.displayTitle}
-        </SanskritTypography>
-        <RecallTypography
-          aria-label={recallBodyLabel(stage)}
-          as="div"
-          className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
-          tone={stage === "hidden" ? "muted" : "default"}
-          variant={stage === "hidden" ? "p2" : "p4"}
-          weight={stage === "hidden" ? "normal" : "medium"}
-        >
-          {recallBody(currentShloka.text, stage)}
-        </RecallTypography>
-      </article>
-
       {stage === "full" ? (
-        <ShlokaTranslation text={currentShloka.fullTranslation} />
+        <ShlokaContent
+          text={currentShloka.text}
+          title={currentShloka.displayTitle}
+          titleAs="h2"
+          translation={currentShloka.fullTranslation}
+        />
+      ) : (
+        <ReviewPrompt shloka={currentShloka} stage={stage} />
+      )}
+      {stage !== "hidden" ? (
+        <ReviewStageLabel
+          stage={stage}
+          showAssessment={stage === "full" && fullTextOutcome === "self"}
+        />
       ) : null}
 
       {completionMutation.error ? (
@@ -352,16 +335,77 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   );
 }
 
-function ReviewAssessmentHelp() {
+function ReviewPrompt({
+  shloka,
+  stage,
+}: {
+  shloka: ApiTypes.DashboardShlokaDto;
+  stage: "hidden" | "hint-one" | "hint-two";
+}) {
   return (
-    <div className="flex h-8 items-center gap-2">
-      <Typography tone="brand" variant="p2" weight="bold">
-        {strings.reviewShloka.resultTitle}
+    <div className="flex flex-1 flex-col gap-8">
+      <SanskritTypography className="[overflow-wrap:anywhere]" variant="h2">
+        {shloka.displayTitle}
+      </SanskritTypography>
+      {stage === "hidden" ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+          <Typography
+            aria-label={strings.reviewShloka.textHidden}
+            as="p"
+            tone="brand"
+            variant="h3"
+          >
+            {strings.reviewShloka.textHidden}
+          </Typography>
+          <Typography
+            className="first-letter:uppercase"
+            variant="p4"
+            weight="medium"
+          >
+            {strings.reviewShloka.selfRecall}
+          </Typography>
+        </div>
+      ) : (
+        <ShlokaLines
+          label={strings.shloka.canonicalText}
+          text={hintText(shloka.text, stage)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReviewStageLabel({
+  stage,
+  showAssessment,
+}: {
+  stage: "hint-one" | "hint-two" | "full";
+  showAssessment: boolean;
+}) {
+  const label = {
+    "hint-one": strings.reviewShloka.hintOne,
+    "hint-two": strings.reviewShloka.hintTwo,
+    full: showAssessment
+      ? strings.reviewShloka.resultTitle
+      : strings.reviewShloka.fullText,
+  }[stage];
+
+  return (
+    <div className="mt-auto flex min-h-8 items-center justify-center gap-2">
+      <Typography
+        as="p"
+        className="first-letter:uppercase"
+        tone="brand"
+        variant="h3"
+      >
+        {label}
       </Typography>
-      <Tooltip
-        content={strings.reviewShloka.resultDescription}
-        label={strings.reviewShloka.resultHelp}
-      />
+      {showAssessment ? (
+        <Tooltip
+          content={strings.reviewShloka.resultDescription}
+          label={strings.reviewShloka.resultHelp}
+        />
+      ) : null}
     </div>
   );
 }
@@ -384,7 +428,7 @@ function ReviewLayout({
       {...(contentClassName ? { contentClassName } : {})}
       footer={footer}
       header={
-        <div className="px-5 pt-5">
+        <div className="px-[var(--screen-gutter)] py-1">
           <PageHeader
             backAction={{
               label: strings.common.back,
@@ -396,6 +440,7 @@ function ReviewLayout({
                 }
               },
             }}
+            size="compact"
             title={strings.reviewShloka.title}
           />
         </div>
@@ -417,9 +462,9 @@ function CompletedReview({
 
   return (
     <ReviewLayout
-      contentClassName="flex flex-col justify-between px-5 pt-[34px] pb-5"
+      contentClassName="flex flex-col justify-between px-[var(--screen-gutter)] pt-[34px] pb-5"
       footer={
-        <div className="px-5 py-3">
+        <div className="px-[var(--screen-gutter)] py-3">
           <ReviewButton
             disabled={false}
             onClick={() => {
@@ -464,7 +509,7 @@ function CompletedReview({
             {strings.reviewShloka.continueTitle}
           </Typography>
           <Button
-            className="h-[52px] w-full text-[15px] font-medium text-primary"
+            className="h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
             onClick={onNext}
             type="button"
             variant="outline"
@@ -491,7 +536,7 @@ function ReviewButton({
   return (
     <Button
       className={cn(
-        "h-[52px] w-full text-[16px] font-bold",
+        "h-[52px] w-full text-[16px] font-semibold",
         variant === "outline" && "bg-card text-primary",
       )}
       disabled={disabled}
@@ -557,27 +602,13 @@ function toDashboardShloka(
   };
 }
 
-function recallBody(text: string, stage: ReviewStage): string {
-  if (stage === "hidden") {
-    return strings.reviewShloka.textHidden;
-  }
-
+function hintText(text: string, stage: "hint-one" | "hint-two"): string {
   const firstLine = firstTextLine(text);
   if (stage === "hint-one") {
     const graphemes = segmentGraphemes(firstLine);
     return `${graphemes.slice(0, Math.ceil(graphemes.length / 2)).join("").trimEnd()}...`;
   }
-  if (stage === "hint-two") {
-    return `${firstLine}\n...`;
-  }
-
-  return text;
-}
-
-function recallBodyLabel(stage: ReviewStage): string {
-  return stage === "hidden"
-    ? strings.reviewShloka.textHidden
-    : strings.shloka.canonicalText;
+  return `${firstLine}\n...`;
 }
 
 function firstTextLine(text: string): string {
@@ -585,18 +616,4 @@ function firstTextLine(text: string): string {
     .split("\n")
     .find((line) => line.trim().length > 0)
     ?.trim() ?? "";
-}
-
-function stageLabel(stage: ReviewStage): string {
-  if (stage === "hint-one") {
-    return strings.reviewShloka.hintOne;
-  }
-  if (stage === "hint-two") {
-    return strings.reviewShloka.hintTwo;
-  }
-  if (stage === "full") {
-    return strings.reviewShloka.fullText;
-  }
-
-  return strings.reviewShloka.selfRecall;
 }

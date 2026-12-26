@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 
 @font-face {
   font-family: "Material Symbols Rounded";
@@ -50,6 +49,10 @@ body {
 
 @theme inline {
   --font-sans: var(--font-family-sans-token);
+  --font-weight-normal: var(--typography-weight-normal);
+  --font-weight-medium: var(--typography-weight-medium);
+  --font-weight-semibold: var(--typography-weight-bold);
+  --font-weight-bold: var(--typography-weight-bold);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -168,6 +171,7 @@ body {
   --warning-border: var(--color-warning-border);
 
   --button-font-size: 16px;
+  --button-font-sm: 14px;
   --button-height: 48px;
   --button-radius: 10px;
   --component-admin-form-field-gap: 12px;
@@ -176,18 +180,21 @@ body {
   --component-bottom-nav-background: var(--color-bg);
   --component-bottom-nav-border: var(--color-border);
   --component-bottom-nav-gap: 0px;
-  --component-bottom-nav-height: 64px;
+  --component-bottom-nav-height: 56px;
   --component-bottom-nav-icon-size: 22px;
   --component-bottom-nav-item-gap: 2px;
   --component-bottom-nav-item-radius: 0px;
   --component-bottom-nav-label-size: 12px;
-  --component-bottom-nav-padding: 8px 0;
+  --component-bottom-nav-label-line-height: 15px;
+  --component-bottom-nav-padding: 4px 0;
   --component-bottom-nav-radius: 0px;
   --component-bottom-nav-shadow: none;
   --component-bottom-nav-width: 390px;
   --component-card-gap: 8px;
-  --component-card-indicator-size: 20px;
-  --component-card-padding: 14px;
+  --component-card-indicator-size: 24px;
+  --component-card-row-padding: 12px;
+  --component-card-title-line-height: 24px;
+  --component-card-padding: 24px;
   --component-empty-icon-size: 42px;
   --component-help-tooltip-icon-size: 18px;
   --component-empty-padding: 18px;
@@ -208,7 +215,12 @@ body {
   --component-learning-helper-memory-prompt-size: 25px;
   --component-page-header-action-size: 40px;
   --component-page-header-height: 44px;
+  --component-page-header-line-height: 28px;
+  --component-page-header-section-size: 22px;
+  --component-page-header-section-height: 32px;
+  --component-page-header-content-gap: 8px;
   --component-page-header-icon-size: 22px;
+  --component-shloka-content-line-height: 1.75;
   --component-settings-row-gap: 12px;
   --component-settings-row-padding: 14px;
   --component-settings-row-radius: 12px;
@@ -225,19 +237,20 @@ body {
   --component-tab-label-size: 14px;
   --component-tip-accordion-border: var(--color-border);
   --font-family-data-token: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-family-sanskrit-token: "Roboto", ui-sans-serif, system-ui, sans-serif;
-  --font-family-sans-token: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-family-sanskrit-token: var(--font-family-sans-token);
+  --font-family-sans-token: "Roboto", ui-sans-serif, system-ui, sans-serif;
   --input-height: 48px;
   --input-padding-x: 12px;
   --input-radius: 10px;
-  --input-text-size: 15px;
+  --input-text-size: 16px;
   --radius: 8px;
   --radius-extra-large-token: 16px;
   --radius-large-token: 12px;
   --radius-medium-token: 8px;
   --radius-pill-token: 999px;
   --radius-small-token: 6px;
-  --screen-gutter: 20px;
+  --screen-gutter: 24px;
+  --screen-section-gap: 24px;
   --shadow-high: 0 16px 40px 0 var(--shadow-high-color);
   --shadow-low: 0 1px 2px 0 var(--shadow-low-color);
   --shadow-mid: 0 8px 24px 0 var(--shadow-mid-color);
@@ -255,10 +268,10 @@ body {
   --typography-h3-size: 16px;
   --typography-heading-line-height: 1.25;
   --typography-p1-size: 12px;
-  --typography-p2-size: 15px;
-  --typography-p3-size: 17px;
+  --typography-p2-size: 14px;
+  --typography-p3-size: 16px;
   --typography-p4-size: 22px;
-  --typography-weight-bold: 700;
+  --typography-weight-bold: 500;
   --typography-weight-medium: 500;
   --typography-weight-normal: 400;
 }
@@ -349,6 +362,12 @@ body {
   --shadow-mid-color: #232A2B14;
 }
 
+@media (width < 350px) {
+  :root {
+    --screen-gutter: var(--space-4);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -406,7 +425,8 @@ body {
 }
 
 .streak-indicator {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   min-width: var(--component-streak-width);
   height: var(--component-streak-height);
   align-items: center;

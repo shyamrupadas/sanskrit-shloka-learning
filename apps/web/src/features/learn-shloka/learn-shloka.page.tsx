@@ -10,7 +10,8 @@ import {
 import {
   SanskritTypography,
   ScreenLayout,
-  ShlokaTranslation,
+  ShlokaContent,
+  ShlokaLines,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
@@ -269,9 +270,9 @@ export function LearnShlokaPage({
 
   return (
     <ScreenLayout
-      contentClassName="px-5 pt-6 pb-4"
+      contentClassName="px-[var(--screen-gutter)] pt-12 pb-4"
       footer={
-        <div className="flex flex-col items-center gap-3.5 px-5 pt-4 pb-5">
+        <div className="flex flex-col items-center gap-3.5 px-[var(--screen-gutter)] pt-4 pb-5">
           <Button
             className="h-14 w-full text-[16px] font-semibold"
             disabled={actionsDisabled}
@@ -313,36 +314,11 @@ export function LearnShlokaPage({
       }
     >
       <div className="min-w-0 space-y-6">
-        <div className="space-y-2">
-          <Typography
-            as="p"
-            className="tracking-[0.09em] uppercase"
-            tone="brand"
-            variant="p1"
-            weight="bold"
-          >
-            {strings.learnShloka.eyebrow}
-          </Typography>
-          <SanskritTypography
-            className="break-words [overflow-wrap:anywhere]"
-            tone="default"
-            variant="h1"
-          >
-            {shlokaQuery.data.displayTitle}
-          </SanskritTypography>
-        </div>
-
-        <SanskritTypography
-          aria-label={strings.shloka.canonicalText}
-          as="div"
-          className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
-          variant="p4"
-          weight="medium"
-        >
-          {shlokaQuery.data.text}
-        </SanskritTypography>
-
-        <ShlokaTranslation text={shlokaQuery.data.fullTranslation} />
+        <ShlokaContent
+          text={shlokaQuery.data.text}
+          title={shlokaQuery.data.displayTitle}
+          translation={shlokaQuery.data.fullTranslation}
+        />
 
         {completionRecovery === "retry" ? (
           <Typography
@@ -445,15 +421,15 @@ function LearnShlokaHelper({
 
   return (
     <ScreenLayout
-      contentClassName="px-5 pb-[18px]"
+      contentClassName="px-[var(--screen-gutter)] pb-[18px]"
       footer={
         <div
           aria-label={strings.learnShloka.helperAction}
-          className="px-5 py-3"
+          className="px-[var(--screen-gutter)] py-3"
           role="group"
         >
           <Button
-            className="h-[52px] w-full text-[16px] font-bold"
+            className="h-[52px] w-full text-[16px] font-semibold"
             onClick={advance}
             type="button"
           >
@@ -463,7 +439,7 @@ function LearnShlokaHelper({
       }
       header={
         <>
-          <header className="grid h-[52px] grid-cols-[100px_1fr_100px] items-center px-5">
+          <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center px-[var(--screen-gutter)]">
             <button
               className="w-fit rounded-sm text-[18px] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
               onClick={onReturn}
@@ -482,7 +458,7 @@ function LearnShlokaHelper({
             </Typography>
             <span aria-hidden="true" />
           </header>
-          <div className="flex h-[22px] items-center justify-between px-5">
+          <div className="flex h-[22px] items-center justify-between px-[var(--screen-gutter)]">
             <Typography tone="muted" variant="p1" weight="bold">
               {fragment.label}
             </Typography>
@@ -496,7 +472,7 @@ function LearnShlokaHelper({
             aria-valuemin={1}
             aria-valuenow={position}
             aria-valuetext={`${fragment.label}, ${position} / ${fragments.length}`}
-            className="mx-5 flex h-[5px] gap-[5px]"
+            className="mx-[var(--screen-gutter)] flex h-[5px] gap-[5px]"
             role="progressbar"
           >
             {fragments.map((candidate, index) => (
@@ -520,11 +496,10 @@ function LearnShlokaHelper({
       <div className="flex min-h-full min-w-0 flex-col items-center justify-center gap-4 py-4 text-center">
         <Typography
           aria-live="polite"
-          className="tracking-[0.09em] uppercase"
+          as="p"
           role="status"
           tone="brand"
-          variant="p1"
-          weight="bold"
+          variant="h3"
         >
           {phaseLabel}
         </Typography>
@@ -537,16 +512,16 @@ function LearnShlokaHelper({
           >
             {strings.learnShloka.helperMemoryPrompt}
           </SanskritTypography>
+        ) : isLastFragment ? (
+          <ShlokaContent
+            text={fragment.text}
+            textLabel={strings.learnShloka.helperCurrentFragment}
+          />
         ) : (
-          <SanskritTypography
-            aria-label={strings.learnShloka.helperCurrentFragment}
-            as="div"
-            className="w-full break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
-            variant="p4"
-            weight="medium"
-          >
-            {fragment.text}
-          </SanskritTypography>
+          <ShlokaLines
+            label={strings.learnShloka.helperCurrentFragment}
+            text={fragment.text}
+          />
         )}
       </div>
     </ScreenLayout>
@@ -563,7 +538,7 @@ function LearnShlokaHeader({
   onCancel: () => void;
 }) {
   return (
-    <header className="grid h-[52px] shrink-0 grid-cols-[110px_1fr_110px] items-center px-5">
+    <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center px-[var(--screen-gutter)]">
       <button
         className="w-fit rounded-sm text-[18px] font-medium text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-[var(--disabled-foreground)]"
         disabled={actionsDisabled}
@@ -621,9 +596,9 @@ function LearnShlokaLoadError({
 }) {
   return (
     <ScreenLayout
-      contentClassName="flex flex-col justify-center gap-4 px-5 py-6"
+      contentClassName="flex flex-col justify-center gap-4 px-[var(--screen-gutter)] py-6"
       footer={
-        <div className="space-y-2.5 px-5 py-3">
+        <div className="space-y-2.5 px-[var(--screen-gutter)] py-3">
           <Button className="h-[52px] w-full" onClick={onRetry} type="button">
             {strings.learnShloka.retryLoad}
           </Button>
@@ -662,9 +637,9 @@ function LearnShlokaLoadError({
 function LearnShlokaStatusGuard({ onReturn }: { onReturn: () => void }) {
   return (
     <ScreenLayout
-      contentClassName="flex flex-col justify-center gap-4 px-5 py-6"
+      contentClassName="flex flex-col justify-center gap-4 px-[var(--screen-gutter)] py-6"
       footer={
-        <div className="px-5 py-3">
+        <div className="px-[var(--screen-gutter)] py-3">
           <Button className="h-[52px] w-full" onClick={onReturn} type="button">
             {strings.learnShloka.returnAction}
           </Button>
@@ -703,11 +678,11 @@ function CompletedLearning({
 
   return (
     <ScreenLayout
-      contentClassName="flex flex-col justify-between px-5 pt-[34px] pb-5"
+      contentClassName="flex flex-col justify-between px-[var(--screen-gutter)] pt-[34px] pb-5"
       footer={
-        <div className="px-5 py-3">
+        <div className="px-[var(--screen-gutter)] py-3">
           <Button
-            className="h-[52px] w-full text-[16px] font-bold"
+            className="h-[52px] w-full text-[16px] font-semibold"
             onClick={() => {
               void navigateToReturnTo(navigate, returnTo);
             }}
@@ -753,7 +728,7 @@ function CompletedLearning({
           </Typography>
           {nextShloka ? (
             <Button
-              className="h-[52px] w-full text-[15px] font-medium text-primary"
+              className="h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
               onClick={() => {
                 void navigate({
                   params: { shlokaCode: nextShloka.code },
@@ -775,8 +750,8 @@ function CompletedLearning({
           <Button
             className={
               nextShloka
-                ? "h-10 w-full text-[14px] font-bold text-primary"
-                : "h-[52px] w-full text-[15px] font-medium text-primary"
+                ? "h-10 w-full text-[14px] font-semibold text-primary"
+                : "h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
             }
             onClick={() => {
               void navigate({
@@ -822,7 +797,7 @@ async function navigateToReturnTo(
 
 function LearnShlokaSkeleton({ onCancel }: { onCancel: () => void }) {
   return (
-    <ScreenLayout contentClassName="px-5 py-6" header={<LearnShlokaHeader onCancel={onCancel} />}>
+    <ScreenLayout contentClassName="px-[var(--screen-gutter)] py-6" header={<LearnShlokaHeader onCancel={onCancel} />}>
       <div
         aria-label={strings.learnShloka.loading}
         className="min-w-0 animate-pulse space-y-4"

@@ -58,7 +58,7 @@ export function SettingsPage() {
 
   return (
     <ScreenLayout
-      contentClassName="px-5 pt-3 pb-5 sm:px-6"
+      contentClassName="px-[var(--screen-gutter)] pt-3 pb-5"
       footer={<BottomNavigation activeSection="settings" fixed={false} />}
     >
       <section className="min-w-0 space-y-4">

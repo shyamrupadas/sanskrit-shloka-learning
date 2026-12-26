@@ -302,6 +302,7 @@ describe("design token contract", () => {
       "learningHelper",
       "pageHeader",
       "settingsRow",
+      "shlokaContent",
       "streakIndicator",
       "studyButton",
       "tipAccordion",
@@ -351,11 +352,11 @@ describe("design token contract", () => {
         }),
         p2: expect.objectContaining({
           source: { name: "typography-p2-size", type: "pencil-variable" },
-          value: 15,
+          value: 14,
         }),
         p3: expect.objectContaining({
           source: { name: "typography-p3-size", type: "pencil-variable" },
-          value: 17,
+          value: 16,
         }),
         p4: expect.objectContaining({
           source: { name: "typography-p4-size", type: "pencil-variable" },
@@ -368,7 +369,7 @@ describe("design token contract", () => {
             name: "typography-weight-bold",
             type: "pencil-variable",
           },
-          value: "700",
+          value: "500",
         }),
         medium: expect.objectContaining({
           source: {
@@ -389,7 +390,7 @@ describe("design token contract", () => {
 
     expect(typography.families.ui).toMatchObject({
       source: { name: "font-ui", type: "pencil-variable" },
-      value: "Inter",
+      value: "Roboto",
     });
     expect(designTokens.components.tabs.labelSize).toMatchObject({
       cssVariable: "--component-tab-label-size",
@@ -546,6 +547,11 @@ describe("design token contract", () => {
   it("keeps non-color tokens common and binds shadow geometry to thematic colors", () => {
     expect(designTokens.typography.contract.lineHeight.body.themeValues).toBeUndefined();
     expect(designTokens.spacing["4"].themeValues).toBeUndefined();
+    expect(designTokens.spacing.screenGutter).toMatchObject({
+      cssVariable: "--screen-gutter",
+      source: { name: "screen-gutter", type: "pencil-variable" },
+      value: 24,
+    });
     expect(designTokens.radius.md.themeValues).toBeUndefined();
 
     expect(designTokens.elevation.high.value).toBe(
@@ -603,7 +609,7 @@ describe("design token contract", () => {
       ':root[data-theme="herbarium"]',
     );
 
-    expect(css).toContain('@import "@fontsource-variable/inter"');
+    expect(css).not.toContain("@fontsource-variable/inter");
     expect(css).not.toContain("@fontsource-variable/geist");
     expect(css).not.toContain("oklch(");
     expect(css).not.toContain("@custom-variant dark");
@@ -680,7 +686,7 @@ describe("design token contract", () => {
     );
   });
 
-  it("ships the Sanskrit font faces locally", () => {
+  it("ships local Roboto faces for UI, Sanskrit and transliteration", () => {
     const css = readWebFile("src", "app", "styles.css");
     const regularFontPath = path.join(
       webRoot,
@@ -704,12 +710,13 @@ describe("design token contract", () => {
       "roboto-bold.ttf",
     );
     expect(designTokens.typography.families.sanskrit).toMatchObject({
-      source: { name: "font-sanskrit", type: "source-value" },
+      source: { name: "font-sanskrit", type: "pencil-variable" },
       value: "Roboto",
     });
-    expect(designTokens.typography.families.transliteration.value).toBe(
-      "Inter",
-    );
+    expect(designTokens.typography.families.transliteration).toMatchObject({
+      source: { name: "font-transliteration", type: "pencil-variable" },
+      value: "Roboto",
+    });
     expect(css).toMatch(
       /@font-face\s*{[^}]*font-family:\s*"Roboto";[^}]*roboto-regular\.ttf[^}]*font-style:\s*normal;[^}]*font-weight:\s*400;[^}]*}/s,
     );

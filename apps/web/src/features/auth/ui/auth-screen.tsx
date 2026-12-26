@@ -17,7 +17,7 @@ export function AuthScreen({
 }) {
   return (
     <ScreenLayout>
-      <div className="flex min-h-full flex-col items-center justify-center px-5 pt-7 pb-10">
+      <div className="flex min-h-full flex-col items-center justify-center px-[var(--screen-gutter)] pt-7 pb-10">
         <Card
           className={cn(
             "w-full max-w-[350px] gap-4.5 overflow-visible bg-card px-6 py-6 ring-0",

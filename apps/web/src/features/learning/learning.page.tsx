@@ -33,7 +33,7 @@ export function LearningPage() {
 
   return (
     <ScreenLayout
-      contentClassName="px-5 pt-3 pb-5 sm:px-6"
+      contentClassName="px-[var(--screen-gutter)] pt-3 pb-5"
       footer={<BottomNavigation activeSection="learning" fixed={false} />}
     >
       <section className="mx-auto w-full min-w-0 max-w-[688px] space-y-4">

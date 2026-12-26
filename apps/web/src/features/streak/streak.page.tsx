@@ -41,17 +41,19 @@ export function StreakPage() {
 
   return (
     <ScreenLayout
-      contentClassName="flex flex-col px-4 pb-4"
+      contentClassName="flex flex-col px-[var(--screen-gutter)] pb-4"
       header={
-        <PageHeader
-          backAction={{
-            label: strings.streak.backToDashboard,
-            onClick: () => {
-              void navigate({ to: routePaths.dashboard });
-            },
-          }}
-          title={strings.streak.title}
-        />
+        <div className="px-[var(--screen-gutter)]">
+          <PageHeader
+            backAction={{
+              label: strings.streak.backToDashboard,
+              onClick: () => {
+                void navigate({ to: routePaths.dashboard });
+              },
+            }}
+            title={strings.streak.title}
+          />
+        </div>
       }
     >
       {streakQuery.isPending ? (

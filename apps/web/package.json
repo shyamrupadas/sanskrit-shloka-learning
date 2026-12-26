@@ -14,7 +14,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/material-symbols-rounded": "^5.3.5",
     "@sanskrit-shloka-learning/api-contract": "workspace:*",
     "@tanstack/react-query": "^5.102.8",

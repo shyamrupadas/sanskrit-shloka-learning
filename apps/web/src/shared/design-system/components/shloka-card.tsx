@@ -99,14 +99,14 @@ export function ShlokaCard({
       className={
         expandable
           ? "relative flex min-w-0 flex-col after:absolute after:right-0 after:bottom-0 after:left-6.5 after:h-px after:bg-border last:after:hidden"
-          : "flex min-w-0 flex-col border-b border-border last:border-b-0"
+          : "relative flex min-w-0 flex-col after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border last:after:hidden"
       }
     >
       <div
         className={
           expandable
             ? "flex min-h-17 min-w-0 items-center gap-2.5"
-            : "flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-padding)]"
+            : "flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-row-padding)]"
         }
       >
         {expandable ? (
@@ -139,11 +139,8 @@ export function ShlokaCard({
             to={openTo}
           >
             <SanskritTypography
-              as="h3"
-              className="block break-words [overflow-wrap:anywhere]"
-              tone="default"
-              variant="h2"
-              weight="medium"
+              className="block break-words [overflow-wrap:anywhere] [--typography-body-line-height:var(--component-card-title-line-height)]"
+              variant="p3"
             >
               {title}
             </SanskritTypography>

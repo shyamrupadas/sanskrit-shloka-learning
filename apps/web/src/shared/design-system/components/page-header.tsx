@@ -11,12 +11,21 @@ export type PageHeaderBackAction = {
 
 export type PageHeaderProps = {
   backAction?: PageHeaderBackAction;
+  size?: "default" | "compact";
   title: string;
 };
 
-export function PageHeader({ backAction, title }: PageHeaderProps) {
+export function PageHeader({
+  backAction,
+  size = "default",
+  title,
+}: PageHeaderProps) {
   const titleElement = (
-    <Typography className="truncate text-center" variant="h1">
+    <Typography
+      as="h1"
+      className="truncate text-center [--typography-heading-line-height:var(--component-page-header-line-height)]"
+      variant={size === "compact" ? "h2" : "h1"}
+    >
       {title}
     </Typography>
   );

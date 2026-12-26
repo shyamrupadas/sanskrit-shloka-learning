@@ -79,7 +79,7 @@ function AdminActionLink({
   return (
     <Button
       asChild
-      className="h-14 w-full justify-between rounded-xl border-border bg-card px-3.5 text-base font-bold text-foreground shadow-none hover:bg-muted"
+      className="h-14 w-full justify-between rounded-xl border-border bg-card px-3.5 text-base font-semibold text-foreground shadow-none hover:bg-muted"
       variant="outline"
     >
       <Link to={to}>
