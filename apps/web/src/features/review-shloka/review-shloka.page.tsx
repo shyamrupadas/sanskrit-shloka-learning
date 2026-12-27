@@ -1,37 +1,30 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { BookOpen, EyeOff, Lightbulb, ListChecks } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   PageHeader,
-  SanskritTypography,
   ScreenLayout,
+  ShlokaAction,
+  ShlokaActions,
   ShlokaContent,
-  ShlokaLines,
+  ShlokaRecall,
+  ShlokaResult,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
-import { cn } from "@/shared/lib/utils";
 import { getBrowserTimeZone } from "@/shared/lib/time-zone";
 import { segmentGraphemes } from "@/shared/lib/unicode";
 import { routePaths } from "@/shared/model/routes";
 import { useSession, useUnauthorizedRedirect } from "@/shared/session";
-import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Tooltip } from "@/shared/ui/tooltip";
 
 type ReviewStage = "hidden" | "hint-one" | "hint-two" | "full" | "completed";
 type FullTextOutcome = "self" | "hint" | "forgot";
-
-const completedTitleTypography = {
-  "--typography-h1-size":
-    "var(--component-learning-attempt-state-title-size)",
-  "--typography-heading-line-height":
-    "var(--component-learning-attempt-title-line-height)",
-} as CSSProperties;
 
 interface ReviewFlow {
   currentIndex: number;
@@ -217,12 +210,13 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
 
   return (
     <ReviewLayout
-      contentClassName="flex flex-col gap-6 px-[var(--screen-gutter)] pt-12 pb-4"
+      scrollResetKey={stage}
+      contentClassName="space-y-6 px-[var(--screen-gutter)] pt-12 pb-4"
       footer={
-        <div className="flex flex-col gap-2.5 px-[var(--screen-gutter)] py-3">
+        <ShlokaActions>
           {stage === "hidden" ? (
             <>
-              <ReviewButton
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={() => {
                   setFullTextOutcome("self");
@@ -230,19 +224,19 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
                 }}
               >
                 {strings.reviewShloka.recall}
-              </ReviewButton>
-              <ReviewButton
+              </ShlokaAction>
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={() => setStage("hint-one")}
                 variant="outline"
               >
                 {strings.reviewShloka.needHint}
-              </ReviewButton>
+              </ShlokaAction>
             </>
           ) : null}
           {stage === "hint-one" || stage === "hint-two" ? (
             <>
-              <ReviewButton
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={() => {
                   setFullTextOutcome("hint");
@@ -250,8 +244,8 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
                 }}
               >
                 {strings.reviewShloka.recall}
-              </ReviewButton>
-              <ReviewButton
+              </ShlokaAction>
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={
                   stage === "hint-one"
@@ -265,63 +259,62 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
                   : stage === "hint-one"
                     ? strings.reviewShloka.nextHint
                     : strings.reviewShloka.forgot}
-              </ReviewButton>
+              </ShlokaAction>
             </>
           ) : null}
           {showAssessment ? (
             <>
-              <ReviewStageLabel stage="full" showAssessment />
-              <ReviewButton
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={() => completeReview("remembered_without_error")}
               >
                 {completionMutation.isPending
                   ? strings.reviewShloka.completing
                   : strings.reviewShloka.recallCorrect}
-              </ReviewButton>
-              <ReviewButton
+              </ShlokaAction>
+              <ShlokaAction
                 disabled={completionMutation.isPending}
                 onClick={() => completeReview("remembered_with_error")}
                 variant="outline"
               >
                 {strings.reviewShloka.recallWithError}
-              </ReviewButton>
+              </ShlokaAction>
             </>
           ) : null}
           {stage === "full" && fullTextOutcome === "hint" ? (
-            <ReviewButton
+            <ShlokaAction
               disabled={completionMutation.isPending}
               onClick={() => completeReview("remembered_with_hint")}
             >
               {completionMutation.isPending
                 ? strings.reviewShloka.completing
                 : strings.reviewShloka.complete}
-            </ReviewButton>
+            </ShlokaAction>
           ) : null}
           {stage === "full" && fullTextOutcome === "forgot" ? (
-            <ReviewButton
+            <ShlokaAction
               disabled={completionMutation.isPending}
               onClick={finishReview}
             >
               {strings.reviewShloka.complete}
-            </ReviewButton>
+            </ShlokaAction>
           ) : null}
-        </div>
+        </ShlokaActions>
       }
     >
-      {stage === "full" ? (
-        <ShlokaContent
-          text={currentShloka.text}
-          title={currentShloka.displayTitle}
-          titleAs="h2"
-          translation={currentShloka.fullTranslation}
-        />
-      ) : (
-        <ReviewPrompt shloka={currentShloka} stage={stage} />
-      )}
-      {stage !== "hidden" && !showAssessment ? (
-        <ReviewStageLabel stage={stage} />
-      ) : null}
+      <ShlokaContent
+        stage={reviewStage(stage, showAssessment)}
+        text={
+          stage === "full" ? (
+            currentShloka.text
+          ) : (
+            <ReviewPrompt stage={stage} text={currentShloka.text} />
+          )
+        }
+        title={currentShloka.displayTitle}
+        titleAs="h2"
+        translation={stage === "full" ? currentShloka.fullTranslation : undefined}
+      />
 
       {completionMutation.error ? (
         <Typography role="alert" tone="danger" variant="p2">
@@ -336,93 +329,72 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
 }
 
 function ReviewPrompt({
-  shloka,
+  text,
   stage,
 }: {
-  shloka: ApiTypes.DashboardShlokaDto;
+  text: string;
   stage: "hidden" | "hint-one" | "hint-two";
 }) {
+  const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
+  if (stage === "hidden") {
+    return (
+      <ShlokaRecall
+        lineCount={lines.length}
+        prompt={strings.reviewShloka.selfRecall}
+      />
+    );
+  }
+
+  const firstLine = lines[0] ?? "";
+  const partial = stage === "hint-one";
+  const graphemes = segmentGraphemes(firstLine);
+  const hint = partial
+    ? graphemes.slice(0, Math.ceil(graphemes.length / 2)).join("").trimEnd()
+    : firstLine;
+
   return (
-    <div className="flex flex-1 flex-col gap-8">
-      <SanskritTypography className="[overflow-wrap:anywhere]" variant="h2">
-        {shloka.displayTitle}
-      </SanskritTypography>
-      {stage === "hidden" ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <Typography
-            aria-label={strings.reviewShloka.textHidden}
-            as="p"
-            tone="brand"
-            variant="h3"
-          >
-            {strings.reviewShloka.textHidden}
-          </Typography>
-          <Typography
-            className="first-letter:uppercase"
-            variant="p4"
-            weight="medium"
-          >
-            {strings.reviewShloka.selfRecall}
-          </Typography>
-        </div>
-      ) : (
-        <ShlokaLines
-          label={strings.shloka.canonicalText}
-          text={hintText(shloka.text, stage)}
-        />
-      )}
-    </div>
+    <ShlokaRecall
+      hint={{ text: hint, partial }}
+      lineCount={lines.length}
+    />
   );
 }
 
-function ReviewStageLabel({
-  stage,
-  showAssessment = false,
-}: {
-  stage: "hint-one" | "hint-two" | "full";
-  showAssessment?: boolean;
-}) {
-  const label = {
-    "hint-one": strings.reviewShloka.hintOne,
-    "hint-two": strings.reviewShloka.hintTwo,
-    full: showAssessment
-      ? strings.reviewShloka.resultTitle
-      : strings.reviewShloka.fullText,
-  }[stage];
-
-  return (
-    <div
-      className={cn(
-        "flex min-h-8 items-center justify-center gap-2",
-        showAssessment ? "mb-4.5" : "mt-auto",
-      )}
-    >
-      <Typography
-        as="p"
-        className="first-letter:uppercase"
-        tone="brand"
-        variant="h3"
-      >
-        {label}
-      </Typography>
-      {showAssessment ? (
+function reviewStage(
+  stage: Exclude<ReviewStage, "completed">,
+  showAssessment: boolean,
+) {
+  if (showAssessment) {
+    return {
+      icon: ListChecks,
+      label: strings.reviewShloka.resultTitle,
+      help: (
         <Tooltip
           content={strings.reviewShloka.resultDescription}
           label={strings.reviewShloka.resultHelp}
         />
-      ) : null}
-    </div>
-  );
+      ),
+    };
+  }
+
+  return {
+    hidden: { icon: EyeOff, label: strings.reviewShloka.textHidden },
+    "hint-one": { icon: Lightbulb, label: strings.reviewShloka.hintOne },
+    "hint-two": { icon: Lightbulb, label: strings.reviewShloka.hintTwo },
+    full: { icon: BookOpen, label: strings.shloka.fullText },
+  }[stage];
 }
 
 function ReviewLayout({
   children,
   contentClassName,
   footer,
+  scrollResetKey,
 }: {
   children: React.ReactNode;
   contentClassName?: string;
   footer?: React.ReactNode;
+  scrollResetKey?: string;
 }) {
   const canGoBack = useCanGoBack();
   const navigate = useNavigate();
@@ -432,6 +404,7 @@ function ReviewLayout({
     <ScreenLayout
       {...(contentClassName ? { contentClassName } : {})}
       footer={footer}
+      scrollResetKey={scrollResetKey}
       header={
         <div className="px-[var(--screen-gutter)] py-1">
           <PageHeader
@@ -467,90 +440,28 @@ function CompletedReview({
 
   return (
     <ReviewLayout
-      contentClassName="flex flex-col justify-between px-[var(--screen-gutter)] pt-[34px] pb-5"
       footer={
-        <div className="px-[var(--screen-gutter)] py-3">
-          <ReviewButton
-            disabled={false}
+        <ShlokaActions>
+          <ShlokaAction onClick={onNext}>
+            {strings.reviewShloka.reviewNext}
+          </ShlokaAction>
+          <ShlokaAction
             onClick={() => {
               void navigate({ replace: true, to: routePaths.dashboard });
             }}
-          >
-            {strings.reviewShloka.finish}
-          </ReviewButton>
-        </div>
-      }
-    >
-      <div className="min-w-0 space-y-6">
-        <div className="flex size-[60px] items-center justify-center rounded-full bg-[var(--success-background)] text-success">
-          <Check aria-hidden="true" className="size-7" />
-        </div>
-
-        <div className="space-y-2.5">
-          <Typography
-            as="p"
-            className="tracking-[0.09em] uppercase"
-            tone="brand"
-            variant="p1"
-            weight="bold"
-          >
-            {strings.reviewShloka.completedEyebrow}
-          </Typography>
-          <Typography
-            as="h2"
-            className="break-words [overflow-wrap:anywhere]"
-            style={completedTitleTypography}
-            variant="h1"
-          >
-            {strings.reviewShloka.completedTitle}
-          </Typography>
-          <Typography tone="muted" variant="p2">
-            {strings.reviewShloka.completedDescription(displayTitle)}
-          </Typography>
-        </div>
-
-        <div className="space-y-2.5 border-t border-border pt-[18px]">
-          <Typography variant="p3" weight="bold">
-            {strings.reviewShloka.continueTitle}
-          </Typography>
-          <Button
-            className="h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
-            onClick={onNext}
-            type="button"
             variant="outline"
           >
-            {strings.reviewShloka.reviewNext}
-          </Button>
-        </div>
-      </div>
-    </ReviewLayout>
-  );
-}
-
-function ReviewButton({
-  children,
-  disabled,
-  onClick,
-  variant,
-}: {
-  children: React.ReactNode;
-  disabled: boolean;
-  onClick: () => void;
-  variant?: "outline";
-}) {
-  return (
-    <Button
-      className={cn(
-        "h-[52px] w-full text-[16px] font-semibold",
-        variant === "outline" && "bg-card text-primary",
-      )}
-      disabled={disabled}
-      onClick={onClick}
-      type="button"
-      variant={variant}
+            {strings.reviewShloka.finish}
+          </ShlokaAction>
+        </ShlokaActions>
+      }
     >
-      {children}
-    </Button>
+      <ShlokaResult
+        heading={strings.reviewShloka.completedTitle}
+        headingAs="h2"
+        title={displayTitle}
+      />
+    </ReviewLayout>
   );
 }
 
@@ -605,20 +516,4 @@ function toDashboardShloka(
     text: shloka.text,
     ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
   };
-}
-
-function hintText(text: string, stage: "hint-one" | "hint-two"): string {
-  const firstLine = firstTextLine(text);
-  if (stage === "hint-one") {
-    const graphemes = segmentGraphemes(firstLine);
-    return `${graphemes.slice(0, Math.ceil(graphemes.length / 2)).join("").trimEnd()}...`;
-  }
-  return `${firstLine}\n...`;
-}
-
-function firstTextLine(text: string): string {
-  return text
-    .split("\n")
-    .find((line) => line.trim().length > 0)
-    ?.trim() ?? "";
 }

@@ -29,7 +29,7 @@ const secondShloka = reviewShloka({
 describe("app review shloka flow", () => {
   it.each(([
     {
-      action: "Все правильно",
+      action: "Всё правильно",
       path: "self",
       result: "remembered_without_error",
     },
@@ -69,7 +69,7 @@ describe("app review shloka flow", () => {
     expect(await screen.findByLabelText("Текст скрыт")).toHaveTextContent(
       /^Текст скрыт$/,
     );
-    expect(screen.getByText("произнесите по памяти")).toBeInTheDocument();
+    expect(screen.getByText("Произнесите шлоку по памяти")).toBeInTheDocument();
     expect(api.completions).toHaveLength(0);
 
     if (path === "self") {
@@ -95,14 +95,10 @@ describe("app review shloka flow", () => {
 
     if (hasNext) {
       expect(
-        await screen.findByRole("heading", { name: "Повторение завершено" }),
+        await screen.findByRole("heading", { name: "Результат сохранён" }),
       ).toBeInTheDocument();
       await expectPath("/library/shlokas/gita-1-1/review");
-      expect(
-        screen.getByText(
-          `Результат повторения шлоки «${firstShloka.displayTitle}» сохранён.`,
-        ),
-      ).toBeInTheDocument();
+      expect(screen.getByText(firstShloka.displayTitle)).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Повторить следующую" }),
       ).toBeInTheDocument();
@@ -110,7 +106,7 @@ describe("app review shloka flow", () => {
     }
     await expectPath(routePaths.dashboard);
     expect(
-      screen.queryByRole("heading", { name: "Повторение завершено" }),
+      screen.queryByRole("heading", { name: "Результат сохранён" }),
     ).not.toBeInTheDocument();
     await waitFor(() => expect(api.completions).toHaveLength(1));
     expect(api.completions[0]?.body).toMatchObject({ result });
@@ -131,7 +127,7 @@ describe("app review shloka flow", () => {
     renderAppAt("/library/shlokas/gita-1-1/review");
 
     await user.click(await screen.findByRole("button", { name: "Вспомнил" }));
-    expect(screen.getByText("оцените себя честно")).toBeInTheDocument();
+    expect(screen.getByText("Оцените себя честно")).toBeInTheDocument();
     const trigger = screen.getByRole("button", {
       name: "Почему важно оценивать честно",
     });
@@ -215,7 +211,7 @@ describe("app review shloka flow", () => {
     await user.click(screen.getByRole("button", { name: "Завершить" }));
     if (hasNext) {
       expect(
-        await screen.findByRole("heading", { name: "Повторение завершено" }),
+        await screen.findByRole("heading", { name: "Результат сохранён" }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Повторить следующую" }),
@@ -224,7 +220,7 @@ describe("app review shloka flow", () => {
     }
     await expectPath(routePaths.dashboard);
     expect(
-      screen.queryByRole("heading", { name: "Повторение завершено" }),
+      screen.queryByRole("heading", { name: "Результат сохранён" }),
     ).not.toBeInTheDocument();
     expect(api.completions).toHaveLength(1);
   });
@@ -245,14 +241,16 @@ describe("app review shloka flow", () => {
     await user.click(
       await screen.findByRole("button", { name: "Нужна подсказка" }),
     );
-    expect(screen.getByLabelText("Канонический текст шлоки")).toHaveTextContent(
-      "дхр̣тара̄шт̣...",
+    expect(screen.getByRole("status")).toHaveTextContent("Подсказка 1 из 2");
+    expect(screen.getByLabelText("Канонический текст шлоки").textContent).toBe(
+      "дхр̣тара̄шт̣",
     );
 
     await user.click(screen.getByRole("button", { name: "Ещё подсказка" }));
     expect(screen.getByLabelText("Канонический текст шлоки").textContent).toBe(
-      "дхр̣тара̄шт̣ра ува̄ча\n...",
+      "дхр̣тара̄шт̣ра ува̄ча",
     );
+    expect(screen.getByRole("status")).toHaveTextContent("Подсказка 2 из 2");
   });
 
   it("starts from the dashboard, advances through its snapshot, and finishes the day", async () => {
@@ -272,7 +270,7 @@ describe("app review shloka flow", () => {
     );
 
     await expectPath("/library/shlokas/gita-1-1/review");
-    expect(await screen.findByText("произнесите по памяти")).toBeInTheDocument();
+    expect(await screen.findByText("Произнесите шлоку по памяти")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Перевод" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Сначала попробуйте вспомнить самостоятельно/)).not.toBeInTheDocument();
     await completeWithoutError(user);
@@ -283,7 +281,7 @@ describe("app review shloka flow", () => {
       await screen.findByRole("button", { name: "Повторить следующую" }),
     );
     await expectPath("/library/shlokas/gita-4-7/review");
-    expect(await screen.findByText("произнесите по памяти")).toBeInTheDocument();
+    expect(await screen.findByText("Произнесите шлоку по памяти")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 2,
@@ -296,11 +294,11 @@ describe("app review shloka flow", () => {
       secondShloka.fullTranslation!,
     );
     expect(screen.queryByText(firstShloka.fullTranslation!)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Все правильно" }));
+    await user.click(screen.getByRole("button", { name: "Всё правильно" }));
 
     await expectPath(routePaths.dashboard);
     expect(
-      screen.queryByRole("heading", { name: "Повторение завершено" }),
+      screen.queryByRole("heading", { name: "Результат сохранён" }),
     ).not.toBeInTheDocument();
     expect(
       await screen.findByRole("heading", {
@@ -340,7 +338,7 @@ describe("app review shloka flow", () => {
         await user.click(screen.getByRole("button", { name: "Вспомнил" }));
       } else if (stage === "completed") {
         await completeWithoutError(user);
-        await screen.findByRole("heading", { name: "Повторение завершено" });
+        await screen.findByRole("heading", { name: "Результат сохранён" });
       }
       await user.click(screen.getByRole("button", { name: "Назад" }));
 
@@ -417,9 +415,9 @@ describe("app review shloka flow", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.getByLabelText("Канонический текст шлоки")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Все правильно" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Всё правильно" })).toBeEnabled();
     expect(
-      screen.queryByRole("heading", { name: "Повторение завершено" }),
+      screen.queryByRole("heading", { name: "Результат сохранён" }),
     ).not.toBeInTheDocument();
     expect(api.completions).toHaveLength(0);
 
@@ -479,7 +477,7 @@ async function completeWithoutError(
   await user.click(
     await screen.findByRole("button", { name: "Вспомнил" }),
   );
-  await user.click(screen.getByRole("button", { name: "Все правильно" }));
+  await user.click(screen.getByRole("button", { name: "Всё правильно" }));
 }
 
 function createReviewApi(shlokas: ApiTypes.LibraryShlokaDto[]) {

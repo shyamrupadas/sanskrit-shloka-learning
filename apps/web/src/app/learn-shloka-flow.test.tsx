@@ -20,7 +20,7 @@ const adviceTips = [
   { id: "tip-c", title: "Память", text: "Совет с сервера: вспомните без подсказки." },
 ] satisfies ApiTypes.LearningTipDto[];
 
-const learningPadas = [
+const learningPadas: [string, string, string, string] = [
   "дхарма-кшетре куру-кшетре",
   "самавета юютсавах",
   "мамаках пандавашчаива",
@@ -262,6 +262,9 @@ describe("app learn shloka flow", () => {
 
       expect(screen.getByRole("status")).toHaveTextContent("Текст скрыт");
       expect(screen.getByText("Произнесите по памяти")).toBeInTheDocument();
+      expect(
+        screen.getByRole("img", { name: `Скрытые строки (${fragment.text.split("\n").length})` }),
+      ).toBeInTheDocument();
       expect(
         screen.queryByLabelText("Текущий фрагмент шлоки"),
       ).not.toBeInTheDocument();
@@ -1369,11 +1372,7 @@ describe("app learn shloka flow", () => {
     expect(completionRequests[0]?.body).toEqual({
       timeZone: expect.any(String),
     });
-    expect(
-      screen.getByText(
-        `${learningShloka.displayTitle} теперь появится в расписании повторений.`,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(learningShloka.displayTitle)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Учить следующую" }),
     ).not.toBeInTheDocument();
@@ -1592,7 +1591,7 @@ describe("app learn shloka flow", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "В списке «Буду учить» больше нет шлок. Можно выбрать другую самостоятельно.",
+        "В списке «Буду учить» больше нет шлок.",
       ),
     ).toBeInTheDocument();
     expect(

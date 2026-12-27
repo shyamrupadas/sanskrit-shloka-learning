@@ -299,7 +299,6 @@ describe("design token contract", () => {
       "modal",
       "learningAdvice",
       "learningAttempt",
-      "learningHelper",
       "pageHeader",
       "settingsRow",
       "shlokaContent",
@@ -407,10 +406,7 @@ describe("design token contract", () => {
       textLineHeight: { value: 1.58 },
       textSize: { value: 18 },
     });
-    expect(designTokens.components.learningHelper).toMatchObject({
-      memoryPromptLineHeight: { value: 1.18 },
-      memoryPromptSize: { value: 25 },
-    });
+    expect(designTokens.components.helpTooltip.iconSize.value).toBe(19);
 
     const legacyPencilSources = new Set([
       "font-body",

@@ -27,7 +27,13 @@ export {
 export { SettingsRow, type SettingsRowProps } from "./settings-row";
 export { ScreenLayout, type ScreenLayoutProps } from "./screen-layout";
 export { SectionTitle, type SectionTitleProps } from "./section-title";
-export { ShlokaContent, ShlokaLines, type ShlokaContentProps } from "./shloka-content";
+export {
+  ShlokaContent,
+  ShlokaLines,
+  ShlokaRecall,
+  type ShlokaContentProps,
+} from "./shloka-content";
+export { ShlokaAction, ShlokaActions, ShlokaResult } from "./shloka-exercise";
 export { StatusCard, type StatusCardProps } from "./status-card";
 export {
   StreakCounter,

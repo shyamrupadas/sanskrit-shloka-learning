@@ -935,6 +935,18 @@ export const designTokens = {
       ),
     },
     learningAttempt: {
+      resultOffset: fromSource(
+        149,
+        "component-shloka-result-offset",
+        "Top padding of the learning and review success bodies (Am8ew, CefrP, HUDmD).",
+        { cssValue: px(149), cssVariable: "--component-shloka-result-offset" },
+      ),
+      resultNoteSize: fromSource(
+        15,
+        "component-shloka-result-note-size",
+        "Empty learning list message (ak4Su/NoOw2).",
+        { cssValue: px(15), cssVariable: "--component-shloka-result-note-size" },
+      ),
       recoveryBannerPaddingY: fromSource(
         11,
         "component-learning-attempt-recovery-banner-padding-y",
@@ -971,27 +983,6 @@ export const designTokens = {
         {
           cssValue: "1.18",
           cssVariable: "--component-learning-attempt-title-line-height",
-        },
-      ),
-    },
-    learningHelper: {
-      memoryPromptLineHeight: fromSource(
-        1.18,
-        "component-learning-helper-memory-prompt-line-height",
-        "Memory prompt line height measured from Помощник — воспроизвести (ZmCht/i63n7); Pencil has no named component variable for this value.",
-        {
-          cssValue: "1.18",
-          cssVariable:
-            "--component-learning-helper-memory-prompt-line-height",
-        },
-      ),
-      memoryPromptSize: fromSource(
-        25,
-        "component-learning-helper-memory-prompt-size",
-        "Memory prompt size measured from Помощник — воспроизвести (ZmCht/i63n7); Pencil has no named component variable for this value.",
-        {
-          cssValue: px(25),
-          cssVariable: "--component-learning-helper-memory-prompt-size",
         },
       ),
     },
@@ -1135,10 +1126,12 @@ export const designTokens = {
       ),
     },
     helpTooltip: {
-      iconSize: fromPencil(18, "component-icon-sm", {
-        cssValue: px(18),
-        cssVariable: "--component-help-tooltip-icon-size",
-      }),
+      iconSize: fromSource(
+        19,
+        "component-help-tooltip-icon-size",
+        "Assessment help icon in Shloka Content (J6KGch/AMnBS).",
+        { cssValue: px(19), cssVariable: "--component-help-tooltip-icon-size" },
+      ),
     },
     tabs: {
       height: fromPencil(40, "component-tab-height", {

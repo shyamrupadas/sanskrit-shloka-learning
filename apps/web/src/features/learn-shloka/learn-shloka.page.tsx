@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { BookOpen, EyeOff, ListChecks } from "lucide-react";
 import {
   ApiClientError,
   type ApiTypes,
 } from "@sanskrit-shloka-learning/api-contract";
 
 import {
-  SanskritTypography,
   ScreenLayout,
+  ShlokaAction,
+  ShlokaActions,
   ShlokaContent,
-  ShlokaLines,
+  ShlokaRecall,
+  ShlokaResult,
   Typography,
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
@@ -48,13 +50,6 @@ const attemptStateTitleTypography = {
 const attemptRecoveryBannerTypography = {
   "--typography-p2-size":
     "var(--component-learning-attempt-recovery-banner-text-size)",
-} as CSSProperties;
-
-const helperMemoryPromptTypography = {
-  "--typography-h1-size":
-    "var(--component-learning-helper-memory-prompt-size)",
-  "--typography-heading-line-height":
-    "var(--component-learning-helper-memory-prompt-line-height)",
 } as CSSProperties;
 
 const disabledCompletionAction = {
@@ -255,6 +250,7 @@ export function LearnShlokaPage({
         onReturn={() => {
           setHelperState(undefined);
         }}
+        displayTitle={shlokaQuery.data.displayTitle}
         padas={shlokaQuery.data.padas}
         state={activeHelperState}
       />
@@ -272,9 +268,8 @@ export function LearnShlokaPage({
     <ScreenLayout
       contentClassName="px-[var(--screen-gutter)] pt-12 pb-4"
       footer={
-        <div className="flex flex-col items-center gap-3.5 px-[var(--screen-gutter)] pt-4 pb-5">
-          <Button
-            className="h-14 w-full text-[16px] font-semibold"
+        <ShlokaActions>
+          <ShlokaAction
             disabled={actionsDisabled}
             onClick={
               completionRecovery === "unknown"
@@ -284,12 +279,10 @@ export function LearnShlokaPage({
                 : completeLearning
             }
             style={actionsDisabled ? disabledCompletionAction : undefined}
-            type="button"
           >
             {completionAction}
-          </Button>
-          <Button
-            className="h-12 w-[144px] text-[16px] font-semibold text-primary"
+          </ShlokaAction>
+          <ShlokaAction
             disabled={actionsDisabled}
             onClick={() => {
               setHelperState({
@@ -298,12 +291,11 @@ export function LearnShlokaPage({
                 shlokaCode,
               });
             }}
-            type="button"
             variant="outline"
           >
             {strings.learnShloka.helper}
-          </Button>
-        </div>
+          </ShlokaAction>
+        </ShlokaActions>
       }
       header={
         <LearnShlokaHeader
@@ -315,6 +307,7 @@ export function LearnShlokaPage({
     >
       <div className="min-w-0 space-y-6">
         <ShlokaContent
+          stage={{ icon: BookOpen, label: strings.shloka.fullText }}
           text={shlokaQuery.data.text}
           title={shlokaQuery.data.displayTitle}
           translation={shlokaQuery.data.fullTranslation}
@@ -348,6 +341,7 @@ export function LearnShlokaPage({
 }
 
 function LearnShlokaHelper({
+  displayTitle,
   onChange,
   onReturn,
   padas,
@@ -355,43 +349,44 @@ function LearnShlokaHelper({
 }: {
   onChange: (state: Pick<HelperState, "fragmentIndex" | "phase">) => void;
   onReturn: () => void;
+  displayTitle: string;
   padas: string[];
   state: HelperState;
 }) {
   const fragments = [
     {
       label: strings.learnShloka.helperPada(1),
-      text: padas.slice(0, 1).join("\n"),
+      lines: padas.slice(0, 1),
     },
     {
       label: strings.learnShloka.helperPada(2),
-      text: padas.slice(1, 2).join("\n"),
+      lines: padas.slice(1, 2),
     },
     {
       label: strings.learnShloka.helperPadas(1, 2),
-      text: padas.slice(0, 2).join("\n"),
+      lines: padas.slice(0, 2),
     },
     {
       label: strings.learnShloka.helperPada(3),
-      text: padas.slice(2, 3).join("\n"),
+      lines: padas.slice(2, 3),
     },
     {
       label: strings.learnShloka.helperPada(4),
-      text: padas.slice(3, 4).join("\n"),
+      lines: padas.slice(3, 4),
     },
     {
       label: strings.learnShloka.helperPadas(3, 4),
-      text: padas.slice(2, 4).join("\n"),
+      lines: padas.slice(2, 4),
     },
-    { label: strings.learnShloka.helperWholeShloka, text: padas.join("\n") },
+    { label: strings.learnShloka.helperWholeShloka, lines: padas },
   ] as const;
   const fragment = fragments[state.fragmentIndex] ?? fragments[0];
   const position = state.fragmentIndex + 1;
   const isLastFragment = position === fragments.length;
-  const phaseLabel = {
-    check: strings.learnShloka.helperPhaseCheck,
-    read: strings.learnShloka.helperPhaseRead,
-    recall: strings.learnShloka.helperPhaseRecall,
+  const stage = {
+    check: { icon: ListChecks, label: strings.learnShloka.helperPhaseCheck },
+    read: { icon: BookOpen, label: strings.learnShloka.helperPhaseRead },
+    recall: { icon: EyeOff, label: strings.learnShloka.helperPhaseRecall },
   }[state.phase];
   const actionLabel =
     state.phase === "read"
@@ -421,21 +416,11 @@ function LearnShlokaHelper({
 
   return (
     <ScreenLayout
-      contentClassName="px-[var(--screen-gutter)] pb-[18px]"
+      contentClassName="px-[var(--screen-gutter)] pt-[21px] pb-[18px]"
       footer={
-        <div
-          aria-label={strings.learnShloka.helperAction}
-          className="px-[var(--screen-gutter)] py-3"
-          role="group"
-        >
-          <Button
-            className="h-[52px] w-full text-[16px] font-semibold"
-            onClick={advance}
-            type="button"
-          >
-            {actionLabel}
-          </Button>
-        </div>
+        <ShlokaActions label={strings.learnShloka.helperAction}>
+          <ShlokaAction onClick={advance}>{actionLabel}</ShlokaAction>
+        </ShlokaActions>
       }
       header={
         <>
@@ -479,11 +464,7 @@ function LearnShlokaHelper({
               <span
                 aria-hidden="true"
                 className={`h-[5px] min-w-0 flex-1 rounded-full ${
-                  index < state.fragmentIndex
-                    ? "bg-primary"
-                    : index === state.fragmentIndex
-                      ? "bg-[var(--brand-border)]"
-                      : "bg-border"
+                  index <= state.fragmentIndex ? "bg-primary" : "bg-border"
                 }`}
                 key={candidate.label}
               />
@@ -492,38 +473,24 @@ function LearnShlokaHelper({
         </>
       }
       labelledBy="learn-shloka-helper-title"
+      scrollResetKey={`${position}-${state.phase}`}
     >
-      <div className="flex min-h-full min-w-0 flex-col items-center justify-center gap-4 py-4 text-center">
-        <Typography
-          aria-live="polite"
-          as="p"
-          role="status"
-          tone="brand"
-          variant="h3"
-        >
-          {phaseLabel}
-        </Typography>
-        {state.phase === "recall" ? (
-          <SanskritTypography
-            as="p"
-            className="w-full"
-            style={helperMemoryPromptTypography}
-            variant="h1"
-          >
-            {strings.learnShloka.helperMemoryPrompt}
-          </SanskritTypography>
-        ) : isLastFragment ? (
-          <ShlokaContent
-            text={fragment.text}
-            textLabel={strings.learnShloka.helperCurrentFragment}
-          />
-        ) : (
-          <ShlokaLines
-            label={strings.learnShloka.helperCurrentFragment}
-            text={fragment.text}
-          />
-        )}
-      </div>
+      <ShlokaContent
+        stage={stage}
+        text={
+          state.phase === "recall" ? (
+            <ShlokaRecall
+              lineCount={fragment.lines.length}
+              prompt={strings.learnShloka.helperMemoryPrompt}
+            />
+          ) : (
+            fragment.lines.join("\n")
+          )
+        }
+        textLabel={strings.learnShloka.helperCurrentFragment}
+        title={displayTitle}
+        titleAs="h2"
+      />
     </ScreenLayout>
   );
 }
@@ -678,57 +645,17 @@ function CompletedLearning({
 
   return (
     <ScreenLayout
-      contentClassName="flex flex-col justify-between px-[var(--screen-gutter)] pt-[34px] pb-5"
-      footer={
-        <div className="px-[var(--screen-gutter)] py-3">
-          <Button
-            className="h-[52px] w-full text-[16px] font-semibold"
-            onClick={() => {
-              void navigateToReturnTo(navigate, returnTo);
-            }}
-            type="button"
-          >
-            {strings.learnShloka.finish}
-          </Button>
-        </div>
+      header={
+        <header className="flex h-[52px] items-center justify-center">
+          <Typography as="span" variant="h2">
+            {strings.learnShloka.title}
+          </Typography>
+        </header>
       }
-    >
-      <div className="min-w-0 space-y-6">
-        <div className="flex size-[60px] items-center justify-center rounded-full bg-[var(--success-background)] text-success">
-          <Check aria-hidden="true" className="size-7" />
-        </div>
-
-        <div className="space-y-2.5">
-          <Typography
-            as="p"
-            className="tracking-[0.09em] uppercase"
-            tone="brand"
-            variant="p1"
-            weight="bold"
-          >
-            {strings.learnShloka.completedEyebrow}
-          </Typography>
-          <Typography
-            className="break-words [overflow-wrap:anywhere]"
-            style={attemptStateTitleTypography}
-            variant="h1"
-          >
-            {strings.learnShloka.completedTitle}
-          </Typography>
-          <Typography tone="muted" variant="p2">
-            {strings.learnShloka.completedDescription(
-              completedShloka.displayTitle,
-            )}
-          </Typography>
-        </div>
-
-        <div className="space-y-2.5 border-t border-border pt-[18px]">
-          <Typography variant="p3" weight="bold">
-            {strings.learnShloka.continueTitle}
-          </Typography>
+      footer={
+        <ShlokaActions>
           {nextShloka ? (
-            <Button
-              className="h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
+            <ShlokaAction
               onClick={() => {
                 void navigate({
                   params: { shlokaCode: nextShloka.code },
@@ -737,22 +664,11 @@ function CompletedLearning({
                   to: routePaths.learnShloka,
                 });
               }}
-              type="button"
-              variant="outline"
             >
               {strings.learnShloka.learnNext}
-            </Button>
-          ) : (
-            <Typography tone="muted" variant="p2">
-              {strings.learnShloka.noNextShloka}
-            </Typography>
-          )}
-          <Button
-            className={
-              nextShloka
-                ? "h-10 w-full text-[14px] font-semibold text-primary"
-                : "h-[52px] w-full text-[length:var(--button-font-size)] font-medium text-primary"
-            }
+            </ShlokaAction>
+          ) : null}
+          <ShlokaAction
             onClick={() => {
               void navigate({
                 replace: true,
@@ -760,13 +676,27 @@ function CompletedLearning({
                 to: routePaths.library,
               });
             }}
-            type="button"
-            variant={nextShloka ? "ghost" : "outline"}
+            variant={nextShloka ? "ghost" : undefined}
           >
             {strings.learnShloka.chooseAnother}
-          </Button>
-        </div>
-      </div>
+          </ShlokaAction>
+          <ShlokaAction
+            onClick={() => {
+              void navigateToReturnTo(navigate, returnTo);
+            }}
+            variant="outline"
+          >
+            {strings.learnShloka.finish}
+          </ShlokaAction>
+        </ShlokaActions>
+      }
+    >
+      <ShlokaResult
+        heading={strings.learnShloka.completedTitle}
+        headingAs="h1"
+        note={nextShloka ? undefined : strings.learnShloka.noNextShloka}
+        title={completedShloka.displayTitle}
+      />
     </ScreenLayout>
   );
 }

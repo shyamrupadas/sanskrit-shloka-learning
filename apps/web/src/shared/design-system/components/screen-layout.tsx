@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -9,6 +9,7 @@ export type ScreenLayoutProps = {
   header?: ReactNode;
   labelledBy?: string;
   role?: "alert" | "status";
+  scrollResetKey?: string | undefined;
 };
 
 export function ScreenLayout({
@@ -18,7 +19,16 @@ export function ScreenLayout({
   header,
   labelledBy,
   role,
+  scrollResetKey,
 }: ScreenLayoutProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (scrollResetKey !== undefined && contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [scrollResetKey]);
+
   return (
     <main className="fixed inset-x-0 top-0 mx-auto h-dvh min-h-0 w-full max-w-3xl overflow-hidden bg-background text-foreground">
       <section
@@ -30,7 +40,10 @@ export function ScreenLayout({
         role={role}
       >
         {header ? <div className="shrink-0">{header}</div> : null}
-        <div className={cn("min-h-0 min-w-0 flex-1 overflow-y-auto", contentClassName)}>
+        <div
+          className={cn("min-h-0 min-w-0 flex-1 overflow-y-auto", contentClassName)}
+          ref={contentRef}
+        >
           {children}
         </div>
         {footer ? (
