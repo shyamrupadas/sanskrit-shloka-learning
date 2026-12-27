@@ -1,10 +1,7 @@
 import type { FormEventHandler } from "react";
 import { Plus } from "lucide-react";
 
-import {
-  AdminFormLayout,
-  Typography,
-} from "@/shared/design-system/components";
+import { AdminFormLayout, Typography } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
@@ -12,7 +9,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import {
   FieldError,
-  SuccessMessage,
+  AdminMessage,
+  ReferenceField,
   TextareaField,
   TextField,
 } from "../../ui/admin-page";
@@ -48,14 +46,22 @@ export function SourceEditorForm<TRequest>({
       submitLabel={submitLabel}
     >
       <FieldError error={error} fallback={strings.admin.saveError} />
-      {wasSuccessful ? <SuccessMessage text={successText} /> : null}
-      <TextField
-        label={strings.admin.sourceCode}
-        onChange={form.setSourceCode}
-        readOnly={form.sourceCodeReadOnly}
-        required
-        value={form.sourceCode}
-      />
+      {wasSuccessful ? (
+        <AdminMessage tone="success" text={successText} />
+      ) : null}
+      {form.sourceCodeReadOnly ? (
+        <ReferenceField
+          label={strings.admin.sourceCode}
+          value={form.sourceCode}
+        />
+      ) : (
+        <TextField
+          label={strings.admin.sourceCode}
+          onChange={form.setSourceCode}
+          required
+          value={form.sourceCode}
+        />
+      )}
       <TextField
         label={strings.admin.title}
         onChange={form.setTitle}
@@ -90,10 +96,8 @@ function StructureField<TRequest>({
 }) {
   if (form.structureTypeReadOnly) {
     return (
-      <TextField
+      <ReferenceField
         label={strings.admin.structure}
-        onChange={() => undefined}
-        readOnly
         value={structureLabel(form.structureType)}
       />
     );
@@ -101,7 +105,7 @@ function StructureField<TRequest>({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-semibold">{strings.admin.structure}</Label>
+      <Label className="leading-5">{strings.admin.structure}</Label>
       <Tabs
         onValueChange={(value) =>
           form.setStructureType(value as SourceStructureType)
@@ -110,11 +114,11 @@ function StructureField<TRequest>({
       >
         <TabsList
           aria-label={strings.admin.structure}
-          className="flex h-[var(--component-tab-height)] w-full items-center justify-start gap-1 rounded-none bg-transparent p-0 px-1"
+          className="flex w-full items-center justify-start gap-1 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-10"
         >
           {structureTabs.map((tab) => (
             <TabsTrigger
-              className="h-9 min-w-0 flex-none rounded-full border-0 px-2.5 text-[length:var(--component-tab-label-size)] font-medium text-muted-foreground shadow-none after:hidden hover:text-muted-foreground data-active:bg-accent data-active:font-semibold data-active:text-accent-foreground data-active:shadow-none"
+              className="h-10 min-w-0 flex-none rounded-full border-0 px-4 text-[length:var(--typography-p2-size)] font-normal text-muted-foreground shadow-none after:hidden hover:text-muted-foreground data-active:bg-accent data-active:font-medium data-active:text-accent-foreground group-data-[variant=default]/tabs-list:data-active:shadow-none"
               key={tab.value}
               value={tab.value}
             >
@@ -139,13 +143,13 @@ function ChapterFields({
   onChange: (chapterIndex: number, patch: Partial<ChapterFormState>) => void;
 }) {
   return (
-    <section className="min-w-0 space-y-[var(--component-admin-form-field-gap)]">
+    <section className="min-w-0 space-y-4">
       <Typography as="h2" variant="h3">
         {strings.admin.chaptersHeading}
       </Typography>
-      <div className="space-y-[var(--component-admin-form-field-gap)]">
+      <div className="space-y-4">
         {chapters.map((chapter, index) => (
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2" key={index}>
+          <div className="grid min-w-0 gap-4" key={index}>
             <TextField
               inputMode="numeric"
               label={`${strings.admin.chapterCode} ${index + 1}`}
@@ -165,12 +169,12 @@ function ChapterFields({
         ))}
       </div>
       <Button
-        className="h-[var(--button-height)] w-full px-4 text-[length:var(--button-font-size)]"
+        className="h-11 gap-1 px-0 text-[length:var(--button-font-size)]"
         onClick={onAdd}
         type="button"
-        variant="outline"
+        variant="link"
       >
-        <Plus />
+        <Plus className="size-4.5" />
         {strings.admin.addChapter}
       </Button>
     </section>
@@ -183,18 +187,18 @@ function PartFields<TRequest>({
   form: SourceEditorFormModel<TRequest>;
 }) {
   return (
-    <section className="min-w-0 space-y-[var(--component-admin-form-field-gap)]">
+    <section className="min-w-0 space-y-4">
       <Typography as="h2" variant="h3">
         {strings.admin.partsHeading}
       </Typography>
-      <div className="space-y-[var(--component-admin-form-section-gap)]">
+      <div className="space-y-4">
         {form.parts.map((part, partIndex) => (
           <section
             aria-label={`${strings.admin.part} ${partIndex + 1}`}
-            className="min-w-0 space-y-[var(--component-admin-form-field-gap)] border-t border-border pt-[var(--component-admin-form-field-gap)] first:border-t-0 first:pt-0"
+            className="min-w-0 space-y-4 border-t border-border pt-[var(--component-admin-form-field-gap)] first:border-t-0 first:pt-0"
             key={partIndex}
           >
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="grid min-w-0 gap-4">
               <TextField
                 inputMode="numeric"
                 label={`${strings.admin.partCode} ${partIndex + 1}`}
@@ -227,12 +231,12 @@ function PartFields<TRequest>({
         ))}
       </div>
       <Button
-        className="h-[var(--button-height)] w-full px-4 text-[length:var(--button-font-size)]"
+        className="h-11 gap-1 px-0 text-[length:var(--button-font-size)]"
         onClick={form.addPart}
         type="button"
-        variant="outline"
+        variant="link"
       >
-        <Plus />
+        <Plus className="size-4.5" />
         {strings.admin.addPart}
       </Button>
     </section>

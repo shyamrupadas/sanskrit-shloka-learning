@@ -27,7 +27,7 @@ export function AdminFormLayout({
         {children}
       </div>
       <Button
-        className="h-[var(--button-height)] w-full px-4 text-[length:var(--button-font-size)]"
+        className="h-13 w-full rounded-xl px-4 text-[length:var(--button-font-size)]"
         disabled={isSubmitting}
         type="submit"
       >

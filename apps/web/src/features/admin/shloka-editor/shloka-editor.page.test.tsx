@@ -209,7 +209,7 @@ describe("admin shloka editor pages", () => {
 
     expect(
       await screen.findByText(
-        "Изменение канонического текста затронет всех пользователей общей библиотеки.",
+        "Изменения увидят все пользователи общей библиотеки.",
       ),
     ).toBeInTheDocument();
     expect((screen.getByLabelText("Код шлоки") as HTMLInputElement).readOnly).toBe(true);
@@ -225,7 +225,7 @@ describe("admin shloka editor pages", () => {
     await user.type(screen.getByLabelText("Пада 2"), "обновленная вторая");
     await user.clear(screen.getByLabelText("Полный перевод"));
     await user.type(screen.getByLabelText("Полный перевод"), "Новый перевод");
-    await user.click(screen.getByRole("button", { name: "Сохранить шлоку" }));
+    await user.click(screen.getByRole("button", { name: "Сохранить изменения" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Шлока сохранена");
     expect(updateBody).toEqual({

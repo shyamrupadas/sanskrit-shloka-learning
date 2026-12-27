@@ -5,12 +5,11 @@ import { strings } from "@/shared/i18n";
 
 import {
   FieldError,
-  LocalError,
+  AdminMessage,
+  ReferenceField,
   SelectField,
-  SuccessMessage,
   TextareaField,
   TextField,
-  WarningMessage,
 } from "../../ui/admin-page";
 import type { ShlokaEditorForm as ShlokaEditorFormModel } from "../model/shloka-form";
 
@@ -43,14 +42,22 @@ export function ShlokaEditorForm<TRequest>({
       submitLabel={submitLabel}
     >
       {showCanonicalWarning ? (
-        <WarningMessage text={strings.admin.canonicalTextWarning} />
+        <AdminMessage
+          tone="warning"
+          text={strings.admin.canonicalTextWarning}
+        />
       ) : null}
-      <LocalError error={form.validationError} />
+      {form.validationError ? (
+        <AdminMessage tone="danger" text={form.validationError} />
+      ) : null}
       <FieldError error={error} fallback={strings.admin.saveError} />
-      {wasSuccessful ? <SuccessMessage text={successText} /> : null}
+      {wasSuccessful ? (
+        <AdminMessage tone="success" text={successText} />
+      ) : null}
       <ReferenceFields form={form} />
       <PadaFields form={form} />
       <TextareaField
+        long
         label={strings.admin.fullTranslation}
         onChange={form.setFullTranslation}
         value={form.fullTranslation}
@@ -66,17 +73,15 @@ function ReferenceFields<TRequest>({
 }) {
   if (form.referenceFields.length > 0) {
     return (
-      <>
+      <div className="mt-1 mb-1 space-y-4 border-b border-border pb-6">
         {form.referenceFields.map((field) => (
-          <TextField
+          <ReferenceField
             key={field.label}
             label={field.label}
-            onChange={() => undefined}
-            readOnly
             value={field.value}
           />
         ))}
-      </>
+      </div>
     );
   }
 
@@ -115,7 +120,7 @@ function ReferenceFields<TRequest>({
       <div
         className={
           form.shouldShowChapterField
-            ? "grid min-w-0 grid-cols-2 gap-2.5"
+            ? "grid min-w-0 grid-cols-2 gap-3"
             : "min-w-0"
         }
       >

@@ -1,12 +1,16 @@
 import { useId, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronLeft, TriangleAlert } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  CircleAlert,
+  CircleCheck,
+} from "lucide-react";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
-import { ScreenLayout, SectionTitle, Typography } from "@/shared/design-system/components";
+import { ScreenLayout, Typography } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
-import { Card, CardHeader } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
@@ -18,26 +22,40 @@ export function AdminShell({
   subtitle,
   title,
 }: {
-  backTo?: typeof routePaths.admin | typeof routePaths.settings | typeof routePaths.adminCatalog | typeof routePaths.adminLearning;
+  backTo?:
+    | typeof routePaths.admin
+    | typeof routePaths.settings
+    | typeof routePaths.adminCatalog
+    | typeof routePaths.adminLearning;
   backLabel?: string;
   children: ReactNode;
   subtitle?: string;
   title: string;
 }) {
   return (
-    <ScreenLayout contentClassName="px-[var(--screen-gutter)] pt-6 pb-8">
-      <section className="min-w-0 space-y-5">
-        <Link className="inline-flex w-fit items-center gap-2 rounded-md text-sm font-semibold text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50" to={backTo}>
-          <ChevronLeft aria-hidden="true" className="size-5" />{backLabel}
-        </Link>
-        <SectionTitle title={title} />
-        {subtitle ? <Typography
-          className="break-words [overflow-wrap:anywhere]"
-          tone="muted"
-          variant="p2"
-        >
-          {subtitle}
-        </Typography> : null}
+    <ScreenLayout contentClassName="px-[var(--screen-gutter)] pb-6">
+      <section className="min-w-0 space-y-6">
+        <header className="space-y-4">
+          <Link
+            className="flex min-h-11 w-fit items-center gap-1 rounded-md text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+            to={backTo}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4.5" />
+            <Typography as="span" tone="brand" variant="p3">
+              {backLabel}
+            </Typography>
+          </Link>
+          <Typography variant="h1">{title}</Typography>
+        </header>
+        {subtitle ? (
+          <Typography
+            className="[overflow-wrap:anywhere]"
+            tone="muted"
+            variant="p3"
+          >
+            {subtitle}
+          </Typography>
+        ) : null}
         {children}
       </section>
     </ScreenLayout>
@@ -52,18 +70,42 @@ export function StatusCard({
   title: string;
 }) {
   return (
-    <Card className="rounded-xl border border-border shadow-none ring-0">
-      <CardHeader>
-        <Typography as="div" variant="h3">
-          {title}
+    <section className="space-y-4">
+      <Typography variant="h2">{title}</Typography>
+      {description ? (
+        <Typography tone="muted" variant="p3">
+          {description}
         </Typography>
-        {description ? (
-          <Typography as="div" tone="muted" variant="p2">
-            {description}
-          </Typography>
-        ) : null}
-      </CardHeader>
-    </Card>
+      ) : null}
+    </section>
+  );
+}
+
+export function AdminMessage({
+  text,
+  tone,
+}: {
+  text: string;
+  tone: "warning" | "danger" | "success";
+}) {
+  const background = {
+    warning: "bg-[var(--warning-background)]",
+    danger: "bg-[var(--danger-background)]",
+    success: "bg-[var(--success-background)]",
+  }[tone];
+  const Icon = tone === "success" ? CircleCheck : CircleAlert;
+  return (
+    <Typography
+      className={`flex gap-2.5 rounded-xl p-3.5 ${background}`}
+      role={
+        tone === "danger" ? "alert" : tone === "success" ? "status" : undefined
+      }
+      tone={tone}
+      variant="p2"
+    >
+      <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
+    </Typography>
   );
 }
 
@@ -74,62 +116,35 @@ export function FieldError({
   error: unknown;
   fallback: string;
 }) {
-  if (!error) {
-    return null;
-  }
-
-  return (
-    <Typography
-      className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2"
-      role="alert"
-      tone="danger"
-      variant="p2"
-    >
-      {getApiErrorMessage(error, fallback)}
-    </Typography>
-  );
+  return error ? (
+    <AdminMessage tone="danger" text={getApiErrorMessage(error, fallback)} />
+  ) : null;
 }
 
-export function LocalError({ error }: { error: string | null }) {
-  if (!error) {
-    return null;
-  }
-
+export function ReferenceField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  const id = useFieldId(label);
   return (
-    <Typography
-      className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2"
-      role="alert"
-      tone="danger"
-      variant="p2"
-    >
-      {error}
-    </Typography>
-  );
-}
-
-export function SuccessMessage({ text }: { text: string }) {
-  return (
-    <Typography
-      className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2"
-      role="status"
-      tone="brand"
-      variant="p2"
-    >
-      {text}
-    </Typography>
-  );
-}
-
-export function WarningMessage({ text }: { text: string }) {
-  return (
-    <Typography
-      className="flex gap-2 rounded-lg border px-3 py-2 [border-color:var(--warning)] bg-[var(--warning-background)]"
-      tone="warning"
-      variant="p2"
-    >
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-      <span>{text}</span>
-    </Typography>
+    <div className="grid min-w-0 grid-cols-[min(40%,7rem)_minmax(0,1fr)] items-start gap-3">
+      <Label
+        className="font-normal text-muted-foreground leading-5"
+        htmlFor={id}
+      >
+        {label}
+      </Label>
+      <Textarea
+        className="min-h-0 resize-none rounded-none border-0 p-0 text-[length:var(--input-text-size)] leading-[var(--typography-body-line-height)] [overflow-wrap:anywhere] md:text-[length:var(--input-text-size)]"
+        id={id}
+        readOnly
+        rows={1}
+        value={value}
+      />
+    </div>
   );
 }
 
@@ -154,11 +169,11 @@ export function TextField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-medium" htmlFor={id}>
+      <Label className="leading-5" htmlFor={id}>
         {label}
       </Label>
       <Input
-        className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] read-only:bg-muted read-only:text-muted-foreground"
+        className="h-[var(--input-height)] rounded-xl bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] read-only:bg-muted md:text-[length:var(--input-text-size)]"
         id={id}
         inputMode={inputMode}
         onChange={(event) => onChange(event.currentTarget.value)}
@@ -173,11 +188,13 @@ export function TextField({
 
 export function TextareaField({
   label,
+  long = false,
   onChange,
   required,
   value,
 }: {
   label: string;
+  long?: boolean;
   onChange: (value: string) => void;
   required?: boolean;
   value: string;
@@ -186,11 +203,11 @@ export function TextareaField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-medium" htmlFor={id}>
+      <Label className="leading-5" htmlFor={id}>
         {label}
       </Label>
       <Textarea
-        className="min-h-28 rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)]"
+        className={`${long ? "min-h-48" : "min-h-29"} resize-none rounded-xl px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] leading-[var(--typography-body-line-height)] md:text-[length:var(--input-text-size)]`}
         id={id}
         onChange={(event) => onChange(event.currentTarget.value)}
         required={required}
@@ -217,12 +234,12 @@ export function SelectField({
 
   return (
     <div className="min-w-0 space-y-2">
-      <Label className="font-medium" htmlFor={id}>
+      <Label className="leading-5" htmlFor={id}>
         {label}
       </Label>
       <div className="relative min-w-0">
         <select
-          className="h-[var(--input-height)] w-full min-w-0 appearance-none rounded-[var(--input-radius)] border border-input bg-card px-[var(--input-padding-x)] pr-10 text-[length:var(--input-text-size)] outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-[var(--input-height)] w-full min-w-0 appearance-none rounded-xl border border-input bg-card px-[var(--input-padding-x)] pr-10 text-[length:var(--input-text-size)] outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           id={id}
           onChange={(event) => onChange(event.currentTarget.value)}
           required={required}

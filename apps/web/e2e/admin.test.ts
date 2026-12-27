@@ -90,7 +90,7 @@ for (const viewport of [
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Изменение канонического текста затронет всех пользователей общей библиотеки.",
+        "Изменения увидят все пользователи общей библиотеки.",
       ),
     ).toBeVisible();
     await expect(page.getByLabel("Часть")).toHaveAttribute("readonly", "");

@@ -26,17 +26,17 @@ export function SettingsRow({
   feedback,
   title,
   titleId,
-  titleVariant = "h3",
+  titleVariant = "p3",
   titleWeight,
 }: SettingsRowProps) {
   const isFillAction = actionLayout === "fill";
 
   return (
-    <section className="flex min-w-0 flex-col gap-[var(--component-settings-row-gap)] rounded-[var(--component-settings-row-radius)] border border-border bg-card p-[var(--component-settings-row-padding)] text-card-foreground">
+    <section className="flex min-w-0 flex-col gap-[var(--component-settings-row-gap)] justify-center border-b border-border py-[var(--component-settings-row-padding)]">
       <div
         className={cn(
           "flex min-w-0 items-center justify-between gap-[var(--component-settings-row-gap)]",
-          !isFillAction && "flex-wrap",
+          !isFillAction && "min-h-9 flex-wrap",
         )}
       >
         <div className={cn("min-w-0", isFillAction ? "shrink-0" : "flex-1")}>

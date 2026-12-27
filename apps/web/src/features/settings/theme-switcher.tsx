@@ -69,14 +69,14 @@ export function ThemeSwitcher() {
       action={
         <RadioGroup.Root
           aria-labelledby={titleId}
-          className="ml-auto flex h-9 w-full min-w-0 max-w-64 items-center gap-[3px] rounded-full bg-[var(--color-surface-muted)] p-[3px]"
+          className="ml-auto flex h-10 w-full min-w-0 max-w-66.5 items-center rounded-full bg-accent p-1"
           onValueChange={(value) => selectTheme(resolveTheme(value))}
           value={theme}
         >
           {themeNames.map((option) => (
             <RadioGroup.Item asChild key={option} value={option}>
               <Button
-                className="h-full min-w-0 flex-1 rounded-full px-2 text-[length:var(--typography-p1-size)] transition-colors focus-visible:ring-[var(--color-focus-ring)] data-[state=checked]:bg-[var(--color-surface-elevated)] data-[state=checked]:font-semibold data-[state=checked]:text-[var(--color-brand)] data-[state=checked]:hover:bg-[var(--color-surface-elevated)] data-[state=checked]:hover:text-[var(--color-brand)] data-[state=unchecked]:bg-transparent data-[state=unchecked]:font-medium data-[state=unchecked]:text-[var(--color-text-secondary)] data-[state=unchecked]:hover:bg-transparent data-[state=unchecked]:hover:text-[var(--color-text-secondary)]"
+                className="h-full min-w-0 flex-1 rounded-full px-0 text-[length:var(--typography-p2-size)] transition-colors focus-visible:ring-[var(--color-focus-ring)] data-[state=checked]:bg-[var(--color-surface-elevated)] data-[state=checked]:font-medium data-[state=checked]:text-[var(--color-brand)] data-[state=checked]:hover:bg-[var(--color-surface-elevated)] data-[state=checked]:hover:text-[var(--color-brand)] data-[state=unchecked]:bg-transparent data-[state=unchecked]:font-normal data-[state=unchecked]:text-[var(--color-text-secondary)] data-[state=unchecked]:hover:bg-transparent data-[state=unchecked]:hover:text-[var(--color-text-secondary)]"
                 onKeyDown={handleKeyDown}
                 size="lg"
                 type="button"
@@ -91,8 +91,6 @@ export function ThemeSwitcher() {
       actionLayout="fill"
       title={strings.settings.theme}
       titleId={titleId}
-      titleVariant="p3"
-      titleWeight="medium"
     />
   );
 }

@@ -174,9 +174,9 @@ body {
   --button-font-sm: 14px;
   --button-height: 48px;
   --button-radius: 10px;
-  --component-admin-form-field-gap: 12px;
-  --component-admin-form-nested-inset: 20px;
-  --component-admin-form-section-gap: 18px;
+  --component-admin-form-field-gap: 20px;
+  --component-admin-form-nested-inset: 16px;
+  --component-admin-form-section-gap: 40px;
   --component-bottom-nav-background: var(--color-bg);
   --component-bottom-nav-border: var(--color-border);
   --component-bottom-nav-gap: 0px;
@@ -222,8 +222,7 @@ body {
   --component-shloka-result-offset: 149px;
   --component-shloka-result-note-size: 15px;
   --component-settings-row-gap: 12px;
-  --component-settings-row-padding: 14px;
-  --component-settings-row-radius: 12px;
+  --component-settings-row-padding: 20px;
   --component-streak-counter-size: 32px;
   --component-streak-gap: 4px;
   --component-streak-height: 32px;

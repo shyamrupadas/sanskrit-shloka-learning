@@ -19,32 +19,32 @@ export function TipAccordionItem({
   const Indicator = isExpanded ? ChevronDown : ChevronRight;
 
   return (
-    <article className="flex flex-col gap-2.5 rounded-xl border bg-card p-[var(--component-card-padding)] [border-color:var(--component-tip-accordion-border)]">
+    <article className="relative after:absolute after:inset-x-0 after:bottom-0 after:left-6.5 after:h-px after:bg-[var(--component-tip-accordion-border)] last:after:hidden">
       <button
         aria-controls={contentId}
         aria-expanded={isExpanded}
-        className="flex w-full items-center gap-2 text-left"
+        className="flex w-full items-center gap-2 py-5 text-left"
         onClick={() => setIsExpanded((current) => !current)}
         type="button"
       >
+        <Indicator
+          aria-hidden="true"
+          className="size-4.5 shrink-0 text-[color:var(--color-text-tertiary)]"
+        />
         <Typography
           as="span"
-          className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"
-          variant="h3"
+          className="min-w-0 flex-1 [overflow-wrap:anywhere]"
+          variant="p3"
+          weight={isExpanded ? "medium" : "normal"}
         >
           {title}
         </Typography>
-        <Indicator
-          aria-hidden="true"
-          className="size-5 shrink-0 text-muted-foreground"
-        />
       </button>
       {isExpanded ? (
         <Typography
-          className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+          className="-mt-1 pb-5 pl-6.5 whitespace-pre-wrap [overflow-wrap:anywhere]"
           id={contentId}
-          tone="muted"
-          variant="p2"
+          variant="p3"
         >
           {text}
         </Typography>

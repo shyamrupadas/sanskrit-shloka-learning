@@ -40,12 +40,19 @@ test("protects native Back, persists order and deletion, and keeps catalog forms
   await expect(page.getByRole("heading", { level: 1, name: "Админка", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Обучение/ }).click();
   await page.getByRole("link", { name: "Добавить совет", exact: true }).click();
-  await page.getByLabel("Заголовок *").fill("Новый совет");
+  const title = page.getByLabel("Заголовок *");
+  const longTitle = "Как постепенно запоминать длинную шлоку, сохранять внимание и возвращаться к повторению после перерыва в занятиях";
+  await title.fill(longTitle);
+  await expect(title).toHaveAccessibleDescription(`${longTitle.length} / 120`);
+  expect(await title.evaluate((field) =>
+    field.scrollWidth <= field.clientWidth && field.scrollHeight <= field.clientHeight,
+  )).toBe(true);
   await page.getByLabel("Текст *").fill("Строка\n\nЕщё строка");
   await page.goBack();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Остаться", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/learning\/new$/);
+  await expect(title).toHaveValue(longTitle);
   await expect(page.getByLabel("Текст *")).toHaveValue("Строка\n\nЕщё строка");
   await page.goBack();
   await page.getByRole("button", { name: "Выйти без сохранения", exact: true }).click();
@@ -79,6 +86,6 @@ test("protects native Back, persists order and deletion, and keeps catalog forms
   await page.getByRole("link", { name: "Каталог шлок", exact: true }).click();
   await page.getByRole("link", { name: "Админка", exact: true }).click();
   await expect(page.getByRole("navigation", { name: "Основная навигация" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Еще", exact: true }).click();
+  await page.getByRole("link", { name: "Ещё", exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
 });

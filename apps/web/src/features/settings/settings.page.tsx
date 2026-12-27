@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { LogOut, Shield } from "lucide-react";
+import { ChevronRight, Shield } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   BottomNavigation,
   ScreenLayout,
-  SectionTitle,
   SettingsRow,
   Typography,
 } from "@/shared/design-system/components";
@@ -61,8 +60,10 @@ export function SettingsPage() {
       contentClassName="px-[var(--screen-gutter)] pt-3 pb-5"
       footer={<BottomNavigation activeSection="settings" fixed={false} />}
     >
-      <section className="min-w-0 space-y-4">
-        <SectionTitle title={strings.settings.title} />
+      <section className="min-w-0">
+        <Typography className="mb-5" variant="h1">
+          {strings.settings.title}
+        </Typography>
 
         {settingsQuery.isPending ? (
           <StatusCard title={strings.common.loading} />
@@ -80,6 +81,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-center">
                 <Switch
                   aria-labelledby="hard-mode-title"
+                  className="data-[size=lg]:data-unchecked:bg-border"
                   checked={hardMode}
                   disabled={settingsMutation.isPending}
                   onCheckedChange={(checked) =>
@@ -116,39 +118,46 @@ export function SettingsPage() {
         <ThemeSwitcher />
 
         {auth.account?.roles.includes("admin") ? (
-          <SettingsRow
-            action={
-              <Button
-                asChild
-                className="h-[var(--button-height)] px-4 text-[length:var(--button-font-size)]"
-                variant="outline"
-              >
-                <Link to={routePaths.admin}>
-                  <Shield />
-                  {strings.settings.adminAction}
-                </Link>
-              </Button>
-            }
-            title={strings.settings.adminTitle}
-          />
+          <Link
+            className="flex min-h-20 items-center gap-3.5 border-b border-border"
+            to={routePaths.admin}
+          >
+            <Shield
+              aria-hidden="true"
+              className="size-5 text-muted-foreground"
+            />
+            <Typography as="span" className="flex-1" variant="p3">
+              {strings.settings.adminAction}
+            </Typography>
+            <ChevronRight
+              aria-hidden="true"
+              className="size-4.5 text-[color:var(--color-text-tertiary)]"
+            />
+          </Link>
         ) : null}
 
-        <SettingsRow
-          action={
+        <section className="mt-8 space-y-1">
+          <Typography as="h2" tone="muted" variant="p2" weight="medium">
+            {strings.settings.accountTitle}
+          </Typography>
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <Typography
+              className="min-w-0 [overflow-wrap:anywhere]"
+              variant="p3"
+            >
+              {auth.account?.email}
+            </Typography>
             <Button
-              className="h-[var(--button-height)] px-4 text-[length:var(--button-font-size)]"
+              className="h-11 px-0 text-[length:var(--button-font-size)] text-destructive"
               disabled={isLoggingOut}
               onClick={handleLogout}
               type="button"
-              variant="destructive"
+              variant="link"
             >
-              <LogOut />
               {strings.auth.logout}
             </Button>
-          }
-          description={auth.account?.email}
-          title={strings.settings.accountTitle}
-        />
+          </div>
+        </section>
       </section>
     </ScreenLayout>
   );

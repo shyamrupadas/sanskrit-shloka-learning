@@ -253,7 +253,7 @@ describe("settings page", () => {
     expect(
       await screen.findByText(adminSession.account.email),
     ).toBeInTheDocument();
-    expect(screen.getByText("Каталог")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Учётная запись" })).toBeVisible();
     expect(
       screen.queryByText(
         "Пополняйте и исправляйте общую библиотеку шлок.",

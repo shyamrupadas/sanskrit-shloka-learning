@@ -62,10 +62,7 @@ export function AdminShlokaEditPage({ shlokaCode }: { shlokaCode: string }) {
   useUnauthorizedRedirect(shlokaQuery.error);
 
   return (
-    <AdminShell
-      subtitle={strings.admin.editShlokaSubtitle}
-      title={strings.admin.editShlokaTitle}
-    >
+    <AdminShell title={strings.admin.editShlokaTitle}>
       {shlokaQuery.isPending ? (
         <StatusCard title={strings.common.loading} />
       ) : shlokaQuery.error ? (

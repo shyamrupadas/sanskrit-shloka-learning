@@ -9,11 +9,10 @@ import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
 import { useSession, useUnauthorizedRedirect } from "@/shared/session";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 
-import { AdminShell } from "./ui/admin-page";
+import { AdminMessage, AdminShell } from "./ui/admin-page";
 import { TipListState, tipButtonClass } from "./ui/tip-list-state";
 
 export function AdminTipEditorPage() {
@@ -32,10 +31,23 @@ export function AdminTipEditorPage() {
   const tip = query.data?.items.find((item) => item.id === tipId);
 
   return (
-    <AdminShell backTo={routePaths.adminLearning} backLabel={strings.learning.title} title={tipId ? strings.adminTips.editTitle : strings.adminTips.newTitle} subtitle={strings.adminTips.publishDescription}>
-      {!tipId ? <TipForm /> : query.isPending ? <TipListState state="loading" /> : query.isError ? (
+    <AdminShell
+      backTo={routePaths.adminLearning}
+      backLabel={strings.learning.title}
+      title={tipId ? strings.adminTips.editTitle : strings.adminTips.newTitle}
+      subtitle={strings.adminTips.publishDescription}
+    >
+      {!tipId ? (
+        <TipForm />
+      ) : query.isPending ? (
+        <TipListState state="loading" />
+      ) : query.isError ? (
         <TipListState state="error" onRetry={() => void query.refetch()} />
-      ) : tip ? <TipForm key={tip.id} tip={tip} /> : <Typography role="alert">{strings.adminTips.missing}</Typography>}
+      ) : tip ? (
+        <TipForm key={tip.id} tip={tip} />
+      ) : (
+        <Typography role="alert">{strings.adminTips.missing}</Typography>
+      )}
     </AdminShell>
   );
 }
@@ -50,7 +62,9 @@ function TipForm({ tip }: { tip?: ApiTypes.LearningTipDto }) {
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
   const dirty = title !== (tip?.title ?? "") || text !== (tip?.text ?? "");
   const blocker = useBlocker({
@@ -58,10 +72,21 @@ function TipForm({ tip }: { tip?: ApiTypes.LearningTipDto }) {
     enableBeforeUnload: () => dirty && !saved.current,
     withResolver: true,
   });
-  const mutation = useMutation({ mutationFn: (body: ApiTypes.SaveLearningTipRequest) => tip ? apiClient.updateTip(tip.id, body) : apiClient.tips(body) });
+  const mutation = useMutation({
+    mutationFn: (body: ApiTypes.SaveLearningTipRequest) =>
+      tip ? apiClient.updateTip(tip.id, body) : apiClient.tips(body),
+  });
   useUnauthorizedRedirect(mutation.error);
-  const titleError = !title.trim() ? strings.adminTips.titleRequired : [...title.trim()].length > 120 ? strings.adminTips.titleLimit : undefined;
-  const textError = !text.trim() ? strings.adminTips.textRequired : [...text.trim()].length > 2000 ? strings.adminTips.textLimit : undefined;
+  const titleError = !title.trim()
+    ? strings.adminTips.titleRequired
+    : [...title.trim()].length > 120
+      ? strings.adminTips.titleLimit
+      : undefined;
+  const textError = !text.trim()
+    ? strings.adminTips.textRequired
+    : [...text.trim()].length > 2000
+      ? strings.adminTips.textLimit
+      : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,41 +97,162 @@ function TipForm({ tip }: { tip?: ApiTypes.LearningTipDto }) {
       await mutation.mutateAsync({ title: title.trim(), text: text.trim() });
       if (!mounted.current) return;
       saved.current = true;
-      await router.navigate({ to: routePaths.adminLearning, search: { published: true }, ignoreBlocker: true });
+      await router.navigate({
+        to: routePaths.adminLearning,
+        search: { published: true },
+        ignoreBlocker: true,
+      });
     } catch {
       // The mutation error is shown with the unchanged form values.
     }
   }
 
-  return <>
-    <form className="space-y-5" noValidate onSubmit={submit}>
-      <div className="space-y-2">
-        <Label className="leading-[1.25]" htmlFor="tip-title">{strings.adminTips.title}</Label>
-        <Input aria-describedby="tip-title-count tip-title-error" aria-invalid={submitted && !!titleError} className="h-[var(--input-height)] rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)]" disabled={mutation.isPending} id="tip-title" onChange={(event) => setTitle(event.target.value)} placeholder={strings.adminTips.titlePlaceholder} required value={title} />
-        <Typography id="tip-title-count" tone="muted" variant="p1">{[...title].length} / 120</Typography>
-        {submitted && titleError ? <Typography id="tip-title-error" tone="danger" variant="p1">{titleError}</Typography> : null}
-        <Label className="leading-[1.25]" htmlFor="tip-text">{strings.adminTips.text}</Label>
-        <Textarea aria-describedby="tip-text-count tip-text-error" aria-invalid={submitted && !!textError} className="min-h-60 resize-none rounded-[var(--input-radius)] bg-card px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] placeholder:text-[color:var(--color-text-tertiary)] [overflow-wrap:anywhere]" disabled={mutation.isPending} id="tip-text" onChange={(event) => setText(event.target.value)} placeholder={strings.adminTips.textPlaceholder} required value={text} />
-        <Typography id="tip-text-count" tone="muted" variant="p1">{[...text].length} / 2000</Typography>
-        {submitted && textError ? <Typography id="tip-text-error" tone="danger" variant="p1">{textError}</Typography> : null}
-      </div>
-      {mutation.isError ? <Typography className="rounded-lg border border-destructive/30 bg-destructive/10 p-3" role="alert" tone="danger" variant="p2">{strings.adminTips.saveError}</Typography> : null}
-      <div className="flex gap-3">
-        <Button className={`${tipButtonClass} text-[length:var(--button-font-size)]`} disabled={mutation.isPending} type="submit">{mutation.isPending ? strings.adminTips.saving : strings.adminTips.save}</Button>
-        <Button asChild className={`${tipButtonClass} text-[length:var(--button-font-size)] bg-card text-primary`} variant="outline"><Link to={routePaths.adminLearning}>{strings.adminTips.cancel}</Link></Button>
-      </div>
-    </form>
-    <Dialog.Root open={blocker.status === "blocked"} onOpenChange={(open) => { if (!open) blocker.reset?.(); }}>
-      <ModalContent>
-        <div className="space-y-4">
-          <Dialog.Title asChild><Typography as="h1" variant="p4" weight="bold">{strings.adminTips.leaveTitle}</Typography></Dialog.Title>
-          <Dialog.Description asChild><Typography tone="muted" variant="p2">{strings.adminTips.leaveDescription}</Typography></Dialog.Description>
-          <div className="flex flex-col gap-2">
-            <Button className={`${tipButtonClass} text-[length:var(--button-font-size)] w-full`} onClick={() => blocker.reset?.()}>{strings.adminTips.stay}</Button>
-            <Button className={`${tipButtonClass} text-[length:var(--button-font-size)] w-full bg-card text-primary`} onClick={() => blocker.proceed?.()} variant="outline">{strings.adminTips.leave}</Button>
-          </div>
+  return (
+    <>
+      <form className="space-y-6" noValidate onSubmit={submit}>
+        <TipField
+          id="tip-title"
+          label={strings.adminTips.title}
+          value={title}
+          onChange={setTitle}
+          placeholder={strings.adminTips.titlePlaceholder}
+          disabled={mutation.isPending}
+          error={submitted ? titleError : undefined}
+        />
+        <TipField
+          id="tip-text"
+          label={strings.adminTips.text}
+          value={text}
+          onChange={setText}
+          placeholder={strings.adminTips.textPlaceholder}
+          disabled={mutation.isPending}
+          error={submitted ? textError : undefined}
+        />
+        {mutation.isError ? (
+          <AdminMessage tone="danger" text={strings.adminTips.saveError} />
+        ) : null}
+        <div className="flex flex-col gap-2 pt-4">
+          <Button
+            className={`${tipButtonClass} text-[length:var(--button-font-size)] disabled:bg-[var(--disabled-background)] disabled:text-[var(--disabled-foreground)] disabled:opacity-100`}
+            disabled={mutation.isPending}
+            type="submit"
+          >
+            {mutation.isPending
+              ? strings.adminTips.saving
+              : strings.adminTips.save}
+          </Button>
+          <Button
+            asChild
+            className="h-11 text-[length:var(--button-font-size)]"
+            variant="link"
+          >
+            <Link to={routePaths.adminLearning}>
+              {strings.adminTips.cancel}
+            </Link>
+          </Button>
         </div>
-      </ModalContent>
-    </Dialog.Root>
-  </>;
+      </form>
+      <Dialog.Root
+        open={blocker.status === "blocked"}
+        onOpenChange={(open) => {
+          if (!open) blocker.reset?.();
+        }}
+      >
+        <ModalContent>
+          <div className="space-y-4">
+            <Dialog.Title asChild>
+              <Typography as="h1" variant="p4" weight="bold">
+                {strings.adminTips.leaveTitle}
+              </Typography>
+            </Dialog.Title>
+            <Dialog.Description asChild>
+              <Typography tone="muted" variant="p2">
+                {strings.adminTips.leaveDescription}
+              </Typography>
+            </Dialog.Description>
+            <div className="flex flex-col gap-2">
+              <Button
+                className={`${tipButtonClass} text-[length:var(--button-font-size)] w-full`}
+                onClick={() => blocker.reset?.()}
+              >
+                {strings.adminTips.stay}
+              </Button>
+              <Button
+                className={`${tipButtonClass} text-[length:var(--button-font-size)] w-full bg-card text-primary`}
+                onClick={() => blocker.proceed?.()}
+                variant="outline"
+              >
+                {strings.adminTips.leave}
+              </Button>
+            </div>
+          </div>
+        </ModalContent>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function TipField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  disabled,
+  error,
+}: {
+  id: "tip-title" | "tip-text";
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  disabled: boolean;
+  error: string | undefined;
+}) {
+  const title = id === "tip-title";
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <Label className="leading-5" htmlFor={id}>
+          {label}
+        </Label>
+        <Typography id={`${id}-count`} tone="muted" variant="p1">
+          {[...value].length} / {title ? 120 : 2000}
+        </Typography>
+      </div>
+      <Textarea
+        aria-describedby={error ? `${id}-count ${id}-error` : `${id}-count`}
+        aria-invalid={!!error}
+        className={`${title ? "min-h-12" : "min-h-64"} resize-none rounded-xl px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] leading-[var(--typography-body-line-height)] placeholder:text-[color:var(--color-text-tertiary)] disabled:bg-muted disabled:opacity-100 aria-invalid:not-focus-visible:ring-0 md:text-[length:var(--input-text-size)]`}
+        disabled={disabled}
+        id={id}
+        onChange={(event) =>
+          onChange(
+            title
+              ? event.target.value.replace(/[\r\n]/g, "")
+              : event.target.value,
+          )
+        }
+        onKeyDown={(event) => {
+          if (
+            title &&
+            event.key === "Enter" &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        placeholder={placeholder}
+        required
+        rows={1}
+        value={value}
+      />
+      {error ? (
+        <Typography id={`${id}-error`} tone="danger" variant="p2">
+          {error}
+        </Typography>
+      ) : null}
+    </div>
+  );
 }

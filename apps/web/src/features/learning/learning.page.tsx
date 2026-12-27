@@ -5,7 +5,6 @@ import {
   BottomNavigation,
   EmptyState,
   ScreenLayout,
-  SectionTitle,
   TipAccordionItem,
   Typography,
 } from "@/shared/design-system/components";
@@ -28,7 +27,9 @@ export function LearningPage() {
         if (active) setFailed(true);
       },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [apiClient, request]);
 
   return (
@@ -36,8 +37,8 @@ export function LearningPage() {
       contentClassName="px-[var(--screen-gutter)] pt-3 pb-5"
       footer={<BottomNavigation activeSection="learning" fixed={false} />}
     >
-      <section className="mx-auto w-full min-w-0 max-w-[688px] space-y-4">
-        <SectionTitle title={strings.learning.title} />
+      <section className="mx-auto w-full min-w-0 max-w-[688px] space-y-5">
+        <Typography variant="h1">{strings.learning.title}</Typography>
         {failed ? (
           <EmptyState
             action={
@@ -54,20 +55,22 @@ export function LearningPage() {
             actionFullWidth
             description={strings.learning.errorDescription}
             showIcon={false}
+            variant="plain"
             title={strings.learning.errorTitle}
           />
         ) : items === undefined ? (
-          <Typography role="status" tone="muted" variant="p2">
+          <Typography role="status" tone="muted" variant="p3">
             {strings.learning.loading}
           </Typography>
         ) : items.length === 0 ? (
           <EmptyState
             description={strings.learning.emptyDescription}
             showIcon={false}
+            variant="plain"
             title={strings.learning.empty}
           />
         ) : (
-          <div className="space-y-4">
+          <div>
             {items.map((tip, index) => (
               <TipAccordionItem
                 defaultExpanded={index === items.length - 1}
