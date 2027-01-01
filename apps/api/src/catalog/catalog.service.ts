@@ -13,6 +13,11 @@ import {
   type ShlokaRecord,
 } from "./catalog.repository.js";
 import { formatShlokaDisplayTitle } from "./shloka-display-title.js";
+import {
+  buildPadaUnitsFromPadas,
+  reconcilePadaUnitsFromLegacyPadas,
+  type ShlokaPadaRecord,
+} from "./shloka-units.js";
 
 const catalogCacheFreshTtlMs = 30_000;
 const catalogCacheStaleTtlMs = 5 * 60_000;
@@ -33,6 +38,7 @@ export interface LibraryShlokaDetails {
   number: string;
   text: string;
   padas: string[];
+  padaUnits: ApiTypes.ShlokaPadaDto[];
   fullTranslation?: string;
 }
 
@@ -204,7 +210,7 @@ export class CatalogService {
         ...(normalized.chapterCode ? { chapterCode: normalized.chapterCode } : {}),
         number: normalized.number,
         referenceKey: reference.referenceKey,
-        padas: normalized.padas,
+        padaUnits: buildPadaUnitsFromPadas(normalized.padas),
         ...(normalized.fullTranslation ? { fullTranslation: normalized.fullTranslation } : {}),
         sortPartOrder: part?.order ?? 0,
         sortChapterOrder: chapter?.order ?? 0,
@@ -286,6 +292,7 @@ export class CatalogService {
       number: shloka.number,
       text: shloka.text,
       padas: [...shloka.padas],
+      padaUnits: toDetailedPadaUnits(shloka.padaUnits),
       ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
     };
   }
@@ -327,7 +334,7 @@ export class CatalogService {
 
     const updated = await this.catalog.updateShloka({
       code: shloka.code,
-      padas: normalized.padas,
+      padaUnits: reconcilePadaUnitsFromLegacyPadas(shloka.padaUnits, normalized.padas),
       ...(normalized.fullTranslation ? { fullTranslation: normalized.fullTranslation } : {}),
     });
     this.clearCatalogCaches();
@@ -779,7 +786,23 @@ function toLibraryShloka(shloka: ShlokaRecord): ApiTypes.LibraryShlokaDto {
 
 function hasValidDetailedShlokaStructure(shloka: ShlokaRecord): boolean {
   return hasFourNonEmptyPadas(shloka.padas) &&
-    shloka.text === shloka.padas.join("\n");
+    shloka.text === shloka.padas.join("\n") &&
+    hasValidPadaUnits(shloka.padaUnits);
+}
+
+function hasValidPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): boolean {
+  if (padaUnits.length !== shlokaPadaCount) {
+    return false;
+  }
+  return padaUnits.every((pada, padaIndex) =>
+    pada.position === padaIndex + 1 &&
+    pada.units.length > 0 &&
+    pada.units.every((unit, unitIndex) =>
+      unit.position === unitIndex + 1 &&
+      unit.spellingRu.trim().length > 0 &&
+      unit.spellingEn.trim().length > 0,
+    ),
+  );
 }
 
 function cloneLibraryShlokas(shlokas: ApiTypes.LibraryShlokaDto[]): ApiTypes.LibraryShlokaDto[] {
@@ -807,8 +830,44 @@ function toAdminShloka(shloka: ShlokaRecord, source: SourceRecord): ApiTypes.Adm
     number: shloka.number,
     text: shloka.text,
     padas: [...shloka.padas],
+    padaUnits: toAdminPadaUnits(shloka.padaUnits),
     ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
   };
+}
+
+function toDetailedPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ApiTypes.ShlokaPadaDto[] {
+  return [...padaUnits]
+    .sort((left, right) => left.position - right.position)
+    .map((pada) => ({
+      position: pada.position,
+      leadingSeparator: pada.leadingSeparator,
+      units: [...pada.units]
+        .sort((left, right) => left.position - right.position)
+        .map((unit) => ({
+          position: unit.position,
+          separator: unit.separator,
+          writing: unit.spellingRu,
+          ...(unit.translationRu !== undefined ? { translation: unit.translationRu } : {}),
+        })),
+    }));
+}
+
+function toAdminPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ApiTypes.AdminShlokaPadaDto[] {
+  return [...padaUnits]
+    .sort((left, right) => left.position - right.position)
+    .map((pada) => ({
+      position: pada.position,
+      leadingSeparator: pada.leadingSeparator,
+      units: [...pada.units]
+        .sort((left, right) => left.position - right.position)
+        .map((unit) => ({
+          position: unit.position,
+          separator: unit.separator,
+          transliterationRu: unit.spellingRu,
+          transliterationEn: unit.spellingEn,
+          ...(unit.translationRu !== undefined ? { translationRu: unit.translationRu } : {}),
+        })),
+    }));
 }
 
 function normalizeCode(value: string | undefined): string {

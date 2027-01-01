@@ -267,11 +267,25 @@ namespace SanskritShlokaLearning {
   @minLength(1)
   scalar NonEmptyString extends string;
 
+  model ShlokaUnitDto {
+    position: int32;
+    separator: string;
+    writing: string;
+    translation?: string;
+  }
+
+  model ShlokaPadaDto {
+    position: int32;
+    leadingSeparator: string;
+    units: ShlokaUnitDto[];
+  }
+
   model LibraryShlokaDetailsDto {
     ...LibraryShlokaDto;
     @minItems(4)
     @maxItems(4)
     padas: NonEmptyString[];
+    padaUnits: ShlokaPadaDto[];
   }
 
   model OkLibraryResponse {
@@ -441,6 +455,20 @@ namespace SanskritShlokaLearning {
     @body shloka: LibraryShlokaDto;
   }
 
+  model AdminShlokaUnitDto {
+    position: int32;
+    separator: string;
+    transliterationRu: string;
+    transliterationEn: string;
+    translationRu?: string;
+  }
+
+  model AdminShlokaPadaDto {
+    position: int32;
+    leadingSeparator: string;
+    units: AdminShlokaUnitDto[];
+  }
+
   model AdminShlokaDto {
     code: string;
     sourceCode: string;
@@ -452,6 +480,7 @@ namespace SanskritShlokaLearning {
     number: string;
     text: string;
     padas: string[];
+    padaUnits: AdminShlokaPadaDto[];
     fullTranslation?: string;
   }
 

@@ -34,6 +34,15 @@ const learningShloka = shloka({
 const learningShlokaDetails = {
   ...learningShloka,
   padas: learningPadas,
+  padaUnits: learningPadas.map((pada, padaIndex) => ({
+    position: padaIndex + 1,
+    leadingSeparator: "",
+    units: pada.split(" ").map((word, wordIndex, words) => ({
+      position: wordIndex + 1,
+      separator: wordIndex === words.length - 1 ? "" : " ",
+      writing: word,
+    })),
+  })),
 } satisfies ApiTypes.LibraryShlokaDetailsDto;
 const secondLearningShloka = shloka({
   code: "gita-4-7",

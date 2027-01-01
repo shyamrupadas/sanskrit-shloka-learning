@@ -48,7 +48,22 @@ export interface AdminShlokaDto {
   number: string;
   text: string;
   padas: string[];
+  padaUnits: AdminShlokaPadaDto[];
   fullTranslation?: string;
+}
+
+export interface AdminShlokaPadaDto {
+  position: number;
+  leadingSeparator: string;
+  units: AdminShlokaUnitDto[];
+}
+
+export interface AdminShlokaUnitDto {
+  position: number;
+  separator: string;
+  transliterationRu: string;
+  transliterationEn: string;
+  translationRu?: string;
 }
 
 export interface AdminSourceDto {
@@ -204,6 +219,7 @@ export interface LibraryShlokaDetailsDto {
   personalStatus: LibraryShlokaStatus;
   fullTranslation?: string;
   padas: NonEmptyString[];
+  padaUnits: ShlokaPadaDto[];
 }
 
 export interface LibraryShlokaDto {
@@ -249,6 +265,19 @@ export type ReviewResult = "remembered_without_error" | "remembered_with_error" 
 export interface SaveLearningTipRequest {
   title: string;
   text: string;
+}
+
+export interface ShlokaPadaDto {
+  position: number;
+  leadingSeparator: string;
+  units: ShlokaUnitDto[];
+}
+
+export interface ShlokaUnitDto {
+  position: number;
+  separator: string;
+  writing: string;
+  translation?: string;
 }
 
 export interface SourceChapterOptionDto {

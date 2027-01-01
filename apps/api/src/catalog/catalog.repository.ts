@@ -1,4 +1,7 @@
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
+import type { ShlokaPadaRecord } from "./shloka-units.js";
+
+export type { ShlokaPadaRecord, ShlokaUnitRecord } from "./shloka-units.js";
 
 export interface SourceChapterRecord {
   code: string;
@@ -32,6 +35,7 @@ export interface ShlokaRecord {
   number: string;
   text: string;
   padas: string[];
+  padaUnits: ShlokaPadaRecord[];
   fullTranslation?: string;
   sortSourceTitle: string;
   sortPartOrder: number;
@@ -56,7 +60,7 @@ export interface CreateShlokaRecordInput {
   chapterCode?: string;
   number: string;
   referenceKey: string;
-  padas: string[];
+  padaUnits: ShlokaPadaRecord[];
   fullTranslation?: string;
   sortPartOrder: number;
   sortChapterOrder: number;
@@ -72,7 +76,7 @@ export interface UpdateSourceRecordInput {
 
 export interface UpdateShlokaRecordInput {
   code: string;
-  padas: string[];
+  padaUnits: ShlokaPadaRecord[];
   fullTranslation?: string;
 }
 

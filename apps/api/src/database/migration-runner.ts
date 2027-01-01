@@ -5,6 +5,7 @@ import type pg from "pg";
 export interface Migration {
   id: string;
   statements: readonly string[];
+  apply?: (client: MigrationExecutor) => Promise<void>;
 }
 
 export interface MigrationExecutor {
@@ -120,7 +121,10 @@ async function releaseMigrationLock(client: MigrationExecutor): Promise<void> {
 }
 
 export function calculateMigrationChecksum(migration: Migration): string {
-  return createHash("sha256").update(migration.statements.join("\n\n")).digest("hex");
+  const checksumSource = migration.apply
+    ? `${migration.statements.join("\n\n")}\n\n${migration.apply.toString()}`
+    : migration.statements.join("\n\n");
+  return createHash("sha256").update(checksumSource).digest("hex");
 }
 
 async function ensureSchemaMigrationsTable(client: MigrationExecutor): Promise<void> {
@@ -138,9 +142,13 @@ async function applyMigration(
   migration: Migration,
   checksum: string,
 ): Promise<void> {
-  const batch = renderMigrationBatch(migration, checksum);
-
   try {
+    if (migration.apply) {
+      await applyTransactionalMigrationCallback(client, migration, checksum);
+      return;
+    }
+
+    const batch = renderMigrationBatch(migration, checksum);
     await client.query(batch);
   } catch (error) {
     try {
@@ -157,6 +165,23 @@ async function applyMigration(
       { cause: error },
     );
   }
+}
+
+async function applyTransactionalMigrationCallback(
+  client: MigrationExecutor,
+  migration: Migration,
+  checksum: string,
+): Promise<void> {
+  await client.query("begin");
+  for (const statement of migration.statements) {
+    await client.query(statement);
+  }
+  await migration.apply?.(client);
+  await client.query(
+    "insert into schema_migrations (id, checksum) values ($1, $2)",
+    [migration.id, checksum],
+  );
+  await client.query("commit");
 }
 
 function renderMigrationBatch(migration: Migration, checksum: string): string {

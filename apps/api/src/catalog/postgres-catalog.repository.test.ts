@@ -4,6 +4,8 @@ import type pg from "pg";
 
 import type { DatabaseExecutor, DatabaseService } from "../database/database.service.js";
 import { PostgresCatalogRepository } from "./postgres-catalog.repository.js";
+import type { ShlokaPadaRecord } from "./shloka-units.js";
+import { buildPadaUnitsFromPadas } from "./shloka-units.js";
 
 describe("PostgresCatalogRepository", () => {
   test("runs catalog writes as single database statements", async () => {
@@ -30,7 +32,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "chapter-1",
       number: "1",
       referenceKey: "gita:chapter-1:1",
-      padas: ["first pada", "second pada", "third pada", "fourth pada"],
+      padaUnits: buildPadaUnitsFromPadas(["first pada", "second pada", "third pada", "fourth pada"]),
       sortPartOrder: 0,
       sortChapterOrder: 1,
     });
@@ -42,6 +44,7 @@ describe("PostgresCatalogRepository", () => {
     assert.ok(database.directQueries[0]?.includes("insert into source_chapters"));
     assert.ok(database.directQueries[1]?.includes("insert into shlokas"));
     assert.ok(database.directQueries[1]?.includes("insert into shloka_padas"));
+    assert.ok(database.directQueries[1]?.includes("insert into shloka_units"));
   });
 
   test("updates catalog records and materialized shloka titles in one transaction", async () => {
@@ -63,7 +66,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "1",
       number: "1",
       referenceKey: "gita/1/1",
-      padas: ["first pada"],
+      padaUnits: buildPadaUnitsFromPadas(["first pada"]),
       sortPartOrder: 0,
       sortChapterOrder: 1,
     });
@@ -78,9 +81,13 @@ describe("PostgresCatalogRepository", () => {
       ],
       parts: [],
     });
+    const updatedPadaUnits = buildPadaUnitsFromPadas(["updated first", "updated second"]);
+    const updatedUnit = updatedPadaUnits[0]?.units[0];
+    assert.ok(updatedUnit);
+    updatedUnit.translationRu = "первое слово";
     const updatedShloka = await repository.updateShloka({
       code: "gita-1-1",
-      padas: ["updated first", "updated second"],
+      padaUnits: updatedPadaUnits,
       fullTranslation: "Updated translation",
     });
 
@@ -95,6 +102,7 @@ describe("PostgresCatalogRepository", () => {
     assert.deepEqual(updatedShloka.padas, ["updated first", "updated second"]);
     assert.equal(updatedShloka.text, "updated first\nupdated second");
     assert.equal(updatedShloka.fullTranslation, "Updated translation");
+    assert.equal(updatedShloka.padaUnits[0]?.units[0]?.translationRu, "первое слово");
     assert.ok(database.transactionQueries.some((query) => query.includes("update shloka_sources")));
     assert.ok(database.transactionQueries.some((query) => query.includes("set display_title")));
     assert.ok(database.transactionQueries.some((query) => query.includes("update shlokas")));
@@ -143,7 +151,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "1",
       number: "1",
       referenceKey: "sb/1/1/1",
-      padas: ["first canto"],
+      padaUnits: buildPadaUnitsFromPadas(["first canto"]),
       sortPartOrder: 1,
       sortChapterOrder: 1,
     });
@@ -156,7 +164,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "1",
       number: "1",
       referenceKey: "sb/2/1/1",
-      padas: ["second canto"],
+      padaUnits: buildPadaUnitsFromPadas(["second canto"]),
       sortPartOrder: 2,
       sortChapterOrder: 1,
     });
@@ -323,7 +331,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "chapter-1",
       number: "1",
       referenceKey: "gita/chapter-1/1",
-      padas: ["first pada"],
+      padaUnits: buildPadaUnitsFromPadas(["first pada"]),
       sortPartOrder: 0,
       sortChapterOrder: 1,
     });
@@ -356,7 +364,7 @@ describe("PostgresCatalogRepository", () => {
       chapterCode: "chapter-1",
       number: "1",
       referenceKey: "gita/chapter-1/1",
-      padas: ["first pada"],
+      padaUnits: buildPadaUnitsFromPadas(["first pada"]),
       sortPartOrder: 0,
       sortChapterOrder: 1,
     });
@@ -365,6 +373,7 @@ describe("PostgresCatalogRepository", () => {
 
     assert.equal(shloka?.code, "gita-chapter-1-1");
     assert.equal(shloka?.displayTitle, "Persisted display title");
+    assert.equal(shloka?.padaUnits[0]?.units[1]?.spellingEn, "pada");
     assert.equal(database.readQueryAttempts, 1);
     assert.ok(database.directQueries.some((query) => query.includes("where shlokas.code = $1")));
   });
@@ -380,7 +389,7 @@ class TransactionTrackingDatabase {
   private readonly chapters: ChapterRow[] = [];
   private readonly parts: PartRow[] = [];
   private readonly shlokas = new Map<string, ShlokaRowSeed>();
-  private readonly padas = new Map<string, string[]>();
+  private readonly padas = new Map<string, ShlokaPadaRecord[]>();
 
   async writeQuery<Row extends pg.QueryResultRow = pg.QueryResultRow>(
     text: string,
@@ -470,8 +479,9 @@ class TransactionTrackingDatabase {
   }
 
   private applyCreateShloka(values: readonly unknown[]): void {
-    this.shlokas.set(String(values[0]), {
-      code: String(values[0]),
+    const code = String(values[0]);
+    this.shlokas.set(code, {
+      code,
       source_code: String(values[1]),
       part_code: values[2] === null ? null : String(values[2]),
       chapter_code: values[3] === null ? null : String(values[3]),
@@ -480,11 +490,25 @@ class TransactionTrackingDatabase {
       full_translation: values[7] === null ? null : String(values[7]),
     });
 
-    const padas = this.padas.get(String(values[0])) ?? [];
-    for (const row of jsonRows<PadaJsonRow>(values[8])) {
-      padas[row.position - 1] = row.text;
+    const padas: ShlokaPadaRecord[] = [];
+    for (const row of jsonRows<PadaMetaJsonRow>(values[8])) {
+      padas[row.position - 1] = {
+        position: row.position,
+        leadingSeparator: row.leading_separator,
+        units: [],
+      };
     }
-    this.padas.set(String(values[0]), padas);
+    for (const row of jsonRows<UnitJsonRow>(values[9])) {
+      const pada = this.ensurePada(padas, Number(row.pada_position));
+      pada.units[row.position - 1] = {
+        position: row.position,
+        separator: row.separator,
+        spellingRu: row.spelling_ru,
+        spellingEn: row.spelling_en,
+        ...(row.translation_ru === null ? {} : { translationRu: row.translation_ru }),
+      };
+    }
+    this.padas.set(code, padas);
   }
 
   private applyWrite(query: string, values: readonly unknown[]): void {
@@ -516,12 +540,20 @@ class TransactionTrackingDatabase {
       this.applyUpdateShloka(values);
       return;
     }
+    if (query.includes("delete from shloka_units")) {
+      this.clearUnits(String(values[0]));
+      return;
+    }
     if (query.includes("delete from shloka_padas")) {
       this.padas.delete(String(values[0]));
       return;
     }
     if (query.includes("insert into shloka_padas")) {
-      this.applyUpdatePadas(values);
+      this.applyInsertPadas(values);
+      return;
+    }
+    if (query.includes("insert into shloka_units")) {
+      this.applyInsertUnits(values);
     }
   }
 
@@ -595,12 +627,49 @@ class TransactionTrackingDatabase {
     }
   }
 
-  private applyUpdatePadas(values: readonly unknown[]): void {
-    const padas: string[] = [];
-    for (const row of jsonRows<PadaJsonRow>(values[1])) {
-      padas[row.position - 1] = row.text;
+  private clearUnits(code: string): void {
+    const padas = this.padas.get(code);
+    if (padas) {
+      this.padas.set(
+        code,
+        padas.map((pada) => ({ ...pada, units: [] })),
+      );
     }
-    this.padas.set(String(values[0]), padas);
+  }
+
+  private applyInsertPadas(values: readonly unknown[]): void {
+    const code = String(values[0]);
+    const padas = this.padas.get(code) ?? [];
+    for (const row of jsonRows<PadaMetaJsonRow>(values[1])) {
+      const pada = this.ensurePada(padas, row.position);
+      pada.leadingSeparator = row.leading_separator;
+    }
+    this.padas.set(code, padas);
+  }
+
+  private applyInsertUnits(values: readonly unknown[]): void {
+    const code = String(values[0]);
+    const padas = this.padas.get(code) ?? [];
+    for (const row of jsonRows<UnitJsonRow>(values[1])) {
+      const pada = this.ensurePada(padas, Number(row.pada_position));
+      pada.units[row.position - 1] = {
+        position: row.position,
+        separator: row.separator,
+        spellingRu: row.spelling_ru,
+        spellingEn: row.spelling_en,
+        ...(row.translation_ru === null ? {} : { translationRu: row.translation_ru }),
+      };
+    }
+    this.padas.set(code, padas);
+  }
+
+  private ensurePada(padas: ShlokaPadaRecord[], position: number): ShlokaPadaRecord {
+    let pada = padas[position - 1];
+    if (!pada) {
+      pada = { position, leadingSeparator: "", units: [] };
+      padas[position - 1] = pada;
+    }
+    return pada;
   }
 
   private toShlokaRow(seed: ShlokaRowSeed): ShlokaRow {
@@ -615,13 +684,23 @@ class TransactionTrackingDatabase {
         candidate.code === seed.chapter_code,
     );
 
+    const padaUnits = this.padas.get(seed.code) ?? [];
     return {
       ...seed,
       source_title: source?.title ?? seed.source_code,
       part_title: part?.title ?? null,
       chapter_title: chapter?.title ?? null,
-      text: (this.padas.get(seed.code) ?? []).join("\n"),
-      padas: this.padas.get(seed.code) ?? [],
+      pada_units: padaUnits.map((pada) => ({
+        position: pada.position,
+        leadingSeparator: pada.leadingSeparator,
+        units: pada.units.map((unit) => ({
+          position: unit.position,
+          separator: unit.separator,
+          spellingRu: unit.spellingRu,
+          spellingEn: unit.spellingEn,
+          translationRu: unit.translationRu ?? null,
+        })),
+      })),
       sort_source_title: source?.title ?? seed.source_code,
       sort_part_order: part?.sort_order ?? null,
       sort_chapter_order: chapter?.sort_order ?? null,
@@ -714,8 +793,17 @@ interface ShlokaRow extends ShlokaRowSeed {
   source_title: string;
   part_title: string | null;
   chapter_title: string | null;
-  text: string;
-  padas: string[];
+  pada_units: {
+    position: number;
+    leadingSeparator: string;
+    units: {
+      position: number;
+      separator: string;
+      spellingRu: string;
+      spellingEn: string;
+      translationRu: string | null;
+    }[];
+  }[];
   sort_source_title: string;
   sort_part_order: number | null;
   sort_chapter_order: number | null;
@@ -734,9 +822,18 @@ interface ChapterJsonRow {
   sort_order: number;
 }
 
-interface PadaJsonRow {
+interface PadaMetaJsonRow {
   position: number;
-  text: string;
+  leading_separator: string;
+}
+
+interface UnitJsonRow {
+  pada_position: number;
+  position: number;
+  separator: string;
+  spelling_ru: string;
+  spelling_en: string;
+  translation_ru: string | null;
 }
 
 interface DisplayTitleJsonRow {

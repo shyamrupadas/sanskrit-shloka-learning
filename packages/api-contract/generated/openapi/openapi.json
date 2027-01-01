@@ -1931,7 +1931,8 @@
           "sourceTitle",
           "number",
           "text",
-          "padas"
+          "padas",
+          "padaUnits"
         ],
         "properties": {
           "code": {
@@ -1967,7 +1968,63 @@
               "type": "string"
             }
           },
+          "padaUnits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.AdminShlokaPadaDto"
+            }
+          },
           "fullTranslation": {
+            "type": "string"
+          }
+        }
+      },
+      "SanskritShlokaLearning.AdminShlokaPadaDto": {
+        "type": "object",
+        "required": [
+          "position",
+          "leadingSeparator",
+          "units"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leadingSeparator": {
+            "type": "string"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.AdminShlokaUnitDto"
+            }
+          }
+        }
+      },
+      "SanskritShlokaLearning.AdminShlokaUnitDto": {
+        "type": "object",
+        "required": [
+          "position",
+          "separator",
+          "transliterationRu",
+          "transliterationEn"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "separator": {
+            "type": "string"
+          },
+          "transliterationRu": {
+            "type": "string"
+          },
+          "transliterationEn": {
+            "type": "string"
+          },
+          "translationRu": {
             "type": "string"
           }
         }
@@ -2512,7 +2569,8 @@
           "number",
           "text",
           "personalStatus",
-          "padas"
+          "padas",
+          "padaUnits"
         ],
         "properties": {
           "code": {
@@ -2543,6 +2601,12 @@
             },
             "minItems": 4,
             "maxItems": 4
+          },
+          "padaUnits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.ShlokaPadaDto"
+            }
           }
         }
       },
@@ -2701,6 +2765,52 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
+          }
+        }
+      },
+      "SanskritShlokaLearning.ShlokaPadaDto": {
+        "type": "object",
+        "required": [
+          "position",
+          "leadingSeparator",
+          "units"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leadingSeparator": {
+            "type": "string"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.ShlokaUnitDto"
+            }
+          }
+        }
+      },
+      "SanskritShlokaLearning.ShlokaUnitDto": {
+        "type": "object",
+        "required": [
+          "position",
+          "separator",
+          "writing"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "separator": {
+            "type": "string"
+          },
+          "writing": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
           }
         }
       },

@@ -68,6 +68,50 @@ describe("generated OpenAPI admin contract", () => {
   });
 });
 
+describe("generated OpenAPI admin shloka contract", () => {
+  test("returns both transliterations and translations for editable units", async () => {
+    const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
+    const schemas = openApi.components?.schemas ?? {};
+    const adminSchema = schemas["SanskritShlokaLearning.AdminShlokaDto"];
+    const adminPadaSchema = schemas["SanskritShlokaLearning.AdminShlokaPadaDto"];
+    const adminUnitSchema = schemas["SanskritShlokaLearning.AdminShlokaUnitDto"];
+    const operation = openApi.paths?.["/api/admin/shlokas/{shlokaCode}"]?.get;
+
+    assert.equal(
+      operation?.responses?.["200"]?.content?.["application/json"]?.schema?.$ref,
+      "#/components/schemas/SanskritShlokaLearning.AdminShlokaDto",
+    );
+    assert.ok(adminSchema?.required?.includes("padaUnits"));
+    assert.ok(adminSchema?.required?.includes("padas"));
+    assert.deepEqual(adminSchema?.properties?.padaUnits, {
+      items: { $ref: "#/components/schemas/SanskritShlokaLearning.AdminShlokaPadaDto" },
+      type: "array",
+    });
+    assert.deepEqual(adminPadaSchema?.required, ["position", "leadingSeparator", "units"]);
+    assert.deepEqual(adminUnitSchema?.required, [
+      "position",
+      "separator",
+      "transliterationRu",
+      "transliterationEn",
+    ]);
+    assert.equal(adminUnitSchema?.properties?.translationRu?.type, "string");
+    assert.equal(adminUnitSchema?.required?.includes("translationRu"), false);
+    assert.equal(
+      schemas["SanskritShlokaLearning.UpdateShlokaRequest"]?.properties?.padas?.type,
+      "array",
+    );
+    assert.equal(compactVersionHasEditorUnits(schemas), false);
+  });
+});
+
+function compactVersionHasEditorUnits(schemas) {
+  return [
+    schemas["SanskritShlokaLearning.LibraryShlokaDto"],
+    schemas["SanskritShlokaLearning.DashboardShlokaDto"],
+    schemas["SanskritShlokaLearning.AdminCatalogShlokaDto"],
+  ].some((schema) => schema?.properties?.padaUnits !== undefined);
+}
+
 describe("generated OpenAPI account settings contract", () => {
   test("exposes authenticated read and update operations for hard mode", async () => {
     const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
@@ -104,6 +148,29 @@ describe("generated OpenAPI learning contract", () => {
 });
 
 describe("generated OpenAPI library shloka contract", () => {
+  test("exposes structured detailed units while keeping compact lists without editor data", async () => {
+    const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
+    const schemas = openApi.components?.schemas ?? {};
+    const detailsSchema = schemas["SanskritShlokaLearning.LibraryShlokaDetailsDto"];
+    const compactSchema = schemas["SanskritShlokaLearning.LibraryShlokaDto"];
+    const dashboardSchema = schemas["SanskritShlokaLearning.DashboardShlokaDto"];
+    const padaSchema = schemas["SanskritShlokaLearning.ShlokaPadaDto"];
+    const unitSchema = schemas["SanskritShlokaLearning.ShlokaUnitDto"];
+
+    assert.ok(detailsSchema?.required?.includes("padaUnits"));
+    assert.deepEqual(detailsSchema?.properties?.padaUnits, {
+      items: { $ref: "#/components/schemas/SanskritShlokaLearning.ShlokaPadaDto" },
+      type: "array",
+    });
+    assert.deepEqual(padaSchema?.required, ["position", "leadingSeparator", "units"]);
+    assert.deepEqual(unitSchema?.required, ["position", "separator", "writing"]);
+    assert.equal(unitSchema?.properties?.translation?.type, "string");
+    assert.equal(unitSchema?.required?.includes("translation"), false);
+    assert.equal(compactSchema?.properties?.padaUnits, undefined);
+    assert.equal(dashboardSchema?.properties?.padaUnits, undefined);
+    assert.equal(compactSchema?.properties?.units, undefined);
+  });
+
   test("separates the detailed shloka response from compact library responses", async () => {
     const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
     const schemas = openApi.components?.schemas ?? {};

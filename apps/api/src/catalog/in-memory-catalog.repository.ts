@@ -9,6 +9,11 @@ import {
   type UpdateSourceRecordInput,
 } from "./catalog.repository.js";
 import { formatShlokaDisplayTitle } from "./shloka-display-title.js";
+import {
+  derivePadasFromUnits,
+  deriveTextFromPadas,
+  type ShlokaPadaRecord,
+} from "./shloka-units.js";
 
 export class InMemoryCatalogRepository implements CatalogRepository {
   private readonly sources = new Map<string, SourceRecord>();
@@ -54,8 +59,8 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       ...(input.partCode ? { partCode: input.partCode } : {}),
       ...(input.chapterCode ? { chapterCode: input.chapterCode } : {}),
       number: input.number,
-      text: input.padas.join("\n"),
-      padas: [...input.padas],
+      ...shlokaTextFieldsFromUnits(input.padaUnits),
+      padaUnits: clonePadaUnits(input.padaUnits),
       ...(input.fullTranslation ? { fullTranslation: input.fullTranslation } : {}),
       sortSourceTitle: input.sourceTitle,
       sortPartOrder: input.sortPartOrder,
@@ -116,8 +121,8 @@ export class InMemoryCatalogRepository implements CatalogRepository {
 
     const shloka: ShlokaRecord = {
       ...current,
-      padas: [...input.padas],
-      text: input.padas.join("\n"),
+      ...shlokaTextFieldsFromUnits(input.padaUnits),
+      padaUnits: clonePadaUnits(input.padaUnits),
       ...(input.fullTranslation ? { fullTranslation: input.fullTranslation } : {}),
     };
 
@@ -171,7 +176,20 @@ function cloneShloka(shloka: ShlokaRecord): ShlokaRecord {
   return {
     ...shloka,
     padas: [...shloka.padas],
+    padaUnits: clonePadaUnits(shloka.padaUnits),
   };
+}
+
+function shlokaTextFieldsFromUnits(padaUnits: readonly ShlokaPadaRecord[]): Pick<ShlokaRecord, "padas" | "text"> {
+  const padas = derivePadasFromUnits(padaUnits);
+  return { padas, text: deriveTextFromPadas(padas) };
+}
+
+function clonePadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ShlokaPadaRecord[] {
+  return padaUnits.map((pada) => ({
+    ...pada,
+    units: pada.units.map((unit) => ({ ...unit })),
+  }));
 }
 
 function buildDisplayTitle(source: SourceRecord, shloka: ShlokaRecord): string {

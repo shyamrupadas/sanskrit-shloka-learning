@@ -326,12 +326,22 @@ async function mockLearningApi(
     const itemMatch = url.pathname.match(/^\/api\/library\/items\/([^/]+)$/);
     if (method === "GET" && itemMatch) {
       const item = findShloka(decodeURIComponent(itemMatch[1] ?? ""));
+      const padas =
+        item.code === firstShloka.code
+          ? firstShlokaPadas
+          : secondShlokaPadas;
       await fulfillJson(route, 200, {
         ...item,
-        padas:
-          item.code === firstShloka.code
-            ? firstShlokaPadas
-            : secondShlokaPadas,
+        padas,
+        padaUnits: padas.map((pada, padaIndex) => ({
+          position: padaIndex + 1,
+          leadingSeparator: "",
+          units: pada.split(" ").map((word, wordIndex, words) => ({
+            position: wordIndex + 1,
+            separator: wordIndex === words.length - 1 ? "" : " ",
+            writing: word,
+          })),
+        })),
         personalStatus: statuses.get(item.code) ?? "available",
       } satisfies ApiTypes.LibraryShlokaDetailsDto);
       return;

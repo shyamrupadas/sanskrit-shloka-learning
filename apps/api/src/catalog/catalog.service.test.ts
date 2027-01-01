@@ -13,6 +13,7 @@ import {
   type UpdateSourceRecordInput,
 } from "./catalog.repository.js";
 import { CatalogService, ShlokaDataIntegrityError } from "./catalog.service.js";
+import { buildPadaUnitsFromPadas } from "./shloka-units.js";
 
 describe("CatalogService", () => {
   test("loads admin catalog sources and shlokas concurrently", async () => {
@@ -187,9 +188,115 @@ describe("CatalogService", () => {
       displayTitle: "Gita, Chapter 1 1",
       number: "1",
       padas: ["first pada", "second pada", "third pada", "fourth pada"],
+      padaUnits: [
+        {
+          position: 1,
+          leadingSeparator: "",
+          units: [
+            { position: 1, separator: " ", writing: "first" },
+            { position: 2, separator: "", writing: "pada" },
+          ],
+        },
+        {
+          position: 2,
+          leadingSeparator: "",
+          units: [
+            { position: 1, separator: " ", writing: "second" },
+            { position: 2, separator: "", writing: "pada" },
+          ],
+        },
+        {
+          position: 3,
+          leadingSeparator: "",
+          units: [
+            { position: 1, separator: " ", writing: "third" },
+            { position: 2, separator: "", writing: "pada" },
+          ],
+        },
+        {
+          position: 4,
+          leadingSeparator: "",
+          units: [
+            { position: 1, separator: " ", writing: "fourth" },
+            { position: 2, separator: "", writing: "pada" },
+          ],
+        },
+      ],
       sourceTitle: "Gita",
       text: "first pada\nsecond pada\nthird pada\nfourth pada",
     });
+  });
+
+  test("returns selected writing and optional translation in detailed reads and both spellings in admin reads", async () => {
+    const repository = new ConfigurableCatalogRepository();
+    const padaUnits = buildPadaUnitsFromPadas([
+      "сарва-лока чаива",
+      "пада два",
+      "пада три",
+      "пада четыре",
+    ]);
+    const firstPada = padaUnits[0];
+    assert.ok(firstPada);
+    const firstUnit = firstPada.units[0];
+    assert.ok(firstUnit);
+    firstUnit.spellingEn = "sarva-loka-manual";
+    firstUnit.translationRu = "все миры";
+    repository.getShlokaResult = Promise.resolve({
+      ...validDetailedShlokaRecord,
+      text: "сарва-лока чаива\nпада два\nпада три\nпада четыре",
+      padas: ["сарва-лока чаива", "пада два", "пада три", "пада четыре"],
+      padaUnits,
+    });
+    const service = new CatalogService(repository);
+
+    const details = await service.getLibraryShlokaDetails("gita-chapter-1-1");
+    assert.equal(details?.padaUnits[0]?.units[0]?.writing, "сарва-лока");
+    assert.equal(details?.padaUnits[0]?.units[0]?.translation, "все миры");
+    assert.equal("translation" in (details?.padaUnits[0]?.units[1] ?? {}), false);
+
+    const admin = await service.getAdminShloka("gita-chapter-1-1");
+    assert.equal(admin.status, 200);
+    assert.equal(admin.body.padaUnits[0]?.units[0]?.transliterationRu, "сарва-лока");
+    assert.equal(admin.body.padaUnits[0]?.units[0]?.transliterationEn, "sarva-loka-manual");
+    assert.equal(admin.body.padaUnits[0]?.units[0]?.translationRu, "все миры");
+    assert.equal("translationRu" in (admin.body.padaUnits[0]?.units[1] ?? {}), false);
+  });
+
+  test("preserves filled unit data when a legacy update only changes full translation", async () => {
+    const repository = new ConfigurableCatalogRepository();
+    const padaUnits = buildPadaUnitsFromPadas([
+      "сарва-лока чаива",
+      "пада два",
+      "пада три",
+      "пада четыре",
+    ]);
+    const firstPada = padaUnits[0];
+    assert.ok(firstPada);
+    const firstUnit = firstPada.units[0];
+    assert.ok(firstUnit);
+    firstUnit.spellingEn = "sarva-loka-manual";
+    firstUnit.translationRu = "все миры";
+    const record = {
+      ...validDetailedShlokaRecord,
+      text: "сарва-лока чаива\nпада два\nпада три\nпада четыре",
+      padas: ["сарва-лока чаива", "пада два", "пада три", "пада четыре"],
+      padaUnits,
+    } satisfies ShlokaRecord;
+    repository.getShlokaResult = Promise.resolve(record);
+    repository.updateShlokaResult = Promise.resolve(record);
+    const service = new CatalogService(repository);
+
+    const updated = await service.updateShloka("gita-chapter-1-1", {
+      padas: record.padas,
+      fullTranslation: "Новый полный перевод",
+    });
+
+    assert.equal(updated.status, 200);
+    const input = repository.updateShlokaInput;
+    assert.ok(input);
+    assert.equal(input.fullTranslation, "Новый полный перевод");
+    assert.equal(input.padaUnits[0]?.units[0]?.spellingEn, "sarva-loka-manual");
+    assert.equal(input.padaUnits[0]?.units[0]?.translationRu, "все миры");
   });
 
   test("rejects structurally invalid detailed shlokas", async () => {
@@ -270,6 +377,7 @@ const shlokaRecord = {
   displayTitle: "Gita, Chapter 1 1",
   number: "1",
   padas: ["first pada"],
+  padaUnits: buildPadaUnitsFromPadas(["first pada"]),
   sortChapterOrder: 1,
   sortPartOrder: 0,
   sortSourceTitle: "Gita",
@@ -281,6 +389,7 @@ const shlokaRecord = {
 const validDetailedShlokaRecord = {
   ...shlokaRecord,
   padas: ["first pada", "second pada", "third pada", "fourth pada"],
+  padaUnits: buildPadaUnitsFromPadas(["first pada", "second pada", "third pada", "fourth pada"]),
   text: "first pada\nsecond pada\nthird pada\nfourth pada",
 } satisfies ShlokaRecord;
 
@@ -329,6 +438,8 @@ class ConfigurableCatalogRepository implements CatalogRepository {
   getShlokaResult: Promise<ShlokaRecord | undefined> = Promise.resolve(shlokaRecord);
   listLibraryShlokasResult: Promise<ShlokaRecord[]> = Promise.resolve([shlokaRecord]);
   listSourcesResult: Promise<SourceRecord[]> = Promise.resolve([sourceRecord]);
+  updateShlokaInput: UpdateShlokaRecordInput | undefined;
+  updateShlokaResult: Promise<ShlokaRecord> = Promise.resolve(shlokaRecord);
   shlokaReads = 0;
   shlokaRecordReads = 0;
   sourceRecordReads = 0;
@@ -369,8 +480,9 @@ class ConfigurableCatalogRepository implements CatalogRepository {
     throw new Error("Not implemented");
   }
 
-  async updateShloka(_input: UpdateShlokaRecordInput): Promise<ShlokaRecord> {
-    throw new Error("Not implemented");
+  async updateShloka(input: UpdateShlokaRecordInput): Promise<ShlokaRecord> {
+    this.updateShlokaInput = input;
+    return this.updateShlokaResult;
   }
 }
 

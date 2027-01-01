@@ -332,5 +332,20 @@ const adminShloka = {
     "мамаках пандаваш чайва",
     "ким акурвата санджая",
   ],
+  padaUnits: [
+    "дхармакшетре курукшетре",
+    "самавета юютсавах",
+    "мамаках пандаваш чайва",
+    "ким акурвата санджая",
+  ].map((pada, padaIndex) => ({
+    position: padaIndex + 1,
+    leadingSeparator: "",
+    units: pada.split(" ").map((word, wordIndex, words) => ({
+      position: wordIndex + 1,
+      separator: wordIndex === words.length - 1 ? "" : " ",
+      transliterationRu: word,
+      transliterationEn: word,
+    })),
+  })),
   fullTranslation: "На поле дхармы, на поле Куру.",
 } satisfies ApiTypes.AdminShlokaDto;

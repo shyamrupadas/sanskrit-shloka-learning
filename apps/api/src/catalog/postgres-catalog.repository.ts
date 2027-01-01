@@ -14,6 +14,11 @@ import {
   type UpdateSourceRecordInput,
 } from "./catalog.repository.js";
 import { formatShlokaDisplayTitle } from "./shloka-display-title.js";
+import {
+  derivePadasFromUnits,
+  deriveTextFromPadas,
+  type ShlokaPadaRecord,
+} from "./shloka-units.js";
 
 interface SourceRow {
   code: string;
@@ -32,12 +37,25 @@ interface ShlokaRow {
   part_code: string | null;
   chapter_code: string | null;
   number: string;
-  text: string;
-  padas: string[];
+  pada_units: ShlokaPadaJsonRow[];
   full_translation: string | null;
   sort_source_title: string;
   sort_part_order: number | null;
   sort_chapter_order: number | null;
+}
+
+interface ShlokaPadaJsonRow {
+  position: number;
+  leadingSeparator: string;
+  units: ShlokaUnitJsonRow[];
+}
+
+interface ShlokaUnitJsonRow {
+  position: number;
+  separator: string;
+  spellingRu: string;
+  spellingEn: string;
+  translationRu: string | null;
 }
 
 interface ShlokaReferenceRow {
@@ -106,17 +124,39 @@ export class PostgresCatalogRepository implements CatalogRepository {
           with created_shloka as (
             insert into shlokas (
               code, source_code, part_code, chapter_code, number,
-              reference_key, display_title, full_translation
+              reference_key, display_title, full_translation_ru
             )
             values ($1, $2, $3, $4, $5, $6, $7, $8)
             returning code
           ),
           created_padas as (
-            insert into shloka_padas (shloka_code, position, text)
-            select created_shloka.code, pada.position, pada.text
+            insert into shloka_padas (shloka_code, position, leading_separator)
+            select created_shloka.code, pada.position, pada.leading_separator
             from created_shloka
-            cross join jsonb_to_recordset($9::jsonb) as pada(position integer, text text)
+            cross join jsonb_to_recordset($9::jsonb) as pada(
+              position integer,
+              leading_separator text
+            )
             returning shloka_code, position
+          ),
+          created_units as (
+            insert into shloka_units (
+              shloka_code, pada_position, position, separator,
+              spelling_ru, spelling_en, translation_ru
+            )
+            select
+              created_shloka.code, unit.pada_position, unit.position, unit.separator,
+              unit.spelling_ru, unit.spelling_en, unit.translation_ru
+            from created_shloka
+            cross join jsonb_to_recordset($10::jsonb) as unit(
+              pada_position integer,
+              position integer,
+              separator text,
+              spelling_ru text,
+              spelling_en text,
+              translation_ru text
+            )
+            returning shloka_code, pada_position, position
           )
           select code from created_shloka
         `,
@@ -129,7 +169,8 @@ export class PostgresCatalogRepository implements CatalogRepository {
           input.referenceKey,
           input.displayTitle,
           input.fullTranslation ?? null,
-          toJsonRows(input.padas.map((pada, index) => ({ position: index + 1, text: pada }))),
+          toPadaRows(input.padaUnits),
+          toUnitRows(input.padaUnits),
         ],
       );
       return toCreatedShloka(input);
@@ -265,19 +306,43 @@ export class PostgresCatalogRepository implements CatalogRepository {
       await client.query(
         `
           update shlokas
-          set full_translation = $2
+          set full_translation_ru = $2
           where code = $1
         `,
         [input.code, input.fullTranslation ?? null],
       );
+      await client.query("delete from shloka_units where shloka_code = $1", [input.code]);
       await client.query("delete from shloka_padas where shloka_code = $1", [input.code]);
       await client.query(
         `
-          insert into shloka_padas (shloka_code, position, text)
-          select $1, pada.position, pada.text
-          from jsonb_to_recordset($2::jsonb) as pada(position integer, text text)
+          insert into shloka_padas (shloka_code, position, leading_separator)
+          select $1, pada.position, pada.leading_separator
+          from jsonb_to_recordset($2::jsonb) as pada(
+            position integer,
+            leading_separator text
+          )
         `,
-        [input.code, toJsonRows(input.padas.map((pada, index) => ({ position: index + 1, text: pada })))],
+        [input.code, toPadaRows(input.padaUnits)],
+      );
+      await client.query(
+        `
+          insert into shloka_units (
+            shloka_code, pada_position, position, separator,
+            spelling_ru, spelling_en, translation_ru
+          )
+          select
+            $1, unit.pada_position, unit.position, unit.separator,
+            unit.spelling_ru, unit.spelling_en, unit.translation_ru
+          from jsonb_to_recordset($2::jsonb) as unit(
+            pada_position integer,
+            position integer,
+            separator text,
+            spelling_ru text,
+            spelling_en text,
+            translation_ru text
+          )
+        `,
+        [input.code, toUnitRows(input.padaUnits)],
       );
     });
 
@@ -376,15 +441,41 @@ function libraryShlokasQuery(whereClause = ""): string {
       shlokas.part_code,
       shlokas.chapter_code,
       shlokas.number,
-      string_agg(shloka_padas.text, E'\n' order by shloka_padas.position) as text,
-      array_agg(shloka_padas.text order by shloka_padas.position) as padas,
-      shlokas.full_translation,
+      shlokas.full_translation_ru as full_translation,
+      coalesce((
+        select jsonb_agg(
+          jsonb_build_object(
+            'position', padas.position,
+            'leadingSeparator', padas.leading_separator,
+            'units', coalesce((
+              select jsonb_agg(
+                jsonb_build_object(
+                  'position', units.position,
+                  'separator', units.separator,
+                  'spellingRu', units.spelling_ru,
+                  'spellingEn', units.spelling_en,
+                  'translationRu', units.translation_ru
+                )
+                order by units.position
+              )
+              from shloka_units units
+              where units.shloka_code = shlokas.code
+                and units.pada_position = padas.position
+            ), '[]'::jsonb)
+          )
+          order by padas.position
+        )
+        from shloka_padas padas
+        where padas.shloka_code = shlokas.code
+      ), '[]'::jsonb) as pada_units,
       shloka_sources.title as sort_source_title,
       source_parts.sort_order as sort_part_order,
       source_chapters.sort_order as sort_chapter_order
     from shlokas
     inner join shloka_sources on shloka_sources.code = shlokas.source_code
-    inner join shloka_padas on shloka_padas.shloka_code = shlokas.code
+    inner join (
+      select distinct shloka_code from shloka_padas
+    ) existing_padas on existing_padas.shloka_code = shlokas.code
     left join source_parts
       on source_parts.source_code = shlokas.source_code
       and source_parts.code = shlokas.part_code
@@ -396,9 +487,6 @@ function libraryShlokasQuery(whereClause = ""): string {
         or source_chapters.part_code = shlokas.part_code
       )
     ${whereClause}
-    group by shlokas.code, shlokas.display_title, shlokas.source_code, shloka_sources.title,
-      shlokas.part_code, shlokas.chapter_code, shlokas.number, shlokas.full_translation,
-      source_parts.sort_order, source_chapters.sort_order
   `;
 }
 
@@ -460,6 +548,7 @@ function toCreatedSource(input: CreateSourceRecordInput): SourceRecord {
 }
 
 function toCreatedShloka(input: CreateShlokaRecordInput): ShlokaRecord {
+  const padas = derivePadasFromUnits(input.padaUnits);
   return {
     code: input.code,
     displayTitle: input.displayTitle,
@@ -468,8 +557,9 @@ function toCreatedShloka(input: CreateShlokaRecordInput): ShlokaRecord {
     ...(input.partCode ? { partCode: input.partCode } : {}),
     ...(input.chapterCode ? { chapterCode: input.chapterCode } : {}),
     number: input.number,
-    text: input.padas.join("\n"),
-    padas: [...input.padas],
+    text: deriveTextFromPadas(padas),
+    padas,
+    padaUnits: clonePadaUnits(input.padaUnits),
     ...(input.fullTranslation ? { fullTranslation: input.fullTranslation } : {}),
     sortSourceTitle: input.sourceTitle,
     sortPartOrder: input.sortPartOrder,
@@ -498,6 +588,20 @@ function cloneChapter(chapter: SourceChapterRecord): SourceChapterRecord {
 }
 
 function mapShloka(row: ShlokaRow): ShlokaRecord {
+  const padaUnits = clonePadaUnits(
+    row.pada_units.map((pada) => ({
+      position: pada.position,
+      leadingSeparator: pada.leadingSeparator,
+      units: pada.units.map((unit) => ({
+        position: unit.position,
+        separator: unit.separator,
+        spellingRu: unit.spellingRu,
+        spellingEn: unit.spellingEn,
+        ...(unit.translationRu !== null ? { translationRu: unit.translationRu } : {}),
+      })),
+    })),
+  );
+  const padas = derivePadasFromUnits(padaUnits);
   return {
     code: row.code,
     displayTitle: row.display_title,
@@ -506,13 +610,45 @@ function mapShloka(row: ShlokaRow): ShlokaRecord {
     ...(row.part_code ? { partCode: row.part_code } : {}),
     ...(row.chapter_code ? { chapterCode: row.chapter_code } : {}),
     number: row.number,
-    text: row.text,
-    padas: [...row.padas],
+    text: deriveTextFromPadas(padas),
+    padas,
+    padaUnits,
     ...(row.full_translation ? { fullTranslation: row.full_translation } : {}),
     sortSourceTitle: row.sort_source_title,
     sortPartOrder: row.sort_part_order ?? 0,
     sortChapterOrder: row.sort_chapter_order ?? 0,
   };
+}
+
+function toPadaRows(padaUnits: readonly ShlokaPadaRecord[]): string {
+  return toJsonRows(
+    padaUnits.map((pada) => ({
+      position: pada.position,
+      leading_separator: pada.leadingSeparator,
+    })),
+  );
+}
+
+function toUnitRows(padaUnits: readonly ShlokaPadaRecord[]): string {
+  return toJsonRows(
+    padaUnits.flatMap((pada) =>
+      pada.units.map((unit) => ({
+        pada_position: pada.position,
+        position: unit.position,
+        separator: unit.separator,
+        spelling_ru: unit.spellingRu,
+        spelling_en: unit.spellingEn,
+        translation_ru: unit.translationRu ?? null,
+      })),
+    ),
+  );
+}
+
+function clonePadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ShlokaPadaRecord[] {
+  return padaUnits.map((pada) => ({
+    ...pada,
+    units: pada.units.map((unit) => ({ ...unit })),
+  }));
 }
 
 function isUniqueViolation(error: unknown): boolean {

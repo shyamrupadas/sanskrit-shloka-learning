@@ -94,6 +94,59 @@ describe("runMigrations", () => {
     );
   });
 
+  test("runs callback migrations inside one transaction and rolls back on failure", async () => {
+    const failure = new Error("data migration failed");
+    const queries: string[] = [];
+    const client: MigrationExecutor = {
+      async query<Row extends pg.QueryResultRow = pg.QueryResultRow>(
+        text: string,
+        values: readonly unknown[] = [],
+      ): Promise<pg.QueryResult<Row>> {
+        const statement = normalizeSql(text);
+        queries.push(statement);
+        if (statement === "select pg_try_advisory_lock($1) as acquired") {
+          return result([{ acquired: true }] as unknown as Row[]);
+        }
+        if (statement === "select pg_advisory_unlock($1) as released") {
+          return result([{ released: true }] as unknown as Row[]);
+        }
+        if (statement === "select id, checksum from schema_migrations order by id") {
+          return result([]);
+        }
+        if (statement === "insert into schema_migrations (id, checksum) values ($1, $2)") {
+          assert.deepEqual(values, ["0002_callback", calculateMigrationChecksum(callbackMigration)]);
+        }
+        return result([]);
+      },
+    };
+    const callbackMigration: Migration = {
+      id: "0002_callback",
+      statements: ["create table callback_table"],
+      async apply() {
+        throw failure;
+      },
+    };
+
+    await assert.rejects(
+      runMigrations(client, [callbackMigration], silentLogger),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /Failed to apply database migration 0002_callback/);
+        assert.match(error.message, /data migration failed/);
+        return true;
+      },
+    );
+
+    assert.equal(queries.includes("begin"), true);
+    assert.equal(queries.includes("create table callback_table"), true);
+    assert.equal(queries.includes("rollback"), true);
+    assert.equal(queries.includes("commit"), false);
+    assert.equal(
+      queries.some((query) => query.startsWith("insert into schema_migrations")),
+      false,
+    );
+  });
+
   test("rejects a concurrent runner before reading migration history", async () => {
     const client = new FakeMigrationClient({ lockAcquired: false });
 
