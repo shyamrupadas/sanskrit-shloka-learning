@@ -7680,9 +7680,16 @@
                   "name": "Product / Bottom Navigation",
                   "width": 390,
                   "height": 56,
-                  "stroke": "$color-border",
-                  "strokeWidth": "$stroke-hairline",
-                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-mid-color",
+                    "offset": {
+                      "x": 0,
+                      "y": -4
+                    },
+                    "blur": 16
+                  },
                   "fill": "$color-bg",
                   "cornerRadius": "$radius-none",
                   "reusable": true,
@@ -10771,9 +10778,16 @@
                   "name": "Bottom Navigation / Главная",
                   "width": "fill_container",
                   "height": 56,
-                  "stroke": "$color-border",
-                  "strokeWidth": "$stroke-hairline",
-                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-mid-color",
+                    "offset": {
+                      "x": 0,
+                      "y": -4
+                    },
+                    "blur": 16
+                  },
                   "fill": "$color-bg",
                   "cornerRadius": "$radius-none",
                   "padding": [
@@ -45890,9 +45904,16 @@
                   "name": "Bottom Navigation / Главная",
                   "width": "fill_container",
                   "height": 56,
-                  "stroke": "$color-border",
-                  "strokeWidth": "$stroke-hairline",
-                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-mid-color",
+                    "offset": {
+                      "x": 0,
+                      "y": -4
+                    },
+                    "blur": 16
+                  },
                   "fill": "$color-bg",
                   "cornerRadius": "$radius-none",
                   "padding": [
@@ -47793,9 +47814,16 @@
                   "name": "Bottom Navigation / Главная",
                   "width": "fill_container",
                   "height": 56,
-                  "stroke": "$color-border",
-                  "strokeWidth": "$stroke-hairline",
-                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-mid-color",
+                    "offset": {
+                      "x": 0,
+                      "y": -4
+                    },
+                    "blur": 16
+                  },
                   "fill": "$color-bg",
                   "cornerRadius": "$radius-none",
                   "padding": [
@@ -53068,6 +53096,15 @@
                       "height": "fit_content",
                       "theme": {
                         "Theme": "Litera"
+                      },
+                      "descendants": {
+                        "NjDqw": {
+                          "content": "умиротвор…",
+                          "enabled": true
+                        },
+                        "SmPRi": {
+                          "enabled": true
+                        }
                       }
                     }
                   ]
@@ -57340,7 +57377,7 @@
                                       "fontSize": 13,
                                       "fontWeight": "$typography-weight-normal",
                                       "lineHeight": 1.3076923076923077,
-                                      "content": "покой"
+                                      "content": "умиротвор…"
                                     }
                                   ]
                                 },
@@ -57473,6 +57510,70 @@
                                   "content": "Тот, кто знает Меня как верховного владыку всех миров, благодетеля всех живых существ и того, кто наслаждается плодами жертв и аскез, обретает покой.",
                                   "textGrowth": "fixed-width"
                                 }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SmPRi",
+                          "x": 116,
+                          "y": 305,
+                          "name": "Попап / Пословный перевод",
+                          "context": "Открывается вниз только у подписи с многоточием. Область касания включает оригинал и подпись. Повторное нажатие закрывает попап, через 1 с он плавно исчезает.",
+                          "layoutPosition": "absolute",
+                          "width": 128,
+                          "height": 39,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tUjYD",
+                              "x": 0,
+                              "y": 7,
+                              "name": "Плашка полного перевода",
+                              "context": "Полный пословный перевод.",
+                              "layoutPosition": "absolute",
+                              "width": 128,
+                              "fill": "$color-text-primary",
+                              "cornerRadius": "$radius-md",
+                              "layout": "vertical",
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rBIvl",
+                                  "name": "Полный перевод слова",
+                                  "width": "fill_container",
+                                  "fill": "$color-text-inverse",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$typography-p1-size",
+                                  "fontWeight": "$typography-weight-normal",
+                                  "lineHeight": 1.3333333333,
+                                  "content": "умиротворение",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "XfmJf",
+                              "x": 79,
+                              "y": 0,
+                              "name": "Стрелка к обрезанной подписи",
+                              "layoutPosition": "absolute",
+                              "width": 14,
+                              "height": 8,
+                              "fill": "$color-text-primary",
+                              "geometry": "M0 8l5.6-6.6q1.4-1.4 2.8 0l5.6 6.6z",
+                              "viewBox": [
+                                0,
+                                0,
+                                14,
+                                8
                               ]
                             }
                           ]

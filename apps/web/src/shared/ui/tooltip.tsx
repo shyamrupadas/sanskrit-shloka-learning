@@ -1,39 +1,65 @@
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { CircleHelp } from "lucide-react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { designTokens } from "@/shared/design-system/tokens";
 
-export type TooltipProps = { content: string } & (
+export type TooltipProps = {
+  autoCloseDelay?: number;
+  content: string;
+  side?: "top" | "bottom";
+} & (
   | { label: string; trigger?: never }
   | { label?: never; trigger: ReactElement }
 );
 
-export function Tooltip({ content, label, trigger }: TooltipProps) {
-  const [open, setOpen] = useState(false);
+export function Tooltip({ autoCloseDelay, content, label, side = "top", trigger }: TooltipProps) {
+  const [activation, setActivation] = useState<"hint" | "click" | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const touchPressRef = useRef(false);
 
+  useEffect(() => {
+    if (!activation || autoCloseDelay === undefined) return;
+
+    const timeout = window.setTimeout(() => setActivation(null), autoCloseDelay);
+    return () => window.clearTimeout(timeout);
+  }, [activation, autoCloseDelay]);
+
   return (
     <TooltipPrimitive.Provider delayDuration={0}>
-      <TooltipPrimitive.Root open={open} onOpenChange={setOpen}>
+      <TooltipPrimitive.Root
+        open={activation !== null}
+        onOpenChange={(open) => setActivation(open ? "hint" : null)}
+      >
         <TooltipPrimitive.Trigger
           asChild={Boolean(trigger)}
           data-slot="tooltip-trigger"
           ref={triggerRef}
           aria-label={label}
           className={trigger ? undefined : "relative shrink-0 rounded-sm text-primary outline-none after:absolute after:-inset-2 focus-visible:ring-2 focus-visible:ring-ring"}
+          onPointerEnter={(event) => {
+            if (autoCloseDelay !== undefined && event.pointerType !== "touch") {
+              setActivation((previous) => previous ?? "hint");
+            }
+          }}
+          onPointerMove={(event) => {
+            // Timed hints open on pointer entry so Radix cannot queue an open after a click.
+            if (autoCloseDelay !== undefined) event.preventDefault();
+          }}
           onPointerDown={(event) => {
             touchPressRef.current = event.pointerType === "touch";
-            if (touchPressRef.current) {
-              // Keep Radix from closing on pointerdown before the tap toggles it.
+            if (touchPressRef.current || autoCloseDelay !== undefined) {
+              // Let click handle closing for triggers that toggle.
               event.preventDefault();
             }
           }}
           onClick={(event) => {
-            if (touchPressRef.current && event.detail > 0) {
+            if (autoCloseDelay !== undefined) {
               event.preventDefault();
-              setOpen((previous) => !previous);
+              setActivation((previous) => previous === "click" ? null : "click");
+            } else if (touchPressRef.current && event.detail > 0) {
+              event.preventDefault();
+              setActivation((previous) => previous === null ? "click" : null);
             }
             touchPressRef.current = false;
           }}
@@ -58,7 +84,7 @@ export function Tooltip({ content, label, trigger }: TooltipProps) {
                 event.preventDefault();
               }
             }}
-            side="top"
+            side={side}
             sideOffset={7}
           >
             {content}

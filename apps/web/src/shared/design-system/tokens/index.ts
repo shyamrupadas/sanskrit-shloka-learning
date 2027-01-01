@@ -743,7 +743,7 @@ export const designTokens = {
         "--component-bottom-nav-background",
       ),
       border: fromPencilColorAlias(
-        "color-border",
+        "color-transparent",
         "--component-bottom-nav-border",
       ),
       gap: fromSource(
@@ -788,9 +788,9 @@ export const designTokens = {
         cssVariable: "--component-bottom-nav-radius",
       }),
       shadow: fromSource(
-        "none",
+        "0 -4px 16px 0 var(--shadow-mid-color)",
         "component-bottom-nav-shadow",
-        "Product / Bottom Navigation (S7Pta) uses no shadow in Minimalism.",
+        "Previous Product / Bottom Navigation (S7Pta) shadow geometry from before 25132fd, paired with Pencil shadow-mid-color.",
         { cssVariable: "--component-bottom-nav-shadow" },
       ),
       width: fromPencil(390, "component-bottom-nav-width", {

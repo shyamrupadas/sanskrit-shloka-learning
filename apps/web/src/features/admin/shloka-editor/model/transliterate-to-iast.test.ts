@@ -35,7 +35,7 @@ test("distinguishes the diphthong from the consonant й in legacy spellings", ()
 test("matches complete graphemes and preserves unknown spellings and punctuation", () => {
   const examples = [
     ["р̣̄ р̣̄ л̣̄ ӣ ӣ ӯ ӯ", "ṝ ṝ ḹ ī ī ū ū"],
-    ["н̇ н̃ т̣х д̣х м̇ м̣ х̣", "ṅ ñ ṭh ḍh ṃ ṃ ḥ"],
+    ["н̇ н̃ т̣х д̣х м̇ м̣ х̣", "ṅ ñ ṭh ḍh ṁ ṃ ḥ"],
     ["джх дж дх дх̣ д-х д’х", "jh j dh dḥ d-h d’h"],
     ["Дх ДХ Ямуна Ю̄ Ё", "Dh DH Yamuna YŪ YO"],
     ["Я̄ ю̄", "YĀ yū"],

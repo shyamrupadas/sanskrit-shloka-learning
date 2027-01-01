@@ -48,10 +48,3 @@
 - Условие удаления: сохраненные admin-form components отражают обязательные
   domain-поля и safety states либо соответствующие требования удалены из
   продукта.
-
-## UIE-007 — Попап пословного перевода
-
-- Причина: владелец согласовал попап по описанию [тикета 06](../../.scratch/word-by-word-translation/issues/06-interlinear-layout.md) с оформлением существующей подсказки приложения.
-- Design reference: `Product / Shloka Content` (`P7L4TD`).
-- Область реализации: `apps/web/src/shared/design-system/components/shloka-content.tsx`.
-- Условие удаления: в сохранённом дизайне есть состояние с открытым попапом пословного перевода.

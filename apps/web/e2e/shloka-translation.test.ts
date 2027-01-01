@@ -3,25 +3,41 @@ import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
 
-test("opens the full word translation from the original and its caption", async ({ page }) => {
-  const firstTranslation = "и вместе с тем в перечислении";
-  const secondTranslation = "сельскохозяйственно".repeat(4);
-  const padas = ["чаива", "дхарма", "карма", "йога"];
+const firstTranslation = "и вместе с тем в перечислении";
+const secondTranslation = "сельскохозяйственно".repeat(4);
+const shortTranslation = "скажи";
+const longWord = "карпан̣йа-дошопахата-свабха̄вах̣";
+const shlokaTitle = "Шлока с переводом";
+
+test.beforeEach(async ({ page }) => {
+  const padas = [
+    [
+      { writing: "ча", separator: "", translation: firstTranslation },
+      { writing: "ива", separator: "", translation: secondTranslation },
+    ],
+    [
+      { writing: longWord, separator: " " },
+      { writing: "брӯхи", separator: "", translation: shortTranslation },
+    ],
+    [
+      { writing: longWord, separator: " " },
+      { writing: "тва̄м̇", separator: "" },
+    ],
+    [{ writing: "йога", separator: "" }],
+  ];
+  const padaTexts = padas.map((units) => units.map(({ writing, separator }) => writing + separator).join(""));
   const shloka = {
     code: "translated",
-    displayTitle: "Шлока с переводом",
+    displayTitle: shlokaTitle,
     number: "1",
     personalStatus: "available",
     sourceTitle: "Источник",
-    text: padas.join("\n"),
-    padas,
-    padaUnits: padas.map((writing, index) => ({
+    text: padaTexts.join("\n"),
+    padas: padaTexts,
+    padaUnits: padas.map((units, index) => ({
       position: index + 1,
       leadingSeparator: "",
-      units: index === 0 ? [
-        { position: 1, writing: "ча", separator: "", translation: firstTranslation },
-        { position: 2, writing: "ива", separator: "", translation: secondTranslation },
-      ] : [{ position: 1, writing, separator: "" }],
+      units: units.map((unit, position) => ({ ...unit, position: position + 1 })),
     })),
   } satisfies ApiTypes.LibraryShlokaDetailsDto;
   const session = {
@@ -53,16 +69,28 @@ test("opens the full word translation from the original and its caption", async 
   });
 
   await page.goto("/library/shlokas/translated");
-  await expect(page.getByRole("heading", { name: shloka.displayTitle })).toBeVisible();
+  await expect(page.getByRole("heading", { name: shlokaTitle })).toBeVisible();
+});
+
+test("opens only clipped translations below their captions and dismisses them", async ({ page }) => {
   const text = page.getByLabel("Канонический текст шлоки");
   const firstCaption = text.getByText(firstTranslation, { exact: true });
   const firstTooltip = page.getByRole("tooltip", { name: firstTranslation });
   const secondTooltip = page.getByRole("tooltip", { name: secondTranslation });
+  const shortCaption = text.getByText(shortTranslation, { exact: true });
+
+  await shortCaption.hover();
+  await expect(page.getByRole("tooltip")).toBeHidden();
+  await shortCaption.tap();
+  await expect(text.getByRole("button", { name: "брӯхи" })).toHaveCount(0);
+  await expect(page.getByRole("tooltip")).toBeHidden();
 
   await expect(firstCaption).toBeVisible();
   expect(await firstCaption.evaluate((caption) => caption.scrollWidth > caption.clientWidth)).toBe(true);
   await firstCaption.hover();
   await expect(firstTooltip).toBeInViewport({ ratio: 1 });
+  const captionBox = (await firstCaption.boundingBox())!;
+  expect((await firstTooltip.boundingBox())!.y).toBeGreaterThanOrEqual(captionBox.y + captionBox.height);
   await page.keyboard.press("Escape");
   await expect(firstTooltip).toBeHidden();
 
@@ -72,4 +100,33 @@ test("opens the full word translation from the original and its caption", async 
   await firstCaption.tap();
   await expect(firstTooltip).toBeVisible();
   await expect(secondTooltip).toBeHidden();
+  await firstCaption.tap();
+  await expect(firstTooltip).toBeHidden({ timeout: 600 });
+
+  await firstCaption.click();
+  await expect(firstTooltip).toBeVisible();
+  await firstCaption.click();
+  await expect(firstTooltip).toBeHidden({ timeout: 600 });
+
+  await firstCaption.tap();
+  await expect(firstTooltip).toBeVisible();
+  await expect(firstTooltip).toBeHidden({ timeout: 1_500 });
+});
+
+test("soft wraps both translated and untranslated words flush with the pada", async ({ page }) => {
+  const text = page.getByLabel("Канонический текст шлоки");
+  await page.setViewportSize({ width: 480, height: 640 });
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const textBox = (await text.boundingBox())!;
+  const longWords = text.getByText(longWord, { exact: true });
+  const longWordBox = (await longWords.first().boundingBox())!;
+  const gutter = page.viewportSize()!.width - textBox.width;
+  await page.setViewportSize({ width: Math.ceil(longWordBox.width + gutter), height: 640 });
+
+  for (const [index, word] of [shortTranslation, "тва̄м̇"].entries()) {
+    const wordBox = (await text.getByText(word, { exact: true }).boundingBox())!;
+    const padaBox = (await longWords.nth(index).boundingBox())!;
+    expect(wordBox.y).toBeGreaterThan(padaBox.y);
+    expect(wordBox.x).toBeCloseTo(padaBox.x);
+  }
 });

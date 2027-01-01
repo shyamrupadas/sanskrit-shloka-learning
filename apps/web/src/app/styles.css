@@ -181,7 +181,7 @@ body {
   --component-admin-form-nested-inset: 16px;
   --component-admin-form-section-gap: 40px;
   --component-bottom-nav-background: var(--color-bg);
-  --component-bottom-nav-border: var(--color-border);
+  --component-bottom-nav-border: var(--color-transparent);
   --component-bottom-nav-gap: 0px;
   --component-bottom-nav-height: 56px;
   --component-bottom-nav-icon-size: 22px;
@@ -191,7 +191,7 @@ body {
   --component-bottom-nav-label-line-height: 15px;
   --component-bottom-nav-padding: 4px 0;
   --component-bottom-nav-radius: 0px;
-  --component-bottom-nav-shadow: none;
+  --component-bottom-nav-shadow: 0 -4px 16px 0 var(--shadow-mid-color);
   --component-bottom-nav-width: 390px;
   --component-card-gap: 8px;
   --component-card-indicator-size: 24px;

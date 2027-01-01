@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Languages, type LucideIcon } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
@@ -173,7 +173,7 @@ function ShlokaPadas({ label, padas, showTranslation }: {
       {padas.map((pada, index) => (
         <Fragment key={pada.position}>
           {index > 0 ? "\n" : null}
-          <div className="min-w-0 whitespace-break-spaces [word-spacing:0.25em]">
+          <div className="min-w-0 whitespace-pre-wrap [word-spacing:0.25em]">
             {pada.leadingSeparator}
             {groupWordUnits(pada.units).map(({ position, units, separator }) => (
               <Fragment key={position}>
@@ -183,26 +183,7 @@ function ShlokaPadas({ label, padas, showTranslation }: {
                     return (
                       <Fragment key={unit.position}>
                         {translation ? (
-                          <Tooltip
-                            content={translation}
-                            trigger={(
-                              <button
-                                aria-label={unit.writing}
-                                className="relative inline-block max-w-full cursor-pointer select-text pb-[calc(var(--component-shloka-gloss-line-height)+var(--spacing)*0.25)] text-left align-top focus-visible:outline-2 focus-visible:outline-ring"
-                                type="button"
-                              >
-                                {unit.writing}
-                                <Typography
-                                  as="span"
-                                  className="absolute inset-x-0 bottom-0 truncate text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
-                                  tone="muted"
-                                  variant="p1"
-                                >
-                                  {translation}
-                                </Typography>
-                              </button>
-                            )}
-                          />
+                          <TranslatedShlokaUnit writing={unit.writing} translation={translation} />
                         ) : (
                           <span className="inline-block max-w-full align-top">{unit.writing}</span>
                         )}
@@ -218,6 +199,60 @@ function ShlokaPadas({ label, padas, showTranslation }: {
         </Fragment>
       ))}
     </SanskritTypography>
+  );
+}
+
+function TranslatedShlokaUnit({ writing, translation }: { writing: string; translation: string }) {
+  const captionRef = useRef<HTMLSpanElement>(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    const caption = captionRef.current;
+    if (!caption || typeof ResizeObserver === "undefined") return;
+
+    const measure = () => setIsTruncated(caption.scrollWidth > caption.clientWidth);
+    const observer = new ResizeObserver(measure);
+    observer.observe(caption);
+    document.fonts?.addEventListener("loadingdone", measure);
+
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", measure);
+    };
+  }, [isTruncated, translation, writing]);
+
+  const content = (
+    <>
+      {writing}
+      <Typography
+        as="span"
+        className="absolute inset-x-0 bottom-0 text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
+        tone="muted"
+        variant="p1"
+      >
+        <span className="block truncate" ref={captionRef}>{translation}</span>
+      </Typography>
+    </>
+  );
+  const unitClass = "relative inline-block max-w-full pb-[calc(var(--component-shloka-gloss-line-height)+var(--spacing)*0.25)] text-left align-top";
+
+  if (!isTruncated) return <span className={unitClass}>{content}</span>;
+
+  return (
+    <Tooltip
+      autoCloseDelay={1000}
+      content={translation}
+      side="bottom"
+      trigger={(
+        <button
+          aria-label={writing}
+          className={`${unitClass} cursor-pointer select-text focus-visible:outline-2 focus-visible:outline-ring`}
+          type="button"
+        >
+          {content}
+        </button>
+      )}
+    />
   );
 }
 
