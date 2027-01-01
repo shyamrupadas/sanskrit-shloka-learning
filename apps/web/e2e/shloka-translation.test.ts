@@ -108,9 +108,13 @@ test("opens only clipped translations below their captions and dismisses them", 
   await firstCaption.click();
   await expect(firstTooltip).toBeHidden({ timeout: 600 });
 
+  await page.clock.install();
   await firstCaption.tap();
   await expect(firstTooltip).toBeVisible();
-  await expect(firstTooltip).toBeHidden({ timeout: 1_500 });
+  await page.clock.runFor(1_500);
+  await expect(firstTooltip).toBeVisible();
+  await page.clock.runFor(750);
+  await expect(firstTooltip).toBeHidden();
 });
 
 test("soft wraps both translated and untranslated words flush with the pada", async ({ page }) => {

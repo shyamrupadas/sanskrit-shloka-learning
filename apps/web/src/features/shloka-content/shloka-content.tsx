@@ -264,7 +264,7 @@ function TranslatedShlokaUnit({ writing, translation }: { writing: string; trans
 
   return (
     <Tooltip
-      autoCloseDelay={1000}
+      autoCloseDelay={2000}
       content={translation}
       side="bottom"
       trigger={(

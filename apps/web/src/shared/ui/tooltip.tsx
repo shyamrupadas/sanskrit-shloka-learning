@@ -14,22 +14,26 @@ export type TooltipProps = {
 );
 
 export function Tooltip({ autoCloseDelay, content, label, side = "top", trigger }: TooltipProps) {
-  const [activation, setActivation] = useState<"hint" | "click" | null>(null);
+  const [activation, setActivation] = useState<"hint" | "click" | "dismissed" | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const touchPressRef = useRef(false);
 
+  const resetDismissed = () => {
+    setActivation((previous) => previous === "dismissed" ? null : previous);
+  };
+
   useEffect(() => {
-    if (!activation || autoCloseDelay === undefined) return;
+    if (!activation || activation === "dismissed" || autoCloseDelay === undefined) return;
 
     const timeout = window.setTimeout(() => setActivation(null), autoCloseDelay);
     return () => window.clearTimeout(timeout);
   }, [activation, autoCloseDelay]);
 
   return (
-    <TooltipPrimitive.Provider delayDuration={0}>
+    <TooltipPrimitive.Provider delayDuration={autoCloseDelay === undefined ? 0 : 200} skipDelayDuration={0}>
       <TooltipPrimitive.Root
-        open={activation !== null}
-        onOpenChange={(open) => setActivation(open ? "hint" : null)}
+        open={activation === "hint" || activation === "click"}
+        onOpenChange={(open) => setActivation((previous) => open ? previous ?? "hint" : null)}
       >
         <TooltipPrimitive.Trigger
           asChild={Boolean(trigger)}
@@ -37,14 +41,10 @@ export function Tooltip({ autoCloseDelay, content, label, side = "top", trigger 
           ref={triggerRef}
           aria-label={label}
           className={trigger ? undefined : "relative shrink-0 rounded-sm text-primary outline-none after:absolute after:-inset-2 focus-visible:ring-2 focus-visible:ring-ring"}
-          onPointerEnter={(event) => {
-            if (autoCloseDelay !== undefined && event.pointerType !== "touch") {
-              setActivation((previous) => previous ?? "hint");
-            }
-          }}
+          onBlur={resetDismissed}
+          onPointerLeave={resetDismissed}
           onPointerMove={(event) => {
-            // Timed hints open on pointer entry so Radix cannot queue an open after a click.
-            if (autoCloseDelay !== undefined) event.preventDefault();
+            if (autoCloseDelay !== undefined && event.pointerType !== "mouse") event.preventDefault();
           }}
           onPointerDown={(event) => {
             touchPressRef.current = event.pointerType === "touch";
@@ -56,7 +56,8 @@ export function Tooltip({ autoCloseDelay, content, label, side = "top", trigger 
           onClick={(event) => {
             if (autoCloseDelay !== undefined) {
               event.preventDefault();
-              setActivation((previous) => previous === "click" ? null : "click");
+              // Keep a hover already scheduled by Radix from reopening a dismissed tooltip.
+              setActivation((previous) => previous === "click" ? "dismissed" : "click");
             } else if (touchPressRef.current && event.detail > 0) {
               event.preventDefault();
               setActivation((previous) => previous === null ? "click" : null);
