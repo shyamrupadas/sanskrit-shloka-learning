@@ -1,11 +1,26 @@
-import type { ReactElement, ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { Fragment, type ReactElement, type ReactNode } from "react";
+import { Languages, type LucideIcon } from "lucide-react";
+import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { strings } from "@/shared/i18n";
+import { Button } from "@/shared/ui/button";
+import { Tooltip } from "@/shared/ui/tooltip";
 
 import { SanskritTypography, Typography } from "./typography";
 
+type ReadingToggle = {
+  pressed: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+};
+
 export type ShlokaContentProps = {
+  reading?: {
+    padas?: readonly ApiTypes.ShlokaPadaDto[];
+    syllableHighlighting: ReadingToggle;
+    wordByWordTranslation: ReadingToggle;
+    error?: string | undefined;
+  };
   stage?: {
     icon: LucideIcon;
     label: string;
@@ -19,6 +34,7 @@ export type ShlokaContentProps = {
 };
 
 export function ShlokaContent({
+  reading,
   stage,
   text,
   textLabel = strings.shloka.canonicalText,
@@ -26,13 +42,26 @@ export function ShlokaContent({
   titleAs = "h1",
   translation,
 }: ShlokaContentProps) {
+  const hasWordByWordTranslation = Boolean(reading?.padas?.some((pada) =>
+    pada.units.some((unit) => unit.translation?.trim()),
+  ));
+  const showWordByWord = hasWordByWordTranslation && Boolean(reading?.wordByWordTranslation.pressed);
+
   return (
     <article className="w-full min-w-0 space-y-8 [overflow-wrap:anywhere]">
-      <div className={stage ? "space-y-4" : "space-y-8"}>
+      <div className={reading ? undefined : stage ? "space-y-4" : "space-y-8"}>
         {title ? (
-          <SanskritTypography as={titleAs} variant="h2">
-            {title}
-          </SanskritTypography>
+          <div className={reading ? "flex min-h-11 items-center justify-between gap-2" : undefined}>
+            <SanskritTypography as={titleAs} variant="h2" weight={reading ? "medium" : "bold"}>
+              {title}
+            </SanskritTypography>
+            {reading ? <ReadingModes reading={reading} hasWordByWordTranslation={hasWordByWordTranslation} /> : null}
+          </div>
+        ) : null}
+        {reading?.error ? (
+          <Typography className="mt-2" role="alert" tone="danger" variant="p2">
+            {reading.error}
+          </Typography>
         ) : null}
         {stage ? (
           <div className="flex items-center gap-2 text-muted-foreground">
@@ -50,7 +79,9 @@ export function ShlokaContent({
             {stage.help}
           </div>
         ) : null}
-        {typeof text === "string" ? (
+        {reading?.padas?.length ? (
+          <ShlokaPadas label={textLabel} padas={reading.padas} showTranslation={showWordByWord} />
+        ) : typeof text === "string" ? (
           <ShlokaLines label={textLabel} text={text} />
         ) : (
           text
@@ -79,6 +110,121 @@ export function ShlokaContent({
       ) : null}
     </article>
   );
+}
+
+function ReadingModes({ reading, hasWordByWordTranslation }: {
+  reading: NonNullable<ShlokaContentProps["reading"]>;
+  hasWordByWordTranslation: boolean;
+}) {
+  const { syllableHighlighting, wordByWordTranslation } = reading;
+  const translationButton = (
+    <Button
+      aria-disabled={!hasWordByWordTranslation || undefined}
+      aria-label={strings.shloka.wordByWordTranslation}
+      aria-pressed={hasWordByWordTranslation && wordByWordTranslation.pressed}
+      className="size-10 rounded-xl text-muted-foreground aria-pressed:border-[var(--brand-border)] aria-pressed:bg-accent aria-pressed:text-accent-foreground aria-disabled:opacity-50"
+      disabled={hasWordByWordTranslation && wordByWordTranslation.disabled}
+      onClick={hasWordByWordTranslation ? wordByWordTranslation.onToggle : undefined}
+      size="icon"
+      type="button"
+      variant="outline"
+    >
+      <Languages aria-hidden="true" className="size-6" />
+    </Button>
+  );
+
+  return (
+    <div className="flex shrink-0 gap-2">
+      <Button
+        aria-label={strings.shloka.syllableHighlighting}
+        aria-pressed={syllableHighlighting.pressed}
+        className="size-10 rounded-xl text-[color:var(--color-chandas-long)] hover:text-[color:var(--color-chandas-long)] aria-pressed:border-[var(--color-chandas-long-border)] aria-pressed:bg-[var(--color-chandas-long-soft)]"
+        disabled={syllableHighlighting.disabled}
+        onClick={syllableHighlighting.onToggle}
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <SanskritTypography aria-hidden="true" as="span" className="[--typography-heading-line-height:1.15]" tone="inherit" variant="h1">
+          ā
+        </SanskritTypography>
+      </Button>
+      {hasWordByWordTranslation ? translationButton : (
+        <Tooltip content={strings.shloka.wordByWordUnavailable} trigger={translationButton} />
+      )}
+    </div>
+  );
+}
+
+function ShlokaPadas({ label, padas, showTranslation }: {
+  label: string;
+  padas: readonly ApiTypes.ShlokaPadaDto[];
+  showTranslation: boolean;
+}) {
+  return (
+    <SanskritTypography
+      aria-label={label}
+      as="div"
+      className={showTranslation
+        ? "grid gap-1.5 pt-[var(--component-shloka-interlinear-top)] [--typography-body-line-height:var(--component-shloka-pada-line-height)]"
+        : "grid gap-[var(--component-shloka-pada-gap)] pt-4 [--typography-body-line-height:var(--component-shloka-pada-line-height)]"}
+      variant="p4"
+    >
+      {padas.map((pada, index) => (
+        <Fragment key={pada.position}>
+          {index > 0 ? "\n" : null}
+          <div className="min-w-0 whitespace-break-spaces [word-spacing:0.25em]">
+            {pada.leadingSeparator}
+            {groupWordUnits(pada.units).map(({ position, units, separator }) => (
+              <Fragment key={position}>
+                <span className="inline-block max-w-full align-top">
+                  {units.map((unit) => {
+                    const translation = showTranslation ? unit.translation?.trim() : undefined;
+                    return (
+                      <Fragment key={unit.position}>
+                        <span className={translation
+                          ? "relative inline-block max-w-full align-top pb-[calc(var(--component-shloka-gloss-line-height)+var(--spacing)*0.25)]"
+                          : "inline-block max-w-full align-top"}>
+                          {unit.writing}
+                          {translation ? (
+                            <Typography
+                              as="span"
+                              className="absolute inset-x-0 bottom-0 truncate text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
+                              tone="muted"
+                              variant="p1"
+                            >
+                              {translation}
+                            </Typography>
+                          ) : null}
+                        </span>
+                        {unit.separator}
+                      </Fragment>
+                    );
+                  })}
+                </span>
+                {separator}
+              </Fragment>
+            ))}
+          </div>
+        </Fragment>
+      ))}
+    </SanskritTypography>
+  );
+}
+
+function groupWordUnits(units: readonly ApiTypes.ShlokaUnitDto[]) {
+  const words: { position: number; units: ApiTypes.ShlokaUnitDto[]; separator: string }[] = [];
+  let word: ApiTypes.ShlokaUnitDto[] = [];
+  for (const [index, unit] of units.entries()) {
+    if (/\s/u.test(unit.separator) || index === units.length - 1) {
+      word.push({ ...unit, separator: "" });
+      words.push({ position: unit.position, units: word, separator: unit.separator });
+      word = [];
+    } else {
+      word.push(unit);
+    }
+  }
+  return words;
 }
 
 export function ShlokaLines({ label, text }: { label: string; text: string }) {

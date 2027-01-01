@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { ChevronRight, Shield } from "lucide-react";
-import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
@@ -13,7 +11,7 @@ import {
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
-import { useSession, useUnauthorizedRedirect } from "@/shared/session";
+import { useAccountSettings, useSession } from "@/shared/session";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
 
@@ -21,28 +19,9 @@ import { ThemeSwitcher } from "@/features/settings/theme-switcher";
 
 export function SettingsPage() {
   const auth = useSession();
-  const queryClient = useQueryClient();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const queryKey = ["account", auth.account?.id, "settings"] as const;
-  const settingsQuery = useQuery({
-    queryFn: () => auth.apiClient.getSettings(),
-    queryKey,
-  });
-  const settingsMutation = useMutation({
-    mutationFn: (request: ApiTypes.UpdateAccountSettingsRequest) =>
-      auth.apiClient.updateSettings(request),
-    onSuccess: (settings) => {
-      queryClient.setQueryData(queryKey, settings);
-    },
-  });
-
-  useUnauthorizedRedirect(settingsQuery.error);
-  useUnauthorizedRedirect(settingsMutation.error);
-
-  const hardMode = settingsMutation.isPending
-    ? settingsMutation.variables.hardMode
-    : (settingsQuery.data?.hardMode ?? false);
+  const { query: settingsQuery, settings, isSaving, isSaved, saveError, update } = useAccountSettings();
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -82,27 +61,27 @@ export function SettingsPage() {
                 <Switch
                   aria-labelledby="hard-mode-title"
                   className="data-[size=lg]:data-unchecked:bg-border"
-                  checked={hardMode}
-                  disabled={settingsMutation.isPending}
+                  checked={settings?.hardMode ?? false}
+                  disabled={isSaving("hardMode")}
                   onCheckedChange={(checked) =>
-                    settingsMutation.mutate({ hardMode: checked })
+                    update({ hardMode: checked })
                   }
                   size="lg"
                 />
               </div>
             }
             feedback={
-              settingsMutation.isSuccess || settingsMutation.error ? (
+              isSaved || saveError ? (
                 <>
-                  {settingsMutation.isSuccess ? (
+                  {isSaved ? (
                     <Typography role="status" tone="muted" variant="p2">
                       {strings.settings.saved}
                     </Typography>
                   ) : null}
-                  {settingsMutation.error ? (
+                  {saveError ? (
                     <Typography role="alert" tone="danger" variant="p2">
                       {getApiErrorMessage(
-                        settingsMutation.error,
+                        saveError,
                         strings.settings.saveError,
                       )}
                     </Typography>

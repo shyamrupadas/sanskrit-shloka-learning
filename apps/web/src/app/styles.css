@@ -95,6 +95,9 @@ body {
   --color-brand: #305FE2;
   --color-brand-border: #C9D9FB;
   --color-brand-soft: #EEF4FF;
+  --color-chandas-long: #DE0046;
+  --color-chandas-long-border: #FFC8D8;
+  --color-chandas-long-soft: #FFEBF1;
   --color-danger: #C7352C;
   --color-danger-border: #F0B9B3;
   --color-danger-soft: #FDECEA;
@@ -219,6 +222,11 @@ body {
   --component-page-header-content-gap: 8px;
   --component-page-header-icon-size: 22px;
   --component-shloka-content-line-height: 1.75;
+  --component-shloka-pada-line-height: 30px;
+  --component-shloka-pada-gap: 8.5px;
+  --component-shloka-interlinear-top: 11px;
+  --component-shloka-gloss-size: 13px;
+  --component-shloka-gloss-line-height: 17px;
   --component-shloka-result-offset: 149px;
   --component-shloka-result-note-size: 15px;
   --component-settings-row-gap: 12px;
@@ -282,6 +290,9 @@ body {
   --color-brand: #803A27;
   --color-brand-border: #D9C7B2;
   --color-brand-soft: #ECE4D5;
+  --color-chandas-long: #CA320D;
+  --color-chandas-long-border: #F3C7B0;
+  --color-chandas-long-soft: #FBE7DC;
   --color-danger: #A93B2E;
   --color-danger-border: #E1B3AA;
   --color-danger-soft: #F6E2DD;
@@ -325,6 +336,9 @@ body {
   --color-brand: #07603F;
   --color-brand-border: #BCD6C4;
   --color-brand-soft: #DFEEE1;
+  --color-chandas-long: #D6004D;
+  --color-chandas-long-border: #F7C9D9;
+  --color-chandas-long-soft: #FBE7EE;
   --color-danger: #A43A2F;
   --color-danger-border: #DDB5AE;
   --color-danger-soft: #F6E3DF;

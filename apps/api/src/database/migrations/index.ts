@@ -12,6 +12,7 @@ import { numericSourceLocationCodesMigration } from "./0010-numeric-source-locat
 
 import { learningTipsMigration } from "./0011-learning-tips.js";
 import { shlokaUnitsMigration } from "./0012-shloka-units.js";
+import { readingModesMigration } from "./0013-reading-modes.js";
 
 export const migrations: readonly Migration[] = [
   initialAuthMigration,
@@ -26,4 +27,5 @@ export const migrations: readonly Migration[] = [
   numericSourceLocationCodesMigration,
   learningTipsMigration,
   shlokaUnitsMigration,
+  readingModesMigration,
 ];

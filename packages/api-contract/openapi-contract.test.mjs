@@ -125,7 +125,7 @@ function compactVersionHasEditorUnits(schemas) {
 }
 
 describe("generated OpenAPI account settings contract", () => {
-  test("exposes authenticated read and update operations for hard mode", async () => {
+  test("exposes authenticated read and partial update operations for account settings", async () => {
     const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
     const settingsPath = openApi.paths?.["/api/account/settings"];
 
@@ -137,6 +137,16 @@ describe("generated OpenAPI account settings contract", () => {
       settingsPath.patch.requestBody?.content?.["application/json"]?.schema?.$ref,
       "#/components/schemas/SanskritShlokaLearning.UpdateAccountSettingsRequest",
     );
+    const schemas = openApi.components.schemas;
+    const response = schemas["SanskritShlokaLearning.AccountSettingsDto"];
+    const patch = schemas["SanskritShlokaLearning.UpdateAccountSettingsRequest"];
+    const settings = ["hardMode", "syllableHighlighting", "wordByWordTranslation"];
+    assert.deepEqual(response.required.sort(), settings);
+    assert.deepEqual(patch.required ?? [], []);
+    for (const setting of settings) {
+      assert.equal(response.properties[setting].type, "boolean");
+      assert.equal(patch.properties[setting].type, "boolean");
+    }
   });
 });
 

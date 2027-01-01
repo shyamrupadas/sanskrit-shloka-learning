@@ -296,7 +296,10 @@ export const strings = {
     fullText: "Полный текст",
     hiddenLines: (count: number) => `Скрытые строки (${count})`,
     loadError: "Не удалось загрузить шлоку",
+    syllableHighlighting: "Подсветка слогов",
     translation: "Перевод",
+    wordByWordTranslation: "Пословный перевод",
+    wordByWordUnavailable: "Пословный перевод не добавлен",
   },
   nav: {
     dashboard: "Главная",

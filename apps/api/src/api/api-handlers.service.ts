@@ -111,10 +111,15 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
     if (!session) {
       return { status: 401, body: unauthorizedError };
     }
-    if (typeof request.body?.hardMode !== "boolean") {
+    const changes = [
+      request.body?.hardMode,
+      request.body?.syllableHighlighting,
+      request.body?.wordByWordTranslation,
+    ].filter((value) => value !== undefined);
+    if (changes.length === 0 || changes.some((value) => typeof value !== "boolean")) {
       return {
         status: 400,
-        body: validationError(["Hard mode должен быть логическим значением"]),
+        body: validationError(["Укажите хотя бы одну настройку с логическим значением"]),
       };
     }
 

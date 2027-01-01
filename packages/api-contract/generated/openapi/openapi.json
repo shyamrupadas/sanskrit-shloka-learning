@@ -1830,10 +1830,18 @@
       "SanskritShlokaLearning.AccountSettingsDto": {
         "type": "object",
         "required": [
-          "hardMode"
+          "hardMode",
+          "syllableHighlighting",
+          "wordByWordTranslation"
         ],
         "properties": {
           "hardMode": {
+            "type": "boolean"
+          },
+          "syllableHighlighting": {
+            "type": "boolean"
+          },
+          "wordByWordTranslation": {
             "type": "boolean"
           }
         }
@@ -2962,14 +2970,18 @@
       },
       "SanskritShlokaLearning.UpdateAccountSettingsRequest": {
         "type": "object",
-        "required": [
-          "hardMode"
-        ],
         "properties": {
           "hardMode": {
             "type": "boolean"
+          },
+          "syllableHighlighting": {
+            "type": "boolean"
+          },
+          "wordByWordTranslation": {
+            "type": "boolean"
           }
-        }
+        },
+        "description": "Updates the supplied account settings. At least one setting must be supplied."
       },
       "SanskritShlokaLearning.UpdateLibraryItemRequest": {
         "type": "object",

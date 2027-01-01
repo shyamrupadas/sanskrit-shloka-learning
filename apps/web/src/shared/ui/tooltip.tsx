@@ -1,15 +1,15 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { CircleHelp } from "lucide-react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { designTokens } from "@/shared/design-system/tokens";
 
-export interface TooltipProps {
-  content: string;
-  label: string;
-}
+export type TooltipProps = { content: string } & (
+  | { label: string; trigger?: never }
+  | { label?: never; trigger: ReactElement }
+);
 
-export function Tooltip({ content, label }: TooltipProps) {
+export function Tooltip({ content, label, trigger }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const touchPressRef = useRef(false);
@@ -18,10 +18,11 @@ export function Tooltip({ content, label }: TooltipProps) {
     <TooltipPrimitive.Provider delayDuration={0}>
       <TooltipPrimitive.Root open={open} onOpenChange={setOpen}>
         <TooltipPrimitive.Trigger
+          asChild={Boolean(trigger)}
           data-slot="tooltip-trigger"
           ref={triggerRef}
           aria-label={label}
-          className="relative shrink-0 rounded-sm text-primary outline-none after:absolute after:-inset-2 focus-visible:ring-2 focus-visible:ring-ring"
+          className={trigger ? undefined : "relative shrink-0 rounded-sm text-primary outline-none after:absolute after:-inset-2 focus-visible:ring-2 focus-visible:ring-ring"}
           onPointerDown={(event) => {
             touchPressRef.current = event.pointerType === "touch";
             if (touchPressRef.current) {
@@ -38,10 +39,10 @@ export function Tooltip({ content, label }: TooltipProps) {
           }}
           type="button"
         >
-          <CircleHelp
+          {trigger ?? <CircleHelp
             aria-hidden="true"
             className="size-[var(--component-help-tooltip-icon-size)]"
-          />
+          />}
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content

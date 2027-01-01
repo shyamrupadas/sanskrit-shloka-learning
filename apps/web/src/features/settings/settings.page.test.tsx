@@ -54,7 +54,7 @@ describe("settings page", () => {
         updateBody = request.body;
         hardMode = (
           request.body as ApiTypes.UpdateAccountSettingsRequest
-        ).hardMode;
+        ).hardMode ?? hardMode;
         return { status: 200, body: { hardMode } };
       }
 

@@ -60,6 +60,21 @@ const penColorValues = {
     litera: "#ECE4D5",
     minimalism: "#EEF4FF",
   },
+  "color-chandas-long": {
+    herbarium: "#D6004D",
+    litera: "#CA320D",
+    minimalism: "#DE0046",
+  },
+  "color-chandas-long-border": {
+    herbarium: "#F7C9D9",
+    litera: "#F3C7B0",
+    minimalism: "#FFC8D8",
+  },
+  "color-chandas-long-soft": {
+    herbarium: "#FBE7EE",
+    litera: "#FBE7DC",
+    minimalism: "#FFEBF1",
+  },
   "color-danger": {
     herbarium: "#A43A2F",
     litera: "#A93B2E",
@@ -302,6 +317,17 @@ export const designTokens = {
         }),
         soft: fromPencilColor("color-brand-soft", {
           cssVariable: "--color-brand-soft",
+        }),
+      },
+      chandas: {
+        long: fromPencilColor("color-chandas-long", {
+          cssVariable: "--color-chandas-long",
+        }),
+        longBorder: fromPencilColor("color-chandas-long-border", {
+          cssVariable: "--color-chandas-long-border",
+        }),
+        longSoft: fromPencilColor("color-chandas-long-soft", {
+          cssVariable: "--color-chandas-long-soft",
         }),
       },
       danger: {
@@ -1048,6 +1074,26 @@ export const designTokens = {
           cssValue: "1.75",
           cssVariable: "--component-shloka-content-line-height",
         },
+      ),
+      padaLineHeight: fromSource(
+        30, "component-shloka-pada-line-height", "Pada line height in WZW4F and haJ8U.",
+        { cssValue: px(30), cssVariable: "--component-shloka-pada-line-height" },
+      ),
+      padaGap: fromSource(
+        8.5, "component-shloka-pada-gap", "Gap between padas in WZW4F.",
+        { cssValue: px(8.5), cssVariable: "--component-shloka-pada-gap" },
+      ),
+      interlinearTop: fromSource(
+        11, "component-shloka-interlinear-top", "Top padding of the translated padas in haJ8U.",
+        { cssValue: px(11), cssVariable: "--component-shloka-interlinear-top" },
+      ),
+      glossSize: fromSource(
+        13, "component-shloka-gloss-size", "Font size of a word-by-word translation in eM9ad.",
+        { cssValue: px(13), cssVariable: "--component-shloka-gloss-size" },
+      ),
+      glossLineHeight: fromSource(
+        17, "component-shloka-gloss-line-height", "Line height of a word-by-word translation in eM9ad.",
+        { cssValue: px(17), cssVariable: "--component-shloka-gloss-line-height" },
       ),
     },
     streakIndicator: {

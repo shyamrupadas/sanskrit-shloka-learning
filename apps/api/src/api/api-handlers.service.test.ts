@@ -212,7 +212,7 @@ describe("ApiHandlersService protected resources", () => {
     });
     assert.deepEqual(initialSettings, {
       status: 200,
-      body: { hardMode: false },
+      body: { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false },
     });
     const dashboardBeforeUpdate = await handlers.getDashboard({
       authorization: firstAuthorization,
@@ -224,7 +224,7 @@ describe("ApiHandlersService protected resources", () => {
     });
     assert.deepEqual(updatedSettings, {
       status: 200,
-      body: { hardMode: true },
+      body: { hardMode: true, syllableHighlighting: false, wordByWordTranslation: false },
     });
 
     assert.equal((await handlers.logout({ authorization: firstAuthorization })).status, 204);
@@ -241,13 +241,57 @@ describe("ApiHandlersService protected resources", () => {
       await handlers.getSettings({ authorization: secondAuthorization }),
       {
         status: 200,
-        body: { hardMode: true },
+        body: { hardMode: true, syllableHighlighting: false, wordByWordTranslation: false },
       },
     );
     assert.deepEqual(
       await handlers.getDashboard({ authorization: secondAuthorization }),
       dashboardBeforeUpdate,
     );
+  });
+
+  test("persists independent reading modes for the signed-in account", async () => {
+    const handlers = createHandlers();
+    const credentials = { email: "reader@example.com", password: "123456" };
+    const register = async (email: string) => {
+      const result = await handlers.register({
+        body: { ...credentials, email, passwordConfirmation: credentials.password },
+      });
+      assert.equal(result.status, 201);
+      return `Bearer ${result.body.accessToken}`;
+    };
+    const authorization = await register(credentials.email);
+    const otherAuthorization = await register("other@example.com");
+    const defaults = { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false };
+
+    assert.deepEqual(await handlers.getSettings({ authorization }), { status: 200, body: defaults });
+    assert.equal((await handlers.updateSettings({ authorization, body: {} })).status, 400);
+    assert.equal((await handlers.updateSettings({
+      authorization,
+      body: JSON.parse('{"wordByWordTranslation":null}'),
+    })).status, 400);
+
+    assert.equal((await handlers.updateSettings({ authorization, body: { hardMode: true } })).status, 200);
+    await Promise.all([
+      handlers.updateSettings({ authorization, body: { wordByWordTranslation: true } }),
+      handlers.updateSettings({ authorization, body: { syllableHighlighting: true } }),
+    ]);
+    assert.deepEqual(await handlers.updateSettings({ authorization, body: { syllableHighlighting: false } }), {
+      status: 200,
+      body: { ...defaults, hardMode: true, wordByWordTranslation: true },
+    });
+
+    assert.equal((await handlers.logout({ authorization })).status, 204);
+    const login = await handlers.login({ body: credentials });
+    assert.equal(login.status, 200);
+    assert.deepEqual(await handlers.getSettings({ authorization: `Bearer ${login.body.accessToken}` }), {
+      status: 200,
+      body: { ...defaults, hardMode: true, wordByWordTranslation: true },
+    });
+    assert.deepEqual(await handlers.getSettings({ authorization: otherAuthorization }), {
+      status: 200,
+      body: defaults,
+    });
   });
 
   test("returns empty dashboard and library for a new account", async () => {

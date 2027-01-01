@@ -147,7 +147,7 @@ async function mockAdminApi(page: Page, serverSession: ApiTypes.AuthSessionDto =
 
     if (method === "PATCH" && url.pathname === "/api/account/settings") {
       hardMode = (request.postDataJSON() as ApiTypes.UpdateAccountSettingsRequest)
-        .hardMode;
+        .hardMode ?? hardMode;
       await fulfillJson(route, 200, { hardMode });
       return;
     }

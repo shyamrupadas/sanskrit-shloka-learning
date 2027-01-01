@@ -8,7 +8,7 @@ import {
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   parseLibrarySearch,
@@ -724,6 +724,9 @@ describe("library pages", () => {
 
 it.each([undefined, "", "   "])("omits the translation section when translation is %j", async (fullTranslation) => {
   mockApi(({ method, path }) => {
+    if (method === "GET" && path === "/api/account/settings") {
+      return { status: 200, body: defaultSettings };
+    }
     if (method === "GET" && path === "/api/library/items/gita-chapter-2-2-47") {
       return { status: 200, body: { ...shlokaDetail, fullTranslation } };
     }
@@ -734,6 +737,117 @@ it.each([undefined, "", "   "])("omits the translation section when translation 
 
   await screen.findByRole("heading", { name: shlokaDetail.displayTitle });
   expect(screen.queryByRole("region", { name: "Перевод" })).not.toBeInTheDocument();
+});
+
+const defaultSettings = {
+  hardMode: false,
+  syllableHighlighting: false,
+  wordByWordTranslation: false,
+} satisfies ApiTypes.AccountSettingsDto;
+
+it("updates reading modes independently, rolls back a failed change and restores the saved settings", async () => {
+  vi.stubGlobal("ResizeObserver", class {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  });
+  const user = userEvent.setup();
+  const padas = ["сарва-лока  чаива", ...shlokaDetail.text.split("\n").slice(1)];
+  const padaUnits: ApiTypes.ShlokaPadaDto[] = padas.map((writing, index) => ({
+    position: index + 1,
+    leadingSeparator: "",
+    units: index === 0 ? [
+      { position: 1, writing: "сарва", separator: "-", translation: "всех" },
+      { position: 2, writing: "лока", separator: "  ", translation: "миров" },
+      { position: 3, writing: "ча", separator: "", translation: "и" },
+      { position: 4, writing: "ива", separator: "", translation: "словно" },
+    ] : [...writing.matchAll(/(\S+)( *)/g)].map(([, word, separator], unitIndex) => ({
+      position: unitIndex + 1,
+      writing: word ?? "",
+      separator: separator ?? "",
+    })),
+  }));
+  const translatedShloka = {
+    ...shlokaDetail,
+    padas,
+    padaUnits,
+    text: padas.join("\n"),
+  } satisfies ApiTypes.LibraryShlokaDetailsDto;
+  const saved = { ...defaultSettings, hardMode: true };
+  const patch = vi.fn<(body: ApiTypes.UpdateAccountSettingsRequest) => void>();
+  let rejectSave: (response: MockApiResponse) => void = () => undefined;
+
+  mockApi(({ method, path, body }) => {
+    if (method === "GET" && path === "/api/account/settings") {
+      return { status: 200, body: saved };
+    }
+    if (method === "PATCH" && path === "/api/account/settings") {
+      const update = body as ApiTypes.UpdateAccountSettingsRequest;
+      patch(update);
+      if (update.wordByWordTranslation === false) {
+        return new Promise((resolve) => { rejectSave = resolve; });
+      }
+      Object.assign(saved, update);
+      return { status: 200, body: saved };
+    }
+    if (method === "GET" && path === `/api/library/items/${shlokaDetail.code}`) {
+      return { status: 200, body: translatedShloka };
+    }
+    if (method === "GET" && path === "/api/library/items/old") {
+      return { status: 200, body: { ...translatedShloka, code: "old", padaUnits: padaUnits.map((pada) => ({
+        ...pada,
+        units: pada.units.map(({ position, writing, separator }) => ({ position, writing, separator })),
+      })) } };
+    }
+    throw new Error(`Unhandled test API request: ${method} ${path}`);
+  });
+
+  storeTestSession(session);
+  const detailPath = `/library/shlokas/${shlokaDetail.code}`;
+  const page = renderLibraryAt(detailPath);
+  const highlightName = "Подсветка слогов";
+  const translationName = "Пословный перевод";
+  const highlight = await screen.findByRole("button", { name: highlightName, pressed: false });
+  const translation = screen.getByRole("button", { name: translationName, pressed: false });
+  expect(screen.getByLabelText("Канонический текст шлоки").textContent).toBe(padas.join("\n"));
+  await waitFor(() => expect(translation).toBeEnabled());
+
+  await user.click(translation);
+  expect(await screen.findByText("словно")).toBeVisible();
+  expect(highlight).toHaveAttribute("aria-pressed", "false");
+  await user.click(highlight);
+  expect(highlight).toHaveAttribute("aria-pressed", "true");
+  expect(translation).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText(shlokaDetail.fullTranslation)).toBeVisible();
+
+  await waitFor(() => expect(translation).toBeEnabled());
+  await user.click(translation);
+  expect(screen.queryByText("словно")).not.toBeInTheDocument();
+  expect(highlight).toHaveAttribute("aria-pressed", "true");
+  await waitFor(() => expect(patch).toHaveBeenLastCalledWith({ wordByWordTranslation: false }));
+  rejectSave({ status: 500 });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Не удалось сохранить настройку");
+  expect(screen.getByText("словно")).toBeVisible();
+  expect(patch.mock.calls).toEqual([
+    [{ wordByWordTranslation: true }],
+    [{ syllableHighlighting: true }],
+    [{ wordByWordTranslation: false }],
+  ]);
+
+  page.unmount();
+  const oldPage = renderLibraryAt("/library/shlokas/old");
+  const unavailable = await screen.findByRole("button", { name: translationName });
+  expect(unavailable).toHaveAttribute("aria-disabled", "true");
+  await user.hover(unavailable);
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Пословный перевод не добавлен");
+  await user.click(unavailable);
+  expect(patch).toHaveBeenCalledTimes(3);
+
+  oldPage.unmount();
+  renderLibraryAt(detailPath);
+  expect(await screen.findByText("словно")).toBeVisible();
+  expect(screen.getByRole("button", { name: highlightName, pressed: true })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: translationName, pressed: true })).toBeInTheDocument();
 });
 
 function renderLibraryAt(path: string) {
@@ -784,6 +898,10 @@ function successfulLibraryApi({
   method,
   path,
 }: MockApiRequest): MockApiResponse {
+  if (method === "GET" && path === "/api/account/settings") {
+    return { status: 200, body: defaultSettings };
+  }
+
   if (method === "GET" && path === "/api/library") {
     return {
       status: 200,

@@ -77,6 +77,21 @@ const expectedThemeColors = {
     litera: "#ECE4D5",
     minimalism: "#EEF4FF",
   },
+  "color-chandas-long": {
+    herbarium: "#D6004D",
+    litera: "#CA320D",
+    minimalism: "#DE0046",
+  },
+  "color-chandas-long-border": {
+    herbarium: "#F7C9D9",
+    litera: "#F3C7B0",
+    minimalism: "#FFC8D8",
+  },
+  "color-chandas-long-soft": {
+    herbarium: "#FBE7EE",
+    litera: "#FBE7DC",
+    minimalism: "#FFEBF1",
+  },
   "color-danger": {
     herbarium: "#A43A2F",
     litera: "#A93B2E",
@@ -281,6 +296,7 @@ describe("design token contract", () => {
 
     expect(Object.keys(designTokens.reference.palette)).toEqual([
       "brand",
+      "chandas",
       "danger",
       "success",
       "warning",
@@ -445,10 +461,10 @@ describe("design token contract", () => {
     ).toEqual([]);
   });
 
-  it("exposes all three color themes with exactly the 40 pen.dev color tokens", () => {
+  it("exposes all three color themes with the expected pen.dev color tokens", () => {
     const referenceTokens = collectDesignTokens(designTokens.reference.palette);
 
-    expect(referenceTokens).toHaveLength(40);
+    expect(referenceTokens).toHaveLength(expectedPenColorSourceNames.length);
     expect(
       new Set(referenceTokens.map(({ token }) => token.source.name)),
     ).toEqual(new Set(expectedPenColorSourceNames));
@@ -629,7 +645,7 @@ describe("design token contract", () => {
       rawColorTokens.map(({ token }) => token.cssVariable!),
     );
 
-    expect(rawColorVariables.size).toBe(40);
+    expect(rawColorVariables.size).toBe(expectedPenColorSourceNames.length);
     expect(new Set(literaBlock.keys())).toEqual(rawColorVariables);
     expect(new Set(herbariumBlock.keys())).toEqual(rawColorVariables);
 

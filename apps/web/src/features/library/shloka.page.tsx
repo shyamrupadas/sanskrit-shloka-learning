@@ -10,16 +10,19 @@ import {
 } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
-import { useSession, useUnauthorizedRedirect } from "@/shared/session";
+import { useAccountSettings, useSession, useUnauthorizedRedirect } from "@/shared/session";
 
 export function ShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   const auth = useSession();
+  const { query: settingsQuery, settings, isSaving, saveError, update } = useAccountSettings();
   const shlokaQuery = useQuery({
     queryFn: () => auth.apiClient.getItem(shlokaCode),
     queryKey: ["library", "shloka", shlokaCode],
   });
 
   useUnauthorizedRedirect(shlokaQuery.error);
+  const settingsError = saveError ? strings.settings.saveError :
+    settingsQuery.error && !settings ? strings.settings.loadError : undefined;
 
   return (
     <ScreenLayout
@@ -49,6 +52,20 @@ export function ShlokaPage({ shlokaCode }: { shlokaCode: string }) {
         />
       ) : (
         <ShlokaContent
+          reading={{
+            padas: shlokaQuery.data.padaUnits,
+            syllableHighlighting: {
+              pressed: settings?.syllableHighlighting ?? false,
+              disabled: !settings || isSaving("syllableHighlighting"),
+              onToggle: () => update({ syllableHighlighting: !settings?.syllableHighlighting }),
+            },
+            wordByWordTranslation: {
+              pressed: settings?.wordByWordTranslation ?? false,
+              disabled: !settings || isSaving("wordByWordTranslation"),
+              onToggle: () => update({ wordByWordTranslation: !settings?.wordByWordTranslation }),
+            },
+            error: settingsError,
+          }}
           text={shlokaQuery.data.text}
           title={shlokaQuery.data.displayTitle}
           translation={shlokaQuery.data.fullTranslation}

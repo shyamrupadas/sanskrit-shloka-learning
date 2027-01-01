@@ -33,7 +33,11 @@ export class InMemoryAccountRepository implements AccountRepository {
 
     this.accountsByEmail.set(account.email, account);
     this.accountsById.set(account.id, account);
-    this.settingsByAccountId.set(account.id, { hardMode: false });
+    this.settingsByAccountId.set(account.id, {
+      hardMode: false,
+      syllableHighlighting: false,
+      wordByWordTranslation: false,
+    });
 
     return account;
   }
@@ -61,11 +65,16 @@ export class InMemoryAccountRepository implements AccountRepository {
   }
 
   async updateAccountSettings(input: UpdateAccountSettingsInput): Promise<AccountSettingsRecord> {
-    if (!this.accountsById.has(input.accountId)) {
+    const previous = this.settingsByAccountId.get(input.accountId);
+    if (!previous) {
       throw new Error(`Account settings not found: ${input.accountId}`);
     }
 
-    const settings = { hardMode: input.hardMode };
+    const settings: AccountSettingsRecord = {
+      hardMode: input.hardMode ?? previous.hardMode,
+      syllableHighlighting: input.syllableHighlighting ?? previous.syllableHighlighting,
+      wordByWordTranslation: input.wordByWordTranslation ?? previous.wordByWordTranslation,
+    };
     this.settingsByAccountId.set(input.accountId, settings);
     return { ...settings };
   }

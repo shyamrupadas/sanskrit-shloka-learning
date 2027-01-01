@@ -78,10 +78,15 @@ namespace SanskritShlokaLearning {
 
   model AccountSettingsDto {
     hardMode: boolean;
+    syllableHighlighting: boolean;
+    wordByWordTranslation: boolean;
   }
 
+  @doc("Updates the supplied account settings. At least one setting must be supplied.")
   model UpdateAccountSettingsRequest {
-    hardMode: boolean;
+    hardMode?: boolean;
+    syllableHighlighting?: boolean;
+    wordByWordTranslation?: boolean;
   }
 
   model OkAccountSettingsResponse {

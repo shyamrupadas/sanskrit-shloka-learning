@@ -22,8 +22,8 @@ export class AccountSettingsService {
     request: ApiTypes.UpdateAccountSettingsRequest,
   ): Promise<ApiTypes.AccountSettingsDto> {
     return this.accounts.updateAccountSettings({
+      ...request,
       accountId,
-      hardMode: request.hardMode,
     });
   }
 }

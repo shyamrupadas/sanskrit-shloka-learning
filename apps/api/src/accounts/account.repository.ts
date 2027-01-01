@@ -22,11 +22,12 @@ export interface CreateSessionInput {
 
 export interface AccountSettingsRecord {
   hardMode: boolean;
+  syllableHighlighting: boolean;
+  wordByWordTranslation: boolean;
 }
 
-export interface UpdateAccountSettingsInput {
+export interface UpdateAccountSettingsInput extends Partial<AccountSettingsRecord> {
   accountId: string;
-  hardMode: boolean;
 }
 
 export interface AccountRepository {

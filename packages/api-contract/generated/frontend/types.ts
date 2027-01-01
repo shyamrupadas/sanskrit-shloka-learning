@@ -12,6 +12,8 @@ export type AccountRole = "admin";
 
 export interface AccountSettingsDto {
   hardMode: boolean;
+  syllableHighlighting: boolean;
+  wordByWordTranslation: boolean;
 }
 
 export interface AdminCatalogDto {
@@ -320,7 +322,9 @@ export interface SourcePartOptionDto {
 export type SourceStructureType = "none" | "chapters" | "parts";
 
 export interface UpdateAccountSettingsRequest {
-  hardMode: boolean;
+  hardMode?: boolean;
+  syllableHighlighting?: boolean;
+  wordByWordTranslation?: boolean;
 }
 
 export interface UpdateLibraryItemRequest {

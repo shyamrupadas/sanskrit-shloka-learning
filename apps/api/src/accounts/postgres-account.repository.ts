@@ -20,6 +20,8 @@ interface AccountRow {
 
 interface AccountSettingsRow {
   hard_mode: boolean;
+  syllable_highlighting: boolean;
+  word_by_word_translation: boolean;
 }
 
 @Injectable()
@@ -97,7 +99,7 @@ export class PostgresAccountRepository implements AccountRepository {
 
   async getAccountSettings(accountId: string): Promise<AccountSettingsRecord> {
     const result = await this.database.readQuery<AccountSettingsRow>(
-      "select hard_mode from accounts where id = $1",
+      "select hard_mode, syllable_highlighting, word_by_word_translation from accounts where id = $1",
       [accountId],
     );
 
@@ -108,11 +110,18 @@ export class PostgresAccountRepository implements AccountRepository {
     const result = await this.database.writeQuery<AccountSettingsRow>(
       `
         update accounts
-        set hard_mode = $2
+        set hard_mode = coalesce($2, hard_mode),
+          syllable_highlighting = coalesce($3, syllable_highlighting),
+          word_by_word_translation = coalesce($4, word_by_word_translation)
         where id = $1
-        returning hard_mode
+        returning hard_mode, syllable_highlighting, word_by_word_translation
       `,
-      [input.accountId, input.hardMode],
+      [
+        input.accountId,
+        input.hardMode ?? null,
+        input.syllableHighlighting ?? null,
+        input.wordByWordTranslation ?? null,
+      ],
     );
 
     return mapAccountSettingsRow(result.rows[0]);
@@ -153,6 +162,8 @@ function mapAccountSettingsRow(row: AccountSettingsRow | undefined): AccountSett
 
   return {
     hardMode: row.hard_mode,
+    syllableHighlighting: row.syllable_highlighting,
+    wordByWordTranslation: row.word_by_word_translation,
   };
 }
 

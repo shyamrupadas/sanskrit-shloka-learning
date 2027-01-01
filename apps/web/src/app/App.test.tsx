@@ -58,6 +58,8 @@ const emptyDashboardLearningList = {
 
 const defaultSettings = {
   hardMode: false,
+  syllableHighlighting: false,
+  wordByWordTranslation: false,
 } satisfies ApiTypes.AccountSettingsDto;
 
 const emptyLibrary = {
