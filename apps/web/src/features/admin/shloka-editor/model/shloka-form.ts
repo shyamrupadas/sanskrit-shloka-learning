@@ -3,6 +3,8 @@ import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { strings } from "@/shared/i18n";
 
+import { editPada, openPada, type PadaDraft } from "./pada";
+
 const shlokaPadaCount = 4;
 
 export interface ReferenceField {
@@ -12,10 +14,11 @@ export interface ReferenceField {
 
 export interface ShlokaEditorForm<TRequest> {
   availableChapters: ApiTypes.SourceChapterOptionDto[];
+  blockSave: boolean;
   chapterCode: string;
   fullTranslation: string;
   number: string;
-  padas: string[];
+  padas: PadaDraft[];
   partCode: string;
   partOptions: ApiTypes.SourcePartOptionDto[];
   referenceFields: ReferenceField[];
@@ -33,14 +36,16 @@ export interface ShlokaEditorForm<TRequest> {
     save: (request: TRequest) => Promise<unknown>,
   ) => Promise<void>;
   updatePada: (index: number, value: string) => void;
-  validationError: string | null;
+  updateUnit: (padaIndex: number, unitIndex: number, field: EditableUnitField, value: string) => void;
+  showRequiredErrors: boolean;
 }
+
+type EditableUnitField = "transliterationEn" | "translationRu";
 
 interface ShlokaFormState {
   chapterCode: string;
   fullTranslation: string;
   number: string;
-  padas: string[];
   partCode: string;
   sourceCode: string;
 }
@@ -48,9 +53,10 @@ interface ShlokaFormState {
 interface ShlokaFormConfig<TRequest> {
   buildRequest: (
     state: ShlokaFormState,
-    normalizedPadas: string[],
+    padaUnits: ApiTypes.SaveShlokaPadaRequest[],
   ) => TRequest;
   initialState: ShlokaFormState;
+  savedPadas?: ApiTypes.AdminShlokaPadaDto[];
   referenceFields?: ReferenceField[];
   sourceOptions?: ApiTypes.SourceOptionDto[];
 }
@@ -64,7 +70,6 @@ export function useCreateShlokaForm(
       chapterCode: "",
       fullTranslation: "",
       number: "",
-      padas: emptyShlokaPadas(),
       partCode: "",
       sourceCode: "",
     },
@@ -81,11 +86,11 @@ export function useEditShlokaForm(
       chapterCode: shloka.chapterCode ?? "",
       fullTranslation: shloka.fullTranslation ?? "",
       number: shloka.number,
-      padas: toShlokaPadaFields(shloka.padas),
       partCode: shloka.partCode ?? "",
       sourceCode: shloka.sourceCode,
     },
     referenceFields: toReferenceFields(shloka),
+    savedPadas: shloka.padaUnits,
   });
 }
 
@@ -93,17 +98,22 @@ function useShlokaForm<TRequest>({
   buildRequest,
   initialState,
   referenceFields = [],
+  savedPadas,
   sourceOptions = [],
 }: ShlokaFormConfig<TRequest>): ShlokaEditorForm<TRequest> {
   const [sourceCode, setSourceCodeState] = useState(initialState.sourceCode);
   const [partCode, setPartCodeState] = useState(initialState.partCode);
   const [chapterCode, setChapterCode] = useState(initialState.chapterCode);
   const [number, setNumber] = useState(initialState.number);
-  const [padas, setPadas] = useState(initialState.padas);
+  const [padas, setPadas] = useState(() => openShlokaPadas(savedPadas));
   const [fullTranslation, setFullTranslation] = useState(
     initialState.fullTranslation,
   );
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [showRequiredErrors, setShowRequiredErrors] = useState(false);
+  const hasInvalidPadas = padas.some((pada) =>
+    pada.markupError || pada.units.length === 0 ||
+    pada.units.some((unit) => !unit.transliterationEn.trim() || !unit.translationRu.trim()),
+  );
 
   const source = sourceOptions.find(
     (candidate) => candidate.code === sourceCode,
@@ -123,7 +133,6 @@ function useShlokaForm<TRequest>({
     chapterCode,
     fullTranslation,
     number,
-    padas,
     partCode,
     sourceCode,
   };
@@ -133,22 +142,32 @@ function useShlokaForm<TRequest>({
     save: (request: TRequest) => Promise<unknown>,
   ) {
     event.preventDefault();
-    setValidationError(null);
+    setShowRequiredErrors(true);
 
-    const normalizedPadas = normalizeShlokaPadas(padas);
-    if (!hasCompleteShlokaPadas(normalizedPadas)) {
-      setValidationError(strings.admin.shlokaPadasRequired);
+    if (hasInvalidPadas) {
+      const form = event.currentTarget;
+      requestAnimationFrame(() => form.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     if (!event.currentTarget.reportValidity()) {
       return;
     }
 
-    await save(buildRequest(state, normalizedPadas));
+    const padaUnits = padas.map((pada, index) => ({
+      position: index + 1,
+      leadingSeparator: pada.leadingSeparator,
+      units: pada.units.map((unit) => ({
+        ...unit,
+        transliterationEn: unit.transliterationEn.trim(),
+        translationRu: unit.translationRu.trim(),
+      })),
+    }));
+    await save(buildRequest(state, padaUnits));
   }
 
   return {
     availableChapters,
+    blockSave: showRequiredErrors && hasInvalidPadas,
     chapterCode,
     fullTranslation,
     number,
@@ -176,10 +195,21 @@ function useShlokaForm<TRequest>({
     updatePada: (index, value) =>
       setPadas((current) =>
         current.map((pada, itemIndex) =>
-          itemIndex === index ? value : pada,
+          itemIndex === index ? editPada(pada, value) : pada,
         ),
       ),
-    validationError,
+    updateUnit: (padaIndex, unitIndex, field, value) =>
+      setPadas((current) => current.map((pada, index) =>
+        index === padaIndex
+          ? {
+            ...pada,
+            units: pada.units.map((unit, index) =>
+              index === unitIndex ? { ...unit, [field]: value } : unit,
+            ),
+          }
+          : pada,
+      )),
+    showRequiredErrors,
   };
 }
 
@@ -191,24 +221,24 @@ function buildCreateShlokaRequest(
     partCode,
     sourceCode,
   }: ShlokaFormState,
-  normalizedPadas: string[],
+  padaUnits: ApiTypes.SaveShlokaPadaRequest[],
 ): ApiTypes.CreateShlokaRequest {
   return {
     sourceCode,
     ...(partCode ? { partCode } : {}),
     ...(chapterCode ? { chapterCode } : {}),
     number,
-    padas: normalizedPadas,
+    padaUnits,
     ...(fullTranslation ? { fullTranslation } : {}),
   };
 }
 
 function buildUpdateShlokaRequest(
   { fullTranslation }: ShlokaFormState,
-  normalizedPadas: string[],
+  padaUnits: ApiTypes.SaveShlokaPadaRequest[],
 ): ApiTypes.UpdateShlokaRequest {
   return {
-    padas: normalizedPadas,
+    padaUnits,
     ...(fullTranslation ? { fullTranslation } : {}),
   };
 }
@@ -227,18 +257,6 @@ function toReferenceFields(shloka: ApiTypes.AdminShlokaDto): ReferenceField[] {
   ];
 }
 
-function emptyShlokaPadas(): string[] {
-  return Array.from({ length: shlokaPadaCount }, () => "");
-}
-
-function toShlokaPadaFields(padas: string[]): string[] {
-  return [...padas, ...emptyShlokaPadas()].slice(0, shlokaPadaCount);
-}
-
-function normalizeShlokaPadas(padas: string[]): string[] {
-  return toShlokaPadaFields(padas).map((pada) => pada.trim());
-}
-
-function hasCompleteShlokaPadas(padas: string[]): boolean {
-  return padas.length === shlokaPadaCount && padas.every(Boolean);
+function openShlokaPadas(padas: ApiTypes.AdminShlokaPadaDto[] = []): PadaDraft[] {
+  return Array.from({ length: shlokaPadaCount }, (_, index) => openPada(padas[index]));
 }

@@ -66,49 +66,79 @@ export function buildPadaUnitsFromPadas(padas: readonly string[]): ShlokaPadaRec
   });
 }
 
-export function reconcilePadaUnitsFromLegacyPadas(
-  existing: readonly ShlokaPadaRecord[],
-  padas: readonly string[],
-): ShlokaPadaRecord[] {
-  return padas.map((pada, padaIndex) => {
-    const position = padaIndex + 1;
-    const existingPada = existing.find((candidate) => candidate.position === position);
-    const parsed = parsePadaText(pada);
-    const usedUnits = new Set<number>();
+const graphemes = new Intl.Segmenter();
+const separatorPattern = /^[\s\p{P}\p{S}ʼ]*$/u;
 
-    return {
-      position,
-      leadingSeparator: parsed.leadingSeparator,
-      units: parsed.units.map((unit, unitIndex) => {
-        const matchIndex = existingPada?.units.findIndex(
-          (candidate, candidateIndex) =>
-            !usedUnits.has(candidateIndex) && candidate.spellingRu === unit.text,
-        );
-        if (matchIndex !== undefined && matchIndex >= 0 && existingPada) {
-          usedUnits.add(matchIndex);
-          const matched = existingPada.units[matchIndex];
-          if (matched) {
-            return {
-              position: unitIndex + 1,
-              separator: unit.separator,
-              spellingRu: unit.text,
-              spellingEn: matched.spellingEn,
-              ...(matched.translationRu !== undefined
-                ? { translationRu: matched.translationRu }
-                : {}),
-            };
-          }
+export function parseSavedPadaUnits(value: unknown): ShlokaPadaRecord[] | undefined {
+  if (!Array.isArray(value) || value.length !== 4) {
+    return undefined;
+  }
+
+  const padas: ShlokaPadaRecord[] = [];
+  for (const [padaIndex, pada] of value.entries()) {
+    if (
+      pada?.position !== padaIndex + 1 ||
+      !isSeparator(pada.leadingSeparator) ||
+      !Array.isArray(pada.units) ||
+      pada.units.length === 0
+    ) {
+      return undefined;
+    }
+
+    const units: ShlokaUnitRecord[] = [];
+    for (const [unitIndex, unit] of pada.units.entries()) {
+      if (
+        unit?.position !== unitIndex + 1 ||
+        !isSeparator(unit.separator) ||
+        !isWriting(unit.transliterationRu) ||
+        !/(?!ʼ)[\p{L}\p{N}]/u.test(unit.transliterationRu) ||
+        !isWriting(unit.transliterationEn) ||
+        typeof unit.translationRu !== "string" ||
+        !unit.translationRu.trim() ||
+        unit.translationRu.includes("\0")
+      ) {
+        return undefined;
+      }
+
+      const previous = units.at(-1);
+      if (previous && !/\s/u.test(previous.separator)) {
+        if (
+          !/^\p{Pd}?$/u.test(previous.separator) ||
+          (previous.separator === "" &&
+            (/\p{Pd}$/u.test(previous.spellingRu) || /^\p{Pd}/u.test(unit.transliterationRu))) ||
+          !hasGraphemeBoundary(previous.spellingRu, previous.separator, unit.transliterationRu) ||
+          !hasGraphemeBoundary(previous.spellingEn, previous.separator, unit.transliterationEn)
+        ) {
+          return undefined;
         }
+      }
 
-        return {
-          position: unitIndex + 1,
-          separator: unit.separator,
-          spellingRu: unit.text,
-          spellingEn: transliterateToIast(unit.text),
-        };
-      }),
-    };
-  });
+      units.push({
+        position: unit.position,
+        separator: unit.separator,
+        spellingRu: unit.transliterationRu,
+        spellingEn: unit.transliterationEn,
+        translationRu: unit.translationRu.trim(),
+      });
+    }
+
+    padas.push({ position: pada.position, leadingSeparator: pada.leadingSeparator, units });
+  }
+  return padas;
+}
+
+function isSeparator(value: unknown): value is string {
+  return typeof value === "string" && !value.includes("|") && separatorPattern.test(value);
+}
+
+function isWriting(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && !/[\s|\0]/u.test(value);
+}
+
+function hasGraphemeBoundary(left: string, separator: string, right: string): boolean {
+  const segments = graphemes.segment(left + separator + right);
+  return segments.containing(left.length)?.index === left.length &&
+    segments.containing(left.length + separator.length)?.index === left.length + separator.length;
 }
 
 export function assemblePadaText(

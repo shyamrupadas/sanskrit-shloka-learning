@@ -2187,7 +2187,7 @@
         "required": [
           "sourceCode",
           "number",
-          "padas"
+          "padaUnits"
         ],
         "properties": {
           "sourceCode": {
@@ -2202,11 +2202,13 @@
           "number": {
             "type": "string"
           },
-          "padas": {
+          "padaUnits": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "$ref": "#/components/schemas/SanskritShlokaLearning.SaveShlokaPadaRequest"
+            },
+            "minItems": 4,
+            "maxItems": 4
           },
           "fullTranslation": {
             "type": "string"
@@ -2768,6 +2770,58 @@
           }
         }
       },
+      "SanskritShlokaLearning.SaveShlokaPadaRequest": {
+        "type": "object",
+        "required": [
+          "position",
+          "leadingSeparator",
+          "units"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leadingSeparator": {
+            "type": "string"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.SaveShlokaUnitRequest"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "SanskritShlokaLearning.SaveShlokaUnitRequest": {
+        "type": "object",
+        "required": [
+          "position",
+          "separator",
+          "transliterationRu",
+          "transliterationEn",
+          "translationRu"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "separator": {
+            "type": "string"
+          },
+          "transliterationRu": {
+            "$ref": "#/components/schemas/SanskritShlokaLearning.NonEmptyString"
+          },
+          "transliterationEn": {
+            "$ref": "#/components/schemas/SanskritShlokaLearning.NonEmptyString"
+          },
+          "translationRu": {
+            "$ref": "#/components/schemas/SanskritShlokaLearning.NonEmptyString"
+          }
+        }
+      },
       "SanskritShlokaLearning.ShlokaPadaDto": {
         "type": "object",
         "required": [
@@ -2938,14 +2992,16 @@
       "SanskritShlokaLearning.UpdateShlokaRequest": {
         "type": "object",
         "required": [
-          "padas"
+          "padaUnits"
         ],
         "properties": {
-          "padas": {
+          "padaUnits": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "$ref": "#/components/schemas/SanskritShlokaLearning.SaveShlokaPadaRequest"
+            },
+            "minItems": 4,
+            "maxItems": 4
           },
           "fullTranslation": {
             "type": "string"

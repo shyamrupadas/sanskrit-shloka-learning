@@ -14,15 +14,15 @@ import {
 } from "./catalog.repository.js";
 import { formatShlokaDisplayTitle } from "./shloka-display-title.js";
 import {
-  buildPadaUnitsFromPadas,
-  reconcilePadaUnitsFromLegacyPadas,
+  parseSavedPadaUnits,
   type ShlokaPadaRecord,
 } from "./shloka-units.js";
 
 const catalogCacheFreshTtlMs = 30_000;
 const catalogCacheStaleTtlMs = 5 * 60_000;
 const shlokaPadaCount = 4;
-const shlokaPadasRequiredMessage = "Заполните все четыре пады шлоки";
+const shlokaPadasRequiredMessage =
+  "Заполните все четыре пады шлоки. Проверьте порядок, оба написания и русский перевод каждой единицы.";
 
 export class ShlokaDataIntegrityError extends Error {
   constructor() {
@@ -179,9 +179,26 @@ export class CatalogService {
     | { status: 400; body: ApiTypes.ApiError }
     | { status: 409; body: ApiTypes.ApiError }
   > {
+    if (
+      !isOptionalShlokaText(request?.sourceCode) ||
+      !isOptionalShlokaText(request?.partCode) ||
+      !isOptionalShlokaText(request?.chapterCode) ||
+      !isOptionalShlokaText(request?.number)
+    ) {
+      return { status: 400, body: validationError(["Проверьте ссылку на шлоку"]) };
+    }
+    if (!isOptionalShlokaText(request?.fullTranslation)) {
+      return { status: 400, body: validationError(["Проверьте полный перевод шлоки"]) };
+    }
     const normalized = normalizeShlokaRequest(request);
-    const requiredDetails = validateShlokaRequiredFields(normalized);
-    if (requiredDetails.length > 0) {
+    const requiredDetails: string[] = [];
+    requireText(normalized.sourceCode, "Выберите источник шлоки", requiredDetails);
+    requireText(normalized.number, "Номер шлоки обязателен", requiredDetails);
+    const padaUnits = parseSavedPadaUnits(request?.padaUnits);
+    if (!padaUnits) {
+      requiredDetails.push(shlokaPadasRequiredMessage);
+    }
+    if (requiredDetails.length > 0 || !padaUnits) {
       return { status: 400, body: validationError(requiredDetails) };
     }
 
@@ -210,7 +227,7 @@ export class CatalogService {
         ...(normalized.chapterCode ? { chapterCode: normalized.chapterCode } : {}),
         number: normalized.number,
         referenceKey: reference.referenceKey,
-        padaUnits: buildPadaUnitsFromPadas(normalized.padas),
+        padaUnits,
         ...(normalized.fullTranslation ? { fullTranslation: normalized.fullTranslation } : {}),
         sortPartOrder: part?.order ?? 0,
         sortChapterOrder: chapter?.order ?? 0,
@@ -321,10 +338,12 @@ export class CatalogService {
     | { status: 400; body: ApiTypes.ApiError }
     | { status: 404; body: ApiTypes.ApiError }
   > {
-    const normalized = normalizeUpdateShlokaRequest(request);
-    const details = validateUpdateShlokaRequest(normalized);
-    if (details.length > 0) {
-      return { status: 400, body: validationError(details) };
+    if (!isOptionalShlokaText(request?.fullTranslation)) {
+      return { status: 400, body: validationError(["Проверьте полный перевод шлоки"]) };
+    }
+    const padaUnits = parseSavedPadaUnits(request?.padaUnits);
+    if (!padaUnits) {
+      return { status: 400, body: validationError([shlokaPadasRequiredMessage]) };
     }
 
     const shloka = await this.catalog.getShloka(shlokaCode);
@@ -332,16 +351,18 @@ export class CatalogService {
       return { status: 404, body: notFoundError("Шлока не найдена") };
     }
 
-    const updated = await this.catalog.updateShloka({
-      code: shloka.code,
-      padaUnits: reconcilePadaUnitsFromLegacyPadas(shloka.padaUnits, normalized.padas),
-      ...(normalized.fullTranslation ? { fullTranslation: normalized.fullTranslation } : {}),
-    });
-    this.clearCatalogCaches();
-    const source = await this.catalog.getSource(updated.sourceCode);
+    const source = await this.catalog.getSource(shloka.sourceCode);
     if (!source) {
       return { status: 404, body: notFoundError("Источник шлоки не найден") };
     }
+
+    const fullTranslation = optionalText(request.fullTranslation);
+    const updated = await this.catalog.updateShloka({
+      code: shloka.code,
+      padaUnits,
+      ...(fullTranslation ? { fullTranslation } : {}),
+    });
+    this.clearCatalogCaches();
 
     return { status: 200, body: toAdminShloka(updated, source) };
   }
@@ -409,17 +430,22 @@ function normalizeSourceRequest(request: ApiTypes.CreateSourceRequest) {
   };
 }
 
-function normalizeShlokaRequest(request: ApiTypes.CreateShlokaRequest): ApiTypes.CreateShlokaRequest {
-  const partCode = optionalLocationCode(request.partCode);
-  const chapterCode = optionalLocationCode(request.chapterCode);
-  const fullTranslation = optionalText(request.fullTranslation);
+type ShlokaReferenceRequest = Omit<ApiTypes.CreateShlokaRequest, "padaUnits">;
+
+function isOptionalShlokaText(value: unknown): boolean {
+  return value === undefined || (typeof value === "string" && !value.includes("\0"));
+}
+
+function normalizeShlokaRequest(request: ApiTypes.CreateShlokaRequest): ShlokaReferenceRequest {
+  const partCode = optionalLocationCode(request?.partCode);
+  const chapterCode = optionalLocationCode(request?.chapterCode);
+  const fullTranslation = optionalText(request?.fullTranslation);
 
   return {
-    sourceCode: normalizeCode(request.sourceCode),
+    sourceCode: normalizeCode(request?.sourceCode),
     ...(partCode ? { partCode } : {}),
     ...(chapterCode ? { chapterCode } : {}),
-    number: normalizeText(request.number),
-    padas: (request.padas ?? []).map(normalizeText),
+    number: normalizeText(request?.number),
     ...(fullTranslation ? { fullTranslation } : {}),
   };
 }
@@ -444,15 +470,6 @@ function normalizeUpdateSourceRequest(request: ApiTypes.UpdateSourceRequest, sou
             chapters: normalizeChapters(part.chapters),
           })),
     structureType: source.structureType,
-  };
-}
-
-function normalizeUpdateShlokaRequest(request: ApiTypes.UpdateShlokaRequest): ApiTypes.UpdateShlokaRequest {
-  const fullTranslation = optionalText(request.fullTranslation);
-
-  return {
-    padas: (request.padas ?? []).map(normalizeText),
-    ...(fullTranslation ? { fullTranslation } : {}),
   };
 }
 
@@ -601,7 +618,7 @@ function validateChapters(chapters: SourceChapterRecord[], details: string[]): v
   }
 }
 
-function validateShlokaRequest(request: ApiTypes.CreateShlokaRequest, source: SourceRecord | undefined): string[] {
+function validateShlokaRequest(request: ShlokaReferenceRequest, source: SourceRecord | undefined): string[] {
   const details: string[] = [];
 
   if (!source) {
@@ -643,37 +660,13 @@ function validateShlokaRequest(request: ApiTypes.CreateShlokaRequest, source: So
   return details;
 }
 
-function validateShlokaRequiredFields(request: ApiTypes.CreateShlokaRequest): string[] {
-  const details: string[] = [];
-
-  requireText(request.sourceCode, "Выберите источник шлоки", details);
-  requireText(request.number, "Номер шлоки обязателен", details);
-  validateShlokaPadas(request.padas, details);
-
-  return details;
-}
-
-function validateUpdateShlokaRequest(request: ApiTypes.UpdateShlokaRequest): string[] {
-  const details: string[] = [];
-
-  validateShlokaPadas(request.padas, details);
-
-  return details;
-}
-
-function validateShlokaPadas(padas: string[], details: string[]): void {
-  if (!hasFourNonEmptyPadas(padas)) {
-    details.push(shlokaPadasRequiredMessage);
-  }
-}
-
 function hasFourNonEmptyPadas(padas: unknown): padas is string[] {
   return Array.isArray(padas) &&
     padas.length === shlokaPadaCount &&
     padas.every((pada) => typeof pada === "string" && pada.trim().length > 0);
 }
 
-function buildReference(source: SourceRecord, request: ApiTypes.CreateShlokaRequest) {
+function buildReference(source: SourceRecord, request: ShlokaReferenceRequest) {
   const segments = [source.code];
   let partCode: string | undefined;
   let chapterCode: string | undefined;

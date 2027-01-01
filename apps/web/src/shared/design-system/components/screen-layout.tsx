@@ -4,6 +4,7 @@ import { cn } from "@/shared/lib/utils";
 
 export type ScreenLayoutProps = {
   children: ReactNode;
+  className?: string | undefined;
   contentClassName?: string;
   footer?: ReactNode;
   header?: ReactNode;
@@ -14,6 +15,7 @@ export type ScreenLayoutProps = {
 
 export function ScreenLayout({
   children,
+  className,
   contentClassName,
   footer,
   header,
@@ -30,7 +32,10 @@ export function ScreenLayout({
   }, [scrollResetKey]);
 
   return (
-    <main className="fixed inset-x-0 top-0 mx-auto h-dvh min-h-0 w-full max-w-3xl overflow-hidden bg-background text-foreground">
+    <main className={cn(
+      "fixed inset-x-0 top-0 mx-auto h-dvh min-h-0 w-full max-w-3xl overflow-hidden bg-background text-foreground",
+      className,
+    )}>
       <section
         aria-labelledby={labelledBy}
         className={cn(

@@ -3,11 +3,9 @@ import { describe, test } from "node:test";
 
 import { transliterateToIast } from "./transliterate-to-iast.js";
 import {
-  assemblePadaText,
   buildPadaUnitsFromPadas,
   derivePadasFromUnits,
   parsePadaText,
-  reconcilePadaUnitsFromLegacyPadas,
 } from "./shloka-units.js";
 
 describe("transliterateToIast", () => {
@@ -68,34 +66,5 @@ describe("shloka units", () => {
       "kṛṣṇa, śānti!",
     ]);
     assert.ok(units.every((pada) => pada.units.every((unit) => unit.translationRu === undefined)));
-  });
-
-  test("reconciles legacy writes while preserving translations and manual IAST", () => {
-    const existing = buildPadaUnitsFromPadas([
-      "сарва-лока чаива",
-      "пада два",
-      "пада три",
-      "пада четыре",
-    ]);
-    const firstPada = existing[0];
-    assert.ok(firstPada);
-    firstPada.units[0]!.spellingEn = "sarva-loka-manual";
-    firstPada.units[0]!.translationRu = "все миры";
-    firstPada.units[1]!.translationRu = "и";
-
-    const reconciled = reconcilePadaUnitsFromLegacyPadas(existing, [
-      "сарва-лока  чаива",
-      "пада два",
-      "пада три",
-      "пада четыре",
-    ]);
-
-    const firstReconciled = reconciled[0];
-    assert.ok(firstReconciled);
-    assert.equal(assemblePadaText(firstReconciled), "сарва-лока  чаива");
-    assert.equal(firstReconciled.units[0]?.spellingEn, "sarva-loka-manual");
-    assert.equal(firstReconciled.units[0]?.translationRu, "все миры");
-    assert.equal(firstReconciled.units[1]?.translationRu, "и");
-    assert.deepEqual(reconciled[1], existing[1]);
   });
 });

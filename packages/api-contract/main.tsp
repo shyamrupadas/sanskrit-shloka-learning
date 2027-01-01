@@ -446,7 +446,9 @@ namespace SanskritShlokaLearning {
     partCode?: SourceLocationCode;
     chapterCode?: SourceLocationCode;
     number: string;
-    padas: string[];
+    @minItems(4)
+    @maxItems(4)
+    padaUnits: SaveShlokaPadaRequest[];
     fullTranslation?: string;
   }
 
@@ -485,8 +487,25 @@ namespace SanskritShlokaLearning {
   }
 
   model UpdateShlokaRequest {
-    padas: string[];
+    @minItems(4)
+    @maxItems(4)
+    padaUnits: SaveShlokaPadaRequest[];
     fullTranslation?: string;
+  }
+
+  model SaveShlokaPadaRequest {
+    position: int32;
+    leadingSeparator: string;
+    @minItems(1)
+    units: SaveShlokaUnitRequest[];
+  }
+
+  model SaveShlokaUnitRequest {
+    position: int32;
+    separator: string;
+    transliterationRu: NonEmptyString;
+    transliterationEn: NonEmptyString;
+    translationRu: NonEmptyString;
   }
 
   model OkAdminShlokaResponse {

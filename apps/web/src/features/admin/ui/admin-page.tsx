@@ -10,6 +10,7 @@ import {
 import { getApiErrorMessage } from "@/shared/api/errors";
 import { ScreenLayout, Typography } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { routePaths } from "@/shared/model/routes";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -21,6 +22,7 @@ export function AdminShell({
   children,
   subtitle,
   title,
+  wide,
 }: {
   backTo?:
     | typeof routePaths.admin
@@ -31,11 +33,15 @@ export function AdminShell({
   children: ReactNode;
   subtitle?: string;
   title: string;
+  wide?: boolean;
 }) {
   return (
-    <ScreenLayout contentClassName="px-[var(--screen-gutter)] pb-6">
-      <section className="min-w-0 space-y-6">
-        <header className="space-y-4">
+    <ScreenLayout
+      className={wide ? "max-w-[1088px]" : undefined}
+      contentClassName={wide ? "px-[var(--screen-gutter)] pt-6 pb-12" : "px-[var(--screen-gutter)] pb-6"}
+    >
+      <section className={wide ? "min-w-0 space-y-4" : "min-w-0 space-y-6"}>
+        <header className={wide ? "space-y-3" : "space-y-4"}>
           <Link
             className="flex min-h-11 w-fit items-center gap-1 rounded-md text-primary outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
             to={backTo}
@@ -123,14 +129,16 @@ export function FieldError({
 
 export function ReferenceField({
   label,
+  stacked = false,
   value,
 }: {
   label: string;
+  stacked?: boolean;
   value: string;
 }) {
   const id = useFieldId(label);
   return (
-    <div className="grid min-w-0 grid-cols-[min(40%,7rem)_minmax(0,1fr)] items-start gap-3">
+    <div className={stacked ? "grid min-w-0 gap-1" : "grid min-w-0 grid-cols-[min(40%,7rem)_minmax(0,1fr)] items-start gap-3"}>
       <Label
         className="font-normal text-muted-foreground leading-5"
         htmlFor={id}
@@ -187,14 +195,14 @@ export function TextField({
 }
 
 export function TextareaField({
+  className,
   label,
-  long = false,
   onChange,
   required,
   value,
 }: {
+  className?: string;
   label: string;
-  long?: boolean;
   onChange: (value: string) => void;
   required?: boolean;
   value: string;
@@ -207,7 +215,10 @@ export function TextareaField({
         {label}
       </Label>
       <Textarea
-        className={`${long ? "min-h-48" : "min-h-29"} resize-none rounded-xl px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] leading-[var(--typography-body-line-height)] md:text-[length:var(--input-text-size)]`}
+        className={cn(
+          "min-h-29 resize-none rounded-xl px-[var(--input-padding-x)] py-3 text-[length:var(--input-text-size)] leading-[var(--typography-body-line-height)] md:text-[length:var(--input-text-size)]",
+          className,
+        )}
         id={id}
         onChange={(event) => onChange(event.currentTarget.value)}
         required={required}

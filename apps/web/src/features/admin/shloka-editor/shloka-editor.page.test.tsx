@@ -112,12 +112,28 @@ describe("admin shloka editor pages", () => {
     await user.selectOptions(await screen.findByLabelText("Источник"), "gita");
     await user.selectOptions(screen.getByLabelText("Глава"), "chapter-2");
     await user.type(screen.getByLabelText("Номер шлоки"), "2.47");
-    await user.type(screen.getByLabelText("Пада 1"), "  карманй эвадхикарас те  ");
-    await user.type(screen.getByLabelText("Пада 2"), "ма пхалешу кадачана");
-    await user.type(screen.getByLabelText("Пада 3"), "ма кармапхалахетур бхур");
-    await user.type(screen.getByLabelText("Пада 4"), "ма те санго сту акармани");
-    expect(screen.getByLabelText("Полный перевод").tagName).toBe("TEXTAREA");
-    await user.type(screen.getByLabelText("Полный перевод"), "Полный перевод шлоки");
+    const firstPada = screen.getByRole("textbox", { name: "Пада 1" });
+    await user.click(firstPada);
+    await user.paste(" сарва-лока чаива ");
+    const table = screen.getByRole("table", { name: /Пада 1/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    await user.type(within(table).getByLabelText("Пословный перевод — сарва-лока"), "всех");
+    await user.type(within(table).getByLabelText("Пословный перевод — чаива"), "и");
+
+    await replacePada(user, firstPada, " сарва|-лока ча|ива ");
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
+    expect(within(table).getByLabelText("Пословный перевод — сарва")).toHaveValue("всех");
+    expect(within(table).getByLabelText("Пословный перевод — ча")).toHaveValue("и");
+    expect(within(table).getByLabelText("Пословный перевод — лока")).toHaveValue("");
+    expect(within(table).getByLabelText("Латиница (IAST) — ива")).toHaveValue("iva");
+    await user.type(within(table).getByLabelText("Пословный перевод — лока"), "мир, пространство");
+    await user.type(within(table).getByLabelText("Пословный перевод — ива"), "словно");
+
+    for (const [index, text] of ["харих̣", "пада", "дева"].entries()) {
+      await user.type(screen.getByLabelText(`Пада ${index + 2}`), text);
+      await user.type(screen.getByLabelText(`Пословный перевод — ${text}`), "Перевод");
+    }
+    expect(screen.getByLabelText("Полный перевод (необязательно)").tagName).toBe("TEXTAREA");
     await user.click(screen.getByRole("button", { name: "Создать шлоку" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Шлока создана");
@@ -125,13 +141,21 @@ describe("admin shloka editor pages", () => {
       sourceCode: "gita",
       chapterCode: "chapter-2",
       number: "2.47",
-      padas: [
-        "карманй эвадхикарас те",
-        "ма пхалешу кадачана",
-        "ма кармапхалахетур бхур",
-        "ма те санго сту акармани",
+      padaUnits: [
+        {
+          position: 1,
+          leadingSeparator: " ",
+          units: [
+            savedUnit(1, "сарва", "sarva", "всех", "-"),
+            savedUnit(2, "лока", "loka", "мир, пространство", " "),
+            savedUnit(3, "ча", "ca", "и"),
+            savedUnit(4, "ива", "iva", "словно", " "),
+          ],
+        },
+        savedPada(2, "харих̣", "hariḥ"),
+        savedPada(3, "пада", "pada"),
+        savedPada(4, "дева", "deva"),
       ],
-      fullTranslation: "Полный перевод шлоки",
     });
 
     await user.click(screen.getByRole("link", { name: "Каталог шлок" }));
@@ -168,17 +192,11 @@ describe("admin shloka editor pages", () => {
     await user.click(screen.getByRole("button", { name: "Создать шлоку" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Шлока создана");
-    expect(createBody).toEqual({
+    expect(createBody).toMatchObject({
       sourceCode: "mahabharata",
       partCode: "bhishma-parva",
       chapterCode: "chapter-1",
       number: "1",
-      padas: [
-        "дхармакшетре курукшетре",
-        "самавета юютсавах",
-        "мамаках пандаваш чайва",
-        "ким акурвата санджая",
-      ],
     });
   });
 
@@ -197,8 +215,8 @@ describe("admin shloka editor pages", () => {
     await user.type(screen.getByLabelText("Пада 4"), "ким акурвата санджая");
     await user.click(screen.getByRole("button", { name: "Создать шлоку" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Заполните все четыре пады шлоки",
+    expect(screen.getByRole("textbox", { name: "Пада 2" })).toHaveAccessibleDescription(
+      expect.stringContaining("Введите текст пады."),
     );
     expect(fetchMock).not.toHaveBeenCalledWith(
       "/api/admin/shlokas",
@@ -206,52 +224,78 @@ describe("admin shloka editor pages", () => {
     );
   });
 
-  it("edits shloka text while keeping reference fields readonly", async () => {
+  it("requires the first full analysis and reopens the saved markup and manual IAST", async () => {
     const user = userEvent.setup();
-    let updateBody: unknown;
+    let savedShloka: ApiTypes.AdminShlokaDto = adminShloka;
+    let updateBody: ApiTypes.UpdateShlokaRequest | undefined;
+    const shlokaPath = "/api/admin/shlokas/mahabharata-bhishma-1-1";
     mockApi((request) => {
-      if (
-        request.method === "PATCH" &&
-        request.path === "/api/admin/shlokas/mahabharata-bhishma-1-1"
-      ) {
-        updateBody = request.body;
+      if (request.method === "GET" && request.path === shlokaPath) {
+        return { status: 200, body: savedShloka };
       }
-
-      return successfulShlokaEditorApi(request);
+      if (request.method === "PATCH" && request.path === shlokaPath) {
+        updateBody = request.body as ApiTypes.UpdateShlokaRequest;
+        savedShloka = { ...savedShloka, ...updateBody };
+        return { status: 200, body: savedShloka };
+      }
+      throw new Error(`Unhandled test API request: ${request.method} ${request.path}`);
     });
     storeTestSession(adminSession);
-    renderShlokaEditor("/admin/shlokas/mahabharata-bhishma-1-1/edit");
+    const path = "/admin/shlokas/mahabharata-bhishma-1-1/edit";
+    const view = renderShlokaEditor(path);
 
-    expect(
-      await screen.findByText(
-        "Изменения увидят все пользователи общей библиотеки.",
-      ),
-    ).toBeInTheDocument();
-    expect((screen.getByLabelText("Код шлоки") as HTMLInputElement).readOnly).toBe(true);
-    expect((screen.getByLabelText("Источник") as HTMLInputElement).readOnly).toBe(true);
-    expect((screen.getByLabelText("Часть") as HTMLInputElement).readOnly).toBe(true);
-    expect((screen.getByLabelText("Глава") as HTMLInputElement).readOnly).toBe(true);
-    expect((screen.getByLabelText("Номер шлоки") as HTMLInputElement).readOnly).toBe(true);
-    expect(screen.getByLabelText("Полный перевод").tagName).toBe("TEXTAREA");
+    expect(await screen.findByText("Изменения увидят все пользователи общей библиотеки.")).toBeInTheDocument();
+    for (const label of ["Код шлоки", "Источник", "Часть", "Глава", "Номер шлоки"]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute("readonly");
+    }
 
-    await user.clear(screen.getByLabelText("Пада 1"));
-    await user.type(screen.getByLabelText("Пада 1"), "  обновленная первая  ");
-    await user.clear(screen.getByLabelText("Пада 2"));
-    await user.type(screen.getByLabelText("Пада 2"), "обновленная вторая");
-    await user.clear(screen.getByLabelText("Полный перевод"));
-    await user.type(screen.getByLabelText("Полный перевод"), "Новый перевод");
-    await user.click(screen.getByRole("button", { name: "Сохранить изменения" }));
+    const fullTranslation = screen.getByLabelText("Полный перевод (необязательно)");
+    expect(fullTranslation).toHaveValue(adminShloka.fullTranslation);
+    const firstTranslation = screen.getByLabelText("Пословный перевод — дхармакшетре");
+    expect(firstTranslation).toHaveValue("");
+    await user.clear(fullTranslation);
+    await user.type(fullTranslation, "Новый перевод");
+    await user.type(firstTranslation, "  ");
+    const save = screen.getByRole("button", { name: "Сохранить изменения" });
+    await user.click(save);
+    expect(firstTranslation).toHaveAccessibleDescription("Введите перевод.");
+    expect(updateBody).toBeUndefined();
+
+    const firstPada = screen.getByRole("textbox", { name: "Пада 1" });
+    await replacePada(user, firstPada, "сарва|-|лока ча|ива");
+    expect(firstPada).toHaveAttribute("aria-invalid", "true");
+    expect(save).toBeDisabled();
+    expect(updateBody).toBeUndefined();
+
+    await replacePada(user, firstPada, "сарва|-лока ча|ива");
+    await fillTranslations(user);
+    const iast = screen.getByLabelText("Латиница (IAST) — ча");
+    await user.clear(iast);
+    await user.type(iast, " ");
+    expect(iast).toHaveAccessibleDescription("Заполните IAST.");
+    expect(save).toBeDisabled();
+    expect(updateBody).toBeUndefined();
+    await user.clear(iast);
+    await user.type(iast, "cā");
+    const translation = screen.getByLabelText("Пословный перевод — ча");
+    await user.clear(translation);
+    await user.type(translation, "и, также");
+    await user.click(save);
 
     expect(await screen.findByRole("status")).toHaveTextContent("Шлока сохранена");
-    expect(updateBody).toEqual({
-      padas: [
-        "обновленная первая",
-        "обновленная вторая",
-        "мамаках пандаваш чайва",
-        "ким акурвата санджая",
-      ],
-      fullTranslation: "Новый перевод",
-    });
+    expect(updateBody?.fullTranslation).toBe("Новый перевод");
+    expect(updateBody?.padaUnits[0]?.units).toEqual([
+      savedUnit(1, "сарва", "sarva", "Перевод", "-"),
+      savedUnit(2, "лока", "loka", "Перевод", " "),
+      savedUnit(3, "ча", "cā", "и, также"),
+      savedUnit(4, "ива", "iva", "Перевод"),
+    ]);
+
+    view.unmount();
+    renderShlokaEditor(path);
+    expect(await screen.findByRole("textbox", { name: "Пада 1" })).toHaveValue("сарва-|лока ча|ива");
+    expect(screen.getByLabelText("Латиница (IAST) — ча")).toHaveValue("cā");
+    expect(screen.getByLabelText("Пословный перевод — ча")).toHaveValue("и, также");
   });
 
   it("shows loading and save API errors", async () => {
@@ -307,14 +351,46 @@ describe("admin shloka editor pages", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Ссылка на шлоку уже используется",
     );
+    expect(screen.getByLabelText("Пословный перевод — дхармакшетре")).toHaveValue("Перевод");
   });
 });
+
+async function replacePada(
+  user: ReturnType<typeof userEvent.setup>,
+  field: HTMLElement,
+  text: string,
+) {
+  await user.click(field);
+  (field as HTMLInputElement).select();
+  await user.paste(text);
+}
 
 async function fillPadas(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Пада 1"), "дхармакшетре курукшетре");
   await user.type(screen.getByLabelText("Пада 2"), "самавета юютсавах");
   await user.type(screen.getByLabelText("Пада 3"), "мамаках пандаваш чайва");
   await user.type(screen.getByLabelText("Пада 4"), "ким акурвата санджая");
+  await fillTranslations(user);
+}
+
+async function fillTranslations(user: ReturnType<typeof userEvent.setup>) {
+  for (const field of screen.getAllByRole("textbox", { name: /^Пословный перевод — / })) {
+    await user.type(field, "Перевод");
+  }
+}
+
+function savedUnit(
+  position: number,
+  transliterationRu: string,
+  transliterationEn: string,
+  translationRu: string,
+  separator = "",
+): ApiTypes.SaveShlokaUnitRequest {
+  return { position, separator, transliterationRu, transliterationEn, translationRu };
+}
+
+function savedPada(position: number, word: string, iast: string): ApiTypes.SaveShlokaPadaRequest {
+  return { position, leadingSeparator: "", units: [savedUnit(1, word, iast, "Перевод")] };
 }
 
 function renderShlokaEditor(path: string) {
@@ -386,26 +462,6 @@ function successfulShlokaEditorApi({
     path === "/api/admin/shlokas/mahabharata-bhishma-1-1"
   ) {
     return { status: 200, body: adminShloka };
-  }
-
-  if (
-    method === "PATCH" &&
-    path === "/api/admin/shlokas/mahabharata-bhishma-1-1"
-  ) {
-    return {
-      status: 200,
-      body: {
-        ...adminShloka,
-        fullTranslation: "Новый перевод",
-        padas: [
-          "обновленная первая",
-          "обновленная вторая",
-          "мамаках пандаваш чайва",
-          "ким акурвата санджая",
-        ],
-        text: "обновленная первая\nобновленная вторая\nмамаках пандаваш чайва\nким акурвата санджая",
-      },
-    };
   }
 
   throw new Error(`Unhandled test API request: ${method} ${path}`);

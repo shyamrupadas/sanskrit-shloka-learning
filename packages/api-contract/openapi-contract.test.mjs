@@ -96,10 +96,22 @@ describe("generated OpenAPI admin shloka contract", () => {
     ]);
     assert.equal(adminUnitSchema?.properties?.translationRu?.type, "string");
     assert.equal(adminUnitSchema?.required?.includes("translationRu"), false);
-    assert.equal(
-      schemas["SanskritShlokaLearning.UpdateShlokaRequest"]?.properties?.padas?.type,
-      "array",
-    );
+    for (const name of ["CreateShlokaRequest", "UpdateShlokaRequest"]) {
+      const request = schemas[`SanskritShlokaLearning.${name}`];
+      assert.ok(request.required.includes("padaUnits"));
+      assert.equal(request.properties.padas, undefined);
+      assert.deepEqual(request.properties.padaUnits, {
+        type: "array",
+        minItems: 4,
+        maxItems: 4,
+        items: { $ref: "#/components/schemas/SanskritShlokaLearning.SaveShlokaPadaRequest" },
+      });
+    }
+    const saveUnit = schemas["SanskritShlokaLearning.SaveShlokaUnitRequest"];
+    for (const field of ["transliterationRu", "transliterationEn", "translationRu"]) {
+      assert.ok(saveUnit.required.includes(field));
+      assert.equal(saveUnit.properties[field].$ref, "#/components/schemas/SanskritShlokaLearning.NonEmptyString");
+    }
     assert.equal(compactVersionHasEditorUnits(schemas), false);
   });
 });

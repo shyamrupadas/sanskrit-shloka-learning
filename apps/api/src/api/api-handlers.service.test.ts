@@ -10,6 +10,7 @@ import { AuthService } from "../auth/auth.service.js";
 import { PasswordHasher } from "../auth/password-hasher.js";
 import { CatalogService, ShlokaDataIntegrityError } from "../catalog/catalog.service.js";
 import { InMemoryCatalogRepository } from "../catalog/in-memory-catalog.repository.js";
+import { buildPadaUnitsFromPadas } from "../catalog/shloka-units.js";
 import { DashboardService } from "../dashboard/dashboard.service.js";
 import { InMemoryReviewHistoryRepository } from "../dashboard/in-memory-review-history.repository.js";
 import { StreakService } from "../dashboard/streak.service.js";
@@ -557,7 +558,7 @@ describe("ApiHandlersService admin catalog", () => {
       (
         await handlers.updateShloka({
           shlokaCode: "source-1",
-          body: { padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"] },
+          body: { padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]) },
         })
       ).status,
       401,
@@ -567,7 +568,7 @@ describe("ApiHandlersService admin catalog", () => {
         await handlers.updateShloka({
           authorization,
           shlokaCode: "source-1",
-          body: { padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"] },
+          body: { padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]) },
         })
       ).status,
       403,
@@ -709,7 +710,7 @@ describe("ApiHandlersService admin catalog", () => {
         partCode: "1",
         chapterCode: "1",
         number: "1",
-        padas: ["первая шлока первой песни 1", "первая шлока первой песни 2", "первая шлока первой песни 3", "первая шлока первой песни 4"],
+        padaUnits: editablePadas(["первая шлока первой песни 1", "первая шлока первой песни 2", "первая шлока первой песни 3", "первая шлока первой песни 4"]),
       },
     });
     const second = await handlers.shlokas({
@@ -719,7 +720,7 @@ describe("ApiHandlersService admin catalog", () => {
         partCode: "2",
         chapterCode: "1",
         number: "1",
-        padas: ["первая шлока второй песни 1", "первая шлока второй песни 2", "первая шлока второй песни 3", "первая шлока второй песни 4"],
+        padaUnits: editablePadas(["первая шлока второй песни 1", "первая шлока второй песни 2", "первая шлока второй песни 3", "первая шлока второй песни 4"]),
       },
     });
 
@@ -763,7 +764,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "2",
         number: "2.47",
-        padas: ["карманй эвадхикарас те", "ма пхалешу кадачана", "ма кармапхалахетур бхур", "ма те санго сту акармани"],
+        padaUnits: editablePadas(["карманй эвадхикарас те", "ма пхалешу кадачана", "ма кармапхалахетур бхур", "ма те санго сту акармани"]),
         fullTranslation: "Только на действие у тебя право.",
       },
     });
@@ -772,7 +773,7 @@ describe("ApiHandlersService admin catalog", () => {
       body: {
         sourceCode: "amrita",
         number: "1",
-        padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+        padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
       },
     });
 
@@ -813,7 +814,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "2",
         number: "2.47",
-        padas: ["карманй эвадхикарас те", "ма пхалешу кадачана", "ма кармапхалахетур бхур", "ма те санго сту акармани"],
+        padaUnits: editablePadas(["карманй эвадхикарас те", "ма пхалешу кадачана", "ма кармапхалахетур бхур", "ма те санго сту акармани"]),
       },
     });
 
@@ -1122,7 +1123,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "2",
         number: "10",
-        padas: ["десятая шлока 1", "десятая шлока 2", "десятая шлока 3", "десятая шлока 4"],
+        padaUnits: editablePadas(["десятая шлока 1", "десятая шлока 2", "десятая шлока 3", "десятая шлока 4"]),
       },
     });
     await handlers.shlokas({
@@ -1131,7 +1132,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "1",
         number: "2",
-        padas: ["вторая шлока 1", "вторая шлока 2", "вторая шлока 3", "вторая шлока 4"],
+        padaUnits: editablePadas(["вторая шлока 1", "вторая шлока 2", "вторая шлока 3", "вторая шлока 4"]),
       },
     });
     await handlers.shlokas({
@@ -1140,7 +1141,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "2",
         number: "2",
-        padas: ["еще одна вторая 1", "еще одна вторая 2", "еще одна вторая 3", "еще одна вторая 4"],
+        padaUnits: editablePadas(["еще одна вторая 1", "еще одна вторая 2", "еще одна вторая 3", "еще одна вторая 4"]),
       },
     });
 
@@ -1184,7 +1185,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "1",
         number: "1",
-        padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+        padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
       },
     });
 
@@ -1258,7 +1259,7 @@ describe("ApiHandlersService admin catalog", () => {
     assert.ok(changedStructure.body.details?.includes("Для источника с главами нельзя добавить части"));
   });
 
-  test("updates shloka padas and translation while keeping its reference immutable", async () => {
+  test("saves structured padas atomically and refreshes library reads without changing the reference", async () => {
     const { authorization, handlers } = await createAdminHandlers();
     await handlers.sources({
       authorization,
@@ -1269,21 +1270,38 @@ describe("ApiHandlersService admin catalog", () => {
         chapters: [{ code: "1", title: "1", order: 1 }],
       }),
     });
-    await handlers.shlokas({
+    const created = await handlers.shlokas({
       authorization,
       body: {
         sourceCode: "gita",
         chapterCode: "1",
         number: "1",
-        padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+        padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
       },
     });
+
+    assert.equal(created.status, 201);
+    assert.equal((await handlers.getLibrary({ authorization })).status, 200);
+
+    const newPadas = ["сарва-лока чаива ।", "обновленная вторая", "обновленная третья", "обновленная четвертая"];
+    const padaUnits = editablePadas(newPadas.slice(1)).map((pada) => ({ ...pada, position: pada.position + 1 }));
+    const firstPada = {
+      position: 1,
+      leadingSeparator: "",
+      units: [
+        { position: 1, separator: "-", transliterationRu: "сарва", transliterationEn: "sarva", translationRu: "всех" },
+        { position: 2, separator: " ", transliterationRu: "лока", transliterationEn: "loka", translationRu: "миров" },
+        { position: 3, separator: "", transliterationRu: "ча", transliterationEn: "cā", translationRu: "и, также" },
+        { position: 4, separator: " ।", transliterationRu: "ива", transliterationEn: "iva", translationRu: "словно" },
+      ],
+    } satisfies ApiTypes.SaveShlokaPadaRequest;
+    padaUnits.unshift(firstPada);
 
     const updated = await handlers.updateShloka({
       authorization,
       shlokaCode: "gita-1-1",
       body: {
-        padas: ["обновленная первая", "обновленная вторая", "обновленная третья", "обновленная четвертая"],
+        padaUnits,
         fullTranslation: "Новый перевод",
       },
     });
@@ -1293,8 +1311,8 @@ describe("ApiHandlersService admin catalog", () => {
     assert.equal(updated.body.sourceCode, "gita");
     assert.equal(updated.body.chapterCode, "1");
     assert.equal(updated.body.number, "1");
-    assert.deepEqual(updated.body.padas, ["обновленная первая", "обновленная вторая", "обновленная третья", "обновленная четвертая"]);
-    assert.equal(updated.body.text, "обновленная первая\nобновленная вторая\nобновленная третья\nобновленная четвертая");
+    assert.deepEqual(updated.body.padas, newPadas);
+    assert.equal(updated.body.text, newPadas.join("\n"));
     assert.equal(updated.body.fullTranslation, "Новый перевод");
 
     const libraryResponse = await handlers.getLibrary({ authorization });
@@ -1305,21 +1323,71 @@ describe("ApiHandlersService admin catalog", () => {
         displayTitle: "Бхагавад-гита 1.1",
         sourceTitle: "Бхагавад-гита",
         number: "1",
-        text: "обновленная первая\nобновленная вторая\nобновленная третья\nобновленная четвертая",
+        text: newPadas.join("\n"),
         personalStatus: "available",
         fullTranslation: "Новый перевод",
       },
     ]);
 
-    const invalid = await handlers.updateShloka({
+    const detail = await handlers.getItem({ authorization, shlokaCode: "gita-1-1" });
+    assert.equal(detail.status, 200);
+    assert.deepEqual(detail.body.padas, newPadas);
+    assert.deepEqual(detail.body.padaUnits[0]?.units[2], {
+      position: 3, separator: "", writing: "ча", translation: "и, также",
+    });
+
+    const invalidPadas = [
+      [],
+      [...padaUnits].reverse(),
+      [{ ...firstPada, units: [...firstPada.units].reverse() }, ...padaUnits.slice(1)],
+      ...[
+        { translationRu: undefined },
+        { translationRu: "  " },
+        { transliterationRu: " " },
+        { transliterationEn: " " },
+        { separator: "-|" },
+        { transliterationRu: "са|рва" },
+      ].map((missing) => [
+        { ...firstPada, units: [{ ...firstPada.units[0], ...missing }, ...firstPada.units.slice(1)] },
+        ...padaUnits.slice(1),
+      ]),
+      [
+        { ...firstPada, units: [
+          { ...firstPada.units[0], transliterationRu: "сарва-", separator: "" },
+          ...firstPada.units.slice(1),
+        ] },
+        ...padaUnits.slice(1),
+      ],
+      [
+        { ...firstPada, units: [
+          ...firstPada.units.slice(0, 3),
+          { ...firstPada.units[3], transliterationEn: "\u0304iva" },
+        ] },
+        ...padaUnits.slice(1),
+      ],
+    ];
+    for (const invalidUnits of invalidPadas) {
+      const invalid = await handlers.updateShloka({
+        authorization,
+        shlokaCode: "gita-1-1",
+        body: {
+          padaUnits: invalidUnits,
+          fullTranslation: "Этот перевод нельзя сохранить",
+        } as ApiTypes.UpdateShlokaRequest,
+      });
+      assert.equal(invalid.status, 400);
+    }
+    const invalidFullTranslation = await handlers.updateShloka({
       authorization,
       shlokaCode: "gita-1-1",
-      body: {
-        padas: [],
-      },
+      body: { padaUnits, fullTranslation: 123 } as unknown as ApiTypes.UpdateShlokaRequest,
     });
-    assert.equal(invalid.status, 400);
-    assert.ok(invalid.body.details?.includes("Заполните все четыре пады шлоки"));
+    assert.equal(invalidFullTranslation.status, 400);
+
+    const reopened = await handlers.getShloka({ authorization, shlokaCode: "gita-1-1" });
+    assert.equal(reopened.status, 200);
+    assert.deepEqual(reopened.body, updated.body);
+    assert.deepEqual(reopened.body.padaUnits[0], firstPada);
   });
 
   test("keeps personal progress and review history when canonical catalog data changes", async () => {
@@ -1339,7 +1407,7 @@ describe("ApiHandlersService admin catalog", () => {
         sourceCode: "gita",
         chapterCode: "1",
         number: "1",
-        padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+        padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
       },
     });
 
@@ -1411,12 +1479,12 @@ describe("ApiHandlersService admin catalog", () => {
       authorization,
       shlokaCode: "gita-1-1",
       body: {
-        padas: [
+        padaUnits: editablePadas([
           "обновленная первая",
           "обновленная вторая",
           "обновленная третья",
           "обновленная четвертая",
-        ],
+        ]),
         fullTranslation: "Обновленный перевод",
       },
     });
@@ -1495,19 +1563,19 @@ describe("ApiHandlersService admin catalog", () => {
       body: {
         sourceCode: "gita",
         number: "1",
-        padas: [],
+        padaUnits: [],
       },
     });
 
     assert.equal(invalidResponse.status, 400);
-    assert.ok(invalidResponse.body.details?.includes("Заполните все четыре пады шлоки"));
+    assert.ok(invalidResponse.body.details?.some((detail) => detail.startsWith("Заполните все четыре пады шлоки")));
 
     const invalidStructure = await handlers.shlokas({
       authorization,
       body: {
         sourceCode: "gita",
         number: "1",
-        padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+        padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
       },
     });
 
@@ -1518,9 +1586,15 @@ describe("ApiHandlersService admin catalog", () => {
       sourceCode: "gita",
       chapterCode: "1",
       number: "1",
-      padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+      padaUnits: editablePadas(["первая пада", "вторая пада", "третья пада", "четвертая пада"]),
     };
 
+    const { padaUnits: _padaUnits, ...reference } = request;
+    const legacyCreate = {
+      ...reference,
+      padas: ["первая пада", "вторая пада", "третья пада", "четвертая пада"],
+    } as unknown as ApiTypes.CreateShlokaRequest;
+    assert.equal((await handlers.shlokas({ authorization, body: legacyCreate })).status, 400);
     assert.equal((await handlers.shlokas({ authorization, body: request })).status, 201);
     assert.equal((await handlers.shlokas({ authorization, body: request })).status, 409);
   });
@@ -1675,6 +1749,20 @@ async function createAdminHandlers(
     authorization: `Bearer ${registerResponse.body.accessToken}`,
     handlers,
   };
+}
+
+function editablePadas(padas: string[]): ApiTypes.SaveShlokaPadaRequest[] {
+  return buildPadaUnitsFromPadas(padas).map(({ position, leadingSeparator, units }) => ({
+    position,
+    leadingSeparator,
+    units: units.map((unit) => ({
+      position: unit.position,
+      separator: unit.separator,
+      transliterationRu: unit.spellingRu,
+      transliterationEn: unit.spellingEn,
+      translationRu: "Перевод",
+    })),
+  }));
 }
 
 function validSourceRequest(overrides: Partial<ApiTypes.CreateSourceRequest> = {}): ApiTypes.CreateSourceRequest {

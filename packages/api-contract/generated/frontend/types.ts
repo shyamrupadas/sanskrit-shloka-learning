@@ -116,7 +116,7 @@ export interface CreateShlokaRequest {
   partCode?: SourceLocationCode;
   chapterCode?: SourceLocationCode;
   number: string;
-  padas: string[];
+  padaUnits: SaveShlokaPadaRequest[];
   fullTranslation?: string;
 }
 
@@ -267,6 +267,20 @@ export interface SaveLearningTipRequest {
   text: string;
 }
 
+export interface SaveShlokaPadaRequest {
+  position: number;
+  leadingSeparator: string;
+  units: SaveShlokaUnitRequest[];
+}
+
+export interface SaveShlokaUnitRequest {
+  position: number;
+  separator: string;
+  transliterationRu: NonEmptyString;
+  transliterationEn: NonEmptyString;
+  translationRu: NonEmptyString;
+}
+
 export interface ShlokaPadaDto {
   position: number;
   leadingSeparator: string;
@@ -316,7 +330,7 @@ export interface UpdateLibraryItemRequest {
 export type UpdateLibraryShlokaStatus = "available" | "learning";
 
 export interface UpdateShlokaRequest {
-  padas: string[];
+  padaUnits: SaveShlokaPadaRequest[];
   fullTranslation?: string;
 }
 

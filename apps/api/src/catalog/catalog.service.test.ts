@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { Logger } from "@nestjs/common";
+import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { DatabaseUnavailableError } from "../database/database.service.js";
 import {
@@ -262,7 +263,7 @@ describe("CatalogService", () => {
     assert.equal("translationRu" in (admin.body.padaUnits[0]?.units[1] ?? {}), false);
   });
 
-  test("preserves filled unit data when a legacy update only changes full translation", async () => {
+  test("rejects a legacy update without overwriting either translation", async () => {
     const repository = new ConfigurableCatalogRepository();
     const padaUnits = buildPadaUnitsFromPadas([
       "сарва-лока чаива",
@@ -281,6 +282,7 @@ describe("CatalogService", () => {
       text: "сарва-лока чаива\nпада два\nпада три\nпада четыре",
       padas: ["сарва-лока чаива", "пада два", "пада три", "пада четыре"],
       padaUnits,
+      fullTranslation: "Сохранённый полный перевод",
     } satisfies ShlokaRecord;
     repository.getShlokaResult = Promise.resolve(record);
     repository.updateShlokaResult = Promise.resolve(record);
@@ -289,14 +291,16 @@ describe("CatalogService", () => {
     const updated = await service.updateShloka("gita-chapter-1-1", {
       padas: record.padas,
       fullTranslation: "Новый полный перевод",
-    });
+    } as unknown as ApiTypes.UpdateShlokaRequest);
 
-    assert.equal(updated.status, 200);
-    const input = repository.updateShlokaInput;
-    assert.ok(input);
-    assert.equal(input.fullTranslation, "Новый полный перевод");
-    assert.equal(input.padaUnits[0]?.units[0]?.spellingEn, "sarva-loka-manual");
-    assert.equal(input.padaUnits[0]?.units[0]?.translationRu, "все миры");
+    assert.equal(updated.status, 400);
+    assert.equal(repository.updateShlokaInput, undefined);
+    const saved = await service.getAdminShloka(record.code);
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.padas, record.padas);
+    assert.equal(saved.body.fullTranslation, "Сохранённый полный перевод");
+    assert.equal(saved.body.padaUnits[0]?.units[0]?.transliterationEn, "sarva-loka-manual");
+    assert.equal(saved.body.padaUnits[0]?.units[0]?.translationRu, "все миры");
   });
 
   test("rejects structurally invalid detailed shlokas", async () => {
@@ -330,16 +334,16 @@ describe("CatalogService", () => {
       sourceCode: "gita",
       chapterCode: "chapter-1",
       number: "1",
-      padas: ["first pada", " ", "third pada", "fourth pada"],
+      padaUnits: validShlokaWritePadas().map((pada, index) => index === 1 ? { ...pada, units: [] } : pada),
     });
     const updated = await service.updateShloka("gita-chapter-1-1", {
-      padas: ["first pada", "second pada", "third pada"],
+      padaUnits: validShlokaWritePadas().slice(0, 3),
     });
 
     assert.equal(created.status, 400);
-    assert.ok(created.body.details?.includes("Заполните все четыре пады шлоки"));
+    assert.ok(created.body.details?.some((detail) => detail.startsWith("Заполните все четыре пады шлоки")));
     assert.equal(updated.status, 400);
-    assert.ok(updated.body.details?.includes("Заполните все четыре пады шлоки"));
+    assert.ok(updated.body.details?.some((detail) => detail.startsWith("Заполните все четыре пады шлоки")));
     assert.equal(repository.sourceReads, 0);
     assert.equal(repository.sourceRecordReads, 0);
     assert.equal(repository.shlokaRecordReads, 0);
@@ -353,7 +357,7 @@ describe("CatalogService", () => {
       sourceCode: "gita",
       chapterCode: "chapter-1",
       number: "1",
-      padas: ["first pada", "second pada", "third pada", "fourth pada"],
+      padaUnits: validShlokaWritePadas(),
     });
 
     assert.equal(created.status, 201);
@@ -361,6 +365,20 @@ describe("CatalogService", () => {
     assert.equal(repository.sourceReads, 0);
   });
 });
+
+function validShlokaWritePadas(): ApiTypes.SaveShlokaPadaRequest[] {
+  return ["первая", "вторая", "третья", "четвёртая"].map((word, index) => ({
+    position: index + 1,
+    leadingSeparator: "",
+    units: [{
+      position: 1,
+      separator: "",
+      transliterationRu: word,
+      transliterationEn: "pada",
+      translationRu: "Перевод",
+    }],
+  }));
+}
 
 const sourceRecord = {
   chapters: [{ code: "chapter-1", order: 1, title: "Chapter 1" }],

@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
@@ -35,6 +35,7 @@ export function AdminShlokaPage() {
     <AdminShell
       subtitle={strings.admin.shlokaSubtitle}
       title={strings.admin.shlokaTitle}
+      wide
     >
       {optionsQuery.isPending ? (
         <StatusCard title={strings.common.loading} />
@@ -62,7 +63,7 @@ export function AdminShlokaEditPage({ shlokaCode }: { shlokaCode: string }) {
   useUnauthorizedRedirect(shlokaQuery.error);
 
   return (
-    <AdminShell title={strings.admin.editShlokaTitle}>
+    <AdminShell title={strings.admin.editShlokaTitle} wide>
       {shlokaQuery.isPending ? (
         <StatusCard title={strings.common.loading} />
       ) : shlokaQuery.error ? (
@@ -89,10 +90,15 @@ function AdminShlokaCreateForm({
   sources: ApiTypes.SourceOptionDto[];
 }) {
   const auth = useSession();
+  const queryClient = useQueryClient();
   const form = useCreateShlokaForm(sources);
   const mutation = useMutation({
     mutationFn: (request: ApiTypes.CreateShlokaRequest) =>
       auth.apiClient.shlokas(request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "catalog"] });
+      void queryClient.invalidateQueries({ queryKey: ["library"] });
+    },
   });
 
   useUnauthorizedRedirect(mutation.error);
@@ -125,10 +131,17 @@ function AdminShlokaEditForm({
   shloka: ApiTypes.AdminShlokaDto;
 }) {
   const auth = useSession();
+  const queryClient = useQueryClient();
   const form = useEditShlokaForm(shloka);
   const mutation = useMutation({
     mutationFn: (request: ApiTypes.UpdateShlokaRequest) =>
       auth.apiClient.updateShloka(shloka.code, request),
+    onSuccess: (savedShloka) => {
+      queryClient.setQueryData(["admin", "shlokas", shloka.code], savedShloka);
+      void queryClient.invalidateQueries({ queryKey: ["admin", "catalog"] });
+      void queryClient.invalidateQueries({ queryKey: ["library"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 
   useUnauthorizedRedirect(mutation.error);
