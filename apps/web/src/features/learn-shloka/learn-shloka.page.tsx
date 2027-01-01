@@ -7,12 +7,11 @@ import {
   type ApiTypes,
 } from "@sanskrit-shloka-learning/api-contract";
 
+import { ShlokaContent, ShlokaRecall, useShlokaReadingModes, type ShlokaReadingModes } from "@/features/shloka-content";
 import {
   ScreenLayout,
   ShlokaAction,
   ShlokaActions,
-  ShlokaContent,
-  ShlokaRecall,
   ShlokaResult,
   Typography,
 } from "@/shared/design-system/components";
@@ -66,6 +65,7 @@ export function LearnShlokaPage({
   shlokaCode: string;
 }) {
   const auth = useSession();
+  const reading = useShlokaReadingModes();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const timeZone = getBrowserTimeZone();
@@ -250,8 +250,8 @@ export function LearnShlokaPage({
         onReturn={() => {
           setHelperState(undefined);
         }}
-        displayTitle={shlokaQuery.data.displayTitle}
-        padas={shlokaQuery.data.padas}
+        reading={reading}
+        shloka={shlokaQuery.data}
         state={activeHelperState}
       />
     );
@@ -307,8 +307,8 @@ export function LearnShlokaPage({
     >
       <div className="min-w-0 space-y-6">
         <ShlokaContent
-          stage={{ icon: BookOpen, label: strings.shloka.fullText }}
-          text={shlokaQuery.data.text}
+          reading={reading}
+          text={shlokaQuery.data.padaUnits?.length ? shlokaQuery.data.padaUnits : shlokaQuery.data.text}
           title={shlokaQuery.data.displayTitle}
           translation={shlokaQuery.data.fullTranslation}
         />
@@ -341,46 +341,48 @@ export function LearnShlokaPage({
 }
 
 function LearnShlokaHelper({
-  displayTitle,
   onChange,
   onReturn,
-  padas,
+  reading,
+  shloka,
   state,
 }: {
   onChange: (state: Pick<HelperState, "fragmentIndex" | "phase">) => void;
   onReturn: () => void;
-  displayTitle: string;
-  padas: string[];
+  reading: ShlokaReadingModes;
+  shloka: ApiTypes.LibraryShlokaDetailsDto;
   state: HelperState;
 }) {
   const fragments = [
     {
       label: strings.learnShloka.helperPada(1),
-      lines: padas.slice(0, 1),
+      range: [0, 1],
     },
     {
       label: strings.learnShloka.helperPada(2),
-      lines: padas.slice(1, 2),
+      range: [1, 2],
     },
     {
       label: strings.learnShloka.helperPadas(1, 2),
-      lines: padas.slice(0, 2),
+      range: [0, 2],
     },
     {
       label: strings.learnShloka.helperPada(3),
-      lines: padas.slice(2, 3),
+      range: [2, 3],
     },
     {
       label: strings.learnShloka.helperPada(4),
-      lines: padas.slice(3, 4),
+      range: [3, 4],
     },
     {
       label: strings.learnShloka.helperPadas(3, 4),
-      lines: padas.slice(2, 4),
+      range: [2, 4],
     },
-    { label: strings.learnShloka.helperWholeShloka, lines: padas },
+    { label: strings.learnShloka.helperWholeShloka, range: [0, shloka.padas.length] },
   ] as const;
   const fragment = fragments[state.fragmentIndex] ?? fragments[0];
+  const [start, end] = fragment.range;
+  const isRecalling = state.phase === "recall";
   const position = state.fragmentIndex + 1;
   const isLastFragment = position === fragments.length;
   const stage = {
@@ -476,19 +478,18 @@ function LearnShlokaHelper({
       scrollResetKey={`${position}-${state.phase}`}
     >
       <ShlokaContent
+        reading={isRecalling ? "hidden" : reading}
         stage={stage}
         text={
-          state.phase === "recall" ? (
+          isRecalling ? (
             <ShlokaRecall
-              lineCount={fragment.lines.length}
+              lineCount={end - start}
               prompt={strings.learnShloka.helperMemoryPrompt}
             />
-          ) : (
-            fragment.lines.join("\n")
-          )
+          ) : shloka.padaUnits?.length ? shloka.padaUnits.slice(start, end) : shloka.padas.slice(start, end).join("\n")
         }
         textLabel={strings.learnShloka.helperCurrentFragment}
-        title={displayTitle}
+        title={shloka.displayTitle}
         titleAs="h2"
       />
     </ScreenLayout>

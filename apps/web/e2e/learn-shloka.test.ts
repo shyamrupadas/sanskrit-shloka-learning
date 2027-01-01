@@ -12,6 +12,12 @@ const firstShlokaPadas = [
   "третья строка",
   "четвертая строка",
 ];
+const firstShlokaGlosses = [
+  ["Перевод первой пады", "Первый фрагмент"],
+  ["Перевод второй пады", "Второй фрагмент"],
+  ["Перевод третьей пады", "Третий фрагмент"],
+  ["Перевод четвёртой пады", "Четвёртый фрагмент"],
+];
 const firstShloka = shloka({
   code: "gita-1-1",
   displayTitle: "Бхагавад-гита 1.1",
@@ -173,7 +179,7 @@ test("replaces completed attempts while preserving the original return route", a
   ).toHaveCount(0);
 });
 
-test("keeps the helper non-mutating before the learner completes the attempt", async ({
+test("hides reading modes during recall and saves changes across learning and the shloka page", async ({
   page,
 }) => {
   const requests: ObservedRequest[] = [];
@@ -181,13 +187,22 @@ test("keeps the helper non-mutating before the learner completes the attempt", a
 
   await page.getByRole("button", { name: "Помощник" }).click();
   await expect(page.getByRole("heading", { name: "Помощник" })).toBeVisible();
+  const translationToggle = page.getByRole("button", { name: "Пословный перевод" });
+  await expect(translationToggle).toHaveAttribute("aria-pressed", "false");
+  await translationToggle.click();
+  await expect(page.getByText("Перевод первой пады", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Скрыть и повторить" }).click();
   await expect(page.getByText("Произнесите по памяти")).toBeVisible();
+  await expect(translationToggle).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Подсветка слогов" })).toHaveCount(0);
+  await expect(page.getByText("Перевод первой пады", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "К шлоке" }).click();
 
   await expect(
     page.getByRole("heading", { name: firstShloka.displayTitle }),
   ).toBeVisible();
+  await expect(translationToggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Перевод первой пады", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Помощник" }).click();
   await expect(page.getByText("Пада 1")).toBeVisible();
   await expect(page.getByText("1 / 7")).toBeVisible();
@@ -208,7 +223,9 @@ test("keeps the helper non-mutating before the learner completes the attempt", a
   await expect(
     page.getByRole("heading", { name: firstShloka.displayTitle }),
   ).toBeVisible();
-  expect(requests.every(({ method }) => method === "GET")).toBe(true);
+  expect(requests.filter(({ method }) => method !== "GET")).toEqual([
+    { method: "PATCH", pathname: "/api/account/settings" },
+  ]);
 
   await page.getByRole("button", { name: "Выучил" }).click();
   await expect(
@@ -221,6 +238,31 @@ test("keeps the helper non-mutating before the learner completes the attempt", a
         pathname === `/api/library/items/${firstShloka.code}/complete-learning`,
     ),
   ).toHaveLength(1);
+
+  await page.goto(`/library/shlokas/${firstShloka.code}`);
+  await expect(translationToggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Перевод первой пады", { exact: true })).toBeVisible();
+});
+
+test("shows the missing translation explanation only when the fragment is visible", async ({ page }) => {
+  await storeSession(page);
+  await mockLearningApi(page);
+  await page.goto(`/library/shlokas/${secondShloka.code}/learn`);
+  await page.getByRole("button", { name: "Помощник" }).click();
+
+  const translationToggle = page.getByRole("button", { name: "Пословный перевод" });
+  const explanation = page.getByRole("tooltip", { name: "Пословный перевод не добавлен" });
+  await expect(translationToggle).toBeDisabled();
+  await translationToggle.hover();
+  await expect(explanation).toBeVisible();
+
+  await page.getByRole("button", { name: "Скрыть и повторить" }).click();
+  await expect(translationToggle).toHaveCount(0);
+  await expect(explanation).toBeHidden();
+
+  await page.getByRole("button", { name: "Показать и свериться" }).click();
+  await translationToggle.hover();
+  await expect(explanation).toBeVisible();
 });
 
 test("replaces a cancelled attempt in browser history", async ({ page }) => {
@@ -285,6 +327,11 @@ async function mockLearningApi(
   page: Page,
   requests: ObservedRequest[] = [],
 ): Promise<void> {
+  let settings: ApiTypes.AccountSettingsDto = {
+    hardMode: false,
+    syllableHighlighting: false,
+    wordByWordTranslation: false,
+  };
   const statuses = new Map<string, ApiTypes.LibraryShlokaDto["personalStatus"]>([
     [firstShloka.code, "learning"],
     [secondShloka.code, "learning"],
@@ -302,6 +349,16 @@ async function mockLearningApi(
         account: { email: "learner@example.com", id: "account-1", roles: [] },
       } satisfies ApiTypes.AuthSessionDto);
       return;
+    }
+
+    if (url.pathname === "/api/account/settings") {
+      if (method === "PATCH") {
+        settings = { ...settings, ...request.postDataJSON() as ApiTypes.UpdateAccountSettingsRequest };
+      }
+      if (method === "GET" || method === "PATCH") {
+        await fulfillJson(route, 200, settings);
+        return;
+      }
     }
 
     if (method === "GET" && url.pathname === "/api/learning/tips") {
@@ -336,11 +393,17 @@ async function mockLearningApi(
         padaUnits: padas.map((pada, padaIndex) => ({
           position: padaIndex + 1,
           leadingSeparator: "",
-          units: pada.split(" ").map((word, wordIndex, words) => ({
-            position: wordIndex + 1,
-            separator: wordIndex === words.length - 1 ? "" : " ",
-            writing: word,
-          })),
+          units: pada.split(" ").map((writing, wordIndex, words) => {
+            const translation = item.code === firstShloka.code
+              ? firstShlokaGlosses[padaIndex]?.[wordIndex]
+              : undefined;
+            return {
+              position: wordIndex + 1,
+              separator: wordIndex === words.length - 1 ? "" : " ",
+              writing,
+              ...(translation ? { translation } : {}),
+            };
+          }),
         })),
         personalStatus: statuses.get(item.code) ?? "available",
       } satisfies ApiTypes.LibraryShlokaDetailsDto);

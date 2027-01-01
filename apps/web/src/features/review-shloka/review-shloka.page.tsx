@@ -4,14 +4,13 @@ import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { BookOpen, EyeOff, Lightbulb, ListChecks } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
+import { ShlokaContent, ShlokaRecall } from "@/features/shloka-content";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   PageHeader,
   ScreenLayout,
   ShlokaAction,
   ShlokaActions,
-  ShlokaContent,
-  ShlokaRecall,
   ShlokaResult,
   Typography,
 } from "@/shared/design-system/components";

@@ -212,11 +212,39 @@ describe("app learn shloka flow", () => {
     },
   );
 
-  it("walks all seven helper fragments through read, recall, and check before returning to the same attempt", async () => {
+  it("shows only the active fragment’s translations and restores reading modes after recall", async () => {
     const user = userEvent.setup();
     const requests: MockApiRequest[] = [];
+    const glosses = [
+      ["на поле дхармы", "на поле Куру"],
+      ["собравшиеся", "жаждущие битвы"],
+      ["мои сыновья", "и сыновья Панду"],
+      ["что сделали", "о Санджая"],
+    ] as const;
+    const detail = {
+      ...learningShlokaDetails,
+      padaUnits: learningShlokaDetails.padaUnits.map((pada, index) => ({
+        ...pada,
+        units: pada.units.map((unit, unitIndex) => ({
+          ...unit,
+          translation: glosses[index]?.[unitIndex],
+        })),
+      })),
+    };
+    const settings = { hardMode: false, syllableHighlighting: false, wordByWordTranslation: true };
     mockApi((request) => {
       requests.push(request);
+      if (request.path === learningItemPath && request.method === "GET") {
+        return { status: 200, body: detail };
+      }
+      if (request.path === "/api/account/settings" && request.method === "GET") {
+        return { status: 200, body: settings };
+      }
+      if (request.path === "/api/account/settings" && request.method === "PATCH") {
+        expect(request.body).toEqual({ syllableHighlighting: true });
+        settings.syllableHighlighting = true;
+        return { status: 200, body: settings };
+      }
       return learningApi(request);
     });
     storeTestSession(session);
@@ -226,9 +254,11 @@ describe("app learn shloka flow", () => {
 
     const attemptUrl = window.location.href;
     const historyLength = window.history.length;
+    expect(await screen.findByText("что сделали")).toBeVisible();
     await user.click(
       await screen.findByRole("button", { name: "Помощник" }),
     );
+    await user.click(screen.getByRole("button", { name: "Подсветка слогов" }));
 
     expect(window.location.href).toBe(attemptUrl);
     expect(window.history.length).toBe(historyLength);
@@ -237,14 +267,26 @@ describe("app learn shloka flow", () => {
     ).toBeInTheDocument();
 
     const fragments = [
-      { label: "Пада 1", text: learningPadas[0] },
-      { label: "Пада 2", text: learningPadas[1] },
-      { label: "Пады 1 + 2", text: learningPadas.slice(0, 2).join("\n") },
-      { label: "Пада 3", text: learningPadas[2] },
-      { label: "Пада 4", text: learningPadas[3] },
-      { label: "Пады 3 + 4", text: learningPadas.slice(2).join("\n") },
-      { label: "Вся шлока", text: learningPadas.join("\n") },
+      { label: "Пада 1", padas: [0] },
+      { label: "Пада 2", padas: [1] },
+      { label: "Пады 1 + 2", padas: [0, 1] },
+      { label: "Пада 3", padas: [2] },
+      { label: "Пада 4", padas: [3] },
+      { label: "Пады 3 + 4", padas: [2, 3] },
+      { label: "Вся шлока", padas: [0, 1, 2, 3] },
     ];
+    const expectVisibleFragment = (padas: number[]) => {
+      const current = within(screen.getByLabelText("Текущий фрагмент шлоки"));
+      for (const [index, pada] of learningPadas.entries()) {
+        for (const word of pada.split(" ")) {
+          expect(current.queryAllByText(word, { exact: true })).toHaveLength(padas.includes(index) ? 1 : 0);
+        }
+      }
+      const captions = current.getAllByText(new RegExp(`^(?:${glosses.flat().join("|")})$`));
+      expect(captions.map((caption) => caption.textContent)).toEqual(padas.flatMap((index) => glosses[index] ?? []));
+      expect(screen.getByRole("button", { name: "Подсветка слогов", pressed: true })).toBeVisible();
+      expect(screen.getByRole("button", { name: "Пословный перевод", pressed: true })).toBeVisible();
+    };
 
     for (const [index, fragment] of fragments.entries()) {
       const position = index + 1;
@@ -256,9 +298,7 @@ describe("app learn shloka flow", () => {
       expect(screen.getByRole("status")).toHaveTextContent(
         "Прочитайте и запомните",
       );
-      expect(screen.getByLabelText("Текущий фрагмент шлоки").textContent).toBe(
-        fragment.text,
-      );
+      expectVisibleFragment(fragment.padas);
       expect(
         within(
           screen.getByRole("group", { name: "Действие помощника" }),
@@ -272,20 +312,23 @@ describe("app learn shloka flow", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Текст скрыт");
       expect(screen.getByText("Произнесите по памяти")).toBeInTheDocument();
       expect(
-        screen.getByRole("img", { name: `Скрытые строки (${fragment.text.split("\n").length})` }),
+        screen.getByRole("img", { name: `Скрытые строки (${fragment.padas.length})` }),
       ).toBeInTheDocument();
       expect(
         screen.queryByLabelText("Текущий фрагмент шлоки"),
       ).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Подсветка слогов" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Пословный перевод" })).not.toBeInTheDocument();
+      for (const gloss of glosses.flat()) {
+        expect(screen.queryByText(gloss)).not.toBeInTheDocument();
+      }
 
       await user.click(
         screen.getByRole("button", { name: "Показать и свериться" }),
       );
 
       expect(screen.getByRole("status")).toHaveTextContent("Сверьтесь");
-      expect(screen.getByLabelText("Текущий фрагмент шлоки").textContent).toBe(
-        fragment.text,
-      );
+      expectVisibleFragment(fragment.padas);
 
       await user.click(
         screen.getByRole("button", {
@@ -305,12 +348,13 @@ describe("app learn shloka flow", () => {
         name: learningShloka.displayTitle,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Канонический текст шлоки").textContent).toBe(
-      learningShloka.text,
-    );
-    expect(
-      requests.some(({ method }) => method !== "GET"),
-    ).toBe(false);
+    expect(screen.getByRole("button", { name: "Подсветка слогов", pressed: true })).toBeVisible();
+    expect(screen.getByText("что сделали")).toBeVisible();
+    expect(requests.filter(({ method }) => method !== "GET")).toEqual([{
+      method: "PATCH",
+      path: "/api/account/settings",
+      body: { syllableHighlighting: true },
+    }]);
   });
 
   it.each([
@@ -1654,6 +1698,12 @@ function learningApi(
 ): MockApiResponse {
   if (isSessionRequest(request)) {
     return { status: 200, body: session };
+  }
+  if (request.method === "GET" && request.path === "/api/account/settings") {
+    return {
+      status: 200,
+      body: { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false } satisfies ApiTypes.AccountSettingsDto,
+    };
   }
   if (request.method === "GET" && request.path === "/api/learning/tips") return { status: 200, body: { items: adviceTips } };
   if (request.method === "GET" && request.path === "/api/library") {

@@ -1,12 +1,11 @@
-import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Fragment, isValidElement, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { Languages, type LucideIcon } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
+import { SanskritTypography, Typography } from "@/shared/design-system/components";
 import { strings } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
-
-import { SanskritTypography, Typography } from "./typography";
 
 type ReadingToggle = {
   pressed: boolean;
@@ -14,24 +13,43 @@ type ReadingToggle = {
   onToggle: () => void;
 };
 
+export type ShlokaReadingModes = {
+  syllableHighlighting: ReadingToggle;
+  wordByWordTranslation: ReadingToggle;
+  error?: string | undefined;
+};
+
 export type ShlokaContentProps = {
-  reading?: {
-    padas?: readonly ApiTypes.ShlokaPadaDto[];
-    syllableHighlighting: ReadingToggle;
-    wordByWordTranslation: ReadingToggle;
-    error?: string | undefined;
-  };
+  reading?: ShlokaReadingModes | "hidden";
   stage?: {
     icon: LucideIcon;
     label: string;
     help?: ReactNode;
   };
-  text: string | ReactElement;
+  text: string | ReactElement | readonly ApiTypes.ShlokaPadaDto[];
   textLabel?: string;
   title?: string;
   titleAs?: "h1" | "h2";
   translation?: string | undefined;
 };
+
+const contentTypography = {
+  "--typography-body-line-height": "var(--component-shloka-content-line-height)",
+} as CSSProperties;
+
+const padaTypography = {
+  "--typography-body-line-height": "var(--component-shloka-pada-line-height)",
+} as CSSProperties;
+
+const glossTypography = {
+  "--typography-body-line-height": "var(--component-shloka-gloss-line-height)",
+  "--typography-font-family": "var(--font-family-sans-token)",
+  "--typography-p1-size": "var(--component-shloka-gloss-size)",
+} as CSSProperties;
+
+const syllableIconTypography = {
+  "--typography-heading-line-height": "1.15",
+} as CSSProperties;
 
 export function ShlokaContent({
   reading,
@@ -42,29 +60,32 @@ export function ShlokaContent({
   titleAs = "h1",
   translation,
 }: ShlokaContentProps) {
-  const hasWordByWordTranslation = Boolean(reading?.padas?.some((pada) =>
+  const hasReadingHeader = reading !== undefined;
+  const readingModes = reading === "hidden" ? undefined : reading;
+  const padas = typeof text === "string" || isValidElement(text) ? undefined : text;
+  const hasWordByWordTranslation = Boolean(padas?.some((pada) =>
     pada.units.some((unit) => unit.translation?.trim()),
   ));
-  const showWordByWord = hasWordByWordTranslation && Boolean(reading?.wordByWordTranslation.pressed);
+  const showWordByWord = hasWordByWordTranslation && Boolean(readingModes?.wordByWordTranslation.pressed);
 
   return (
     <article className="w-full min-w-0 space-y-8 [overflow-wrap:anywhere]">
-      <div className={reading ? undefined : stage ? "space-y-4" : "space-y-8"}>
+      <div className={hasReadingHeader ? undefined : stage ? "space-y-4" : "space-y-8"}>
         {title ? (
-          <div className={reading ? "flex min-h-11 items-center justify-between gap-2" : undefined}>
-            <SanskritTypography as={titleAs} variant="h2" weight={reading ? "medium" : "bold"}>
+          <div className={hasReadingHeader ? "flex min-h-11 items-center justify-between gap-2" : undefined}>
+            <SanskritTypography as={titleAs} variant="h2" weight={hasReadingHeader ? "medium" : "bold"}>
               {title}
             </SanskritTypography>
-            {reading ? <ReadingModes reading={reading} hasWordByWordTranslation={hasWordByWordTranslation} /> : null}
+            {readingModes ? <ReadingModes reading={readingModes} hasWordByWordTranslation={hasWordByWordTranslation} /> : null}
           </div>
         ) : null}
-        {reading?.error ? (
+        {readingModes?.error ? (
           <Typography className="mt-2" role="alert" tone="danger" variant="p2">
-            {reading.error}
+            {readingModes.error}
           </Typography>
         ) : null}
         {stage ? (
-          <div className="flex items-center gap-2 text-muted-foreground">
+          <div className={`flex items-center gap-2 text-muted-foreground${hasReadingHeader ? " pt-2" : ""}`}>
             <stage.icon aria-hidden="true" className="size-4.5 shrink-0" />
             <Typography
               aria-label={stage.label}
@@ -79,12 +100,12 @@ export function ShlokaContent({
             {stage.help}
           </div>
         ) : null}
-        {reading?.padas?.length ? (
-          <ShlokaPadas label={textLabel} padas={reading.padas} showTranslation={showWordByWord} />
-        ) : typeof text === "string" ? (
-          <ShlokaLines label={textLabel} text={text} />
+        {typeof text === "string" ? (
+          <ShlokaLines label={textLabel} text={text} withReadingHeader={hasReadingHeader} />
+        ) : isValidElement(text) ? (
+          hasReadingHeader ? <div className="pt-4">{text}</div> : text
         ) : (
-          text
+          <ShlokaPadas label={textLabel} padas={text} showTranslation={showWordByWord} />
         )}
       </div>
       {translation?.trim() ? (
@@ -101,7 +122,8 @@ export function ShlokaContent({
             {strings.shloka.translation}
           </Typography>
           <Typography
-            className="mt-4 whitespace-pre-wrap [--typography-body-line-height:var(--component-shloka-content-line-height)]"
+            className="mt-4 whitespace-pre-wrap"
+            style={contentTypography}
             variant="p3"
           >
             {translation}
@@ -113,7 +135,7 @@ export function ShlokaContent({
 }
 
 function ReadingModes({ reading, hasWordByWordTranslation }: {
-  reading: NonNullable<ShlokaContentProps["reading"]>;
+  reading: ShlokaReadingModes;
   hasWordByWordTranslation: boolean;
 }) {
   const { syllableHighlighting, wordByWordTranslation } = reading;
@@ -145,7 +167,7 @@ function ReadingModes({ reading, hasWordByWordTranslation }: {
         type="button"
         variant="outline"
       >
-        <SanskritTypography aria-hidden="true" as="span" className="[--typography-heading-line-height:1.15]" tone="inherit" variant="h1">
+        <SanskritTypography aria-hidden="true" as="span" style={syllableIconTypography} tone="inherit" variant="h1">
           ā
         </SanskritTypography>
       </Button>
@@ -166,8 +188,9 @@ function ShlokaPadas({ label, padas, showTranslation }: {
       aria-label={label}
       as="div"
       className={showTranslation
-        ? "grid gap-1.5 pt-[var(--component-shloka-interlinear-top)] [--typography-body-line-height:var(--component-shloka-pada-line-height)]"
-        : "grid gap-[var(--component-shloka-pada-gap)] pt-4 [--typography-body-line-height:var(--component-shloka-pada-line-height)]"}
+        ? "grid gap-1.5 pt-[var(--component-shloka-interlinear-top)]"
+        : "grid gap-[var(--component-shloka-pada-gap)] pt-4"}
+      style={padaTypography}
       variant="p4"
     >
       {padas.map((pada, index) => (
@@ -226,7 +249,8 @@ function TranslatedShlokaUnit({ writing, translation }: { writing: string; trans
       {writing}
       <Typography
         as="span"
-        className="absolute inset-x-0 bottom-0 text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
+        className="absolute inset-x-0 bottom-0 text-center select-none [word-spacing:normal]"
+        style={glossTypography}
         tone="muted"
         variant="p1"
       >
@@ -271,12 +295,17 @@ function groupWordUnits(units: readonly ApiTypes.ShlokaUnitDto[]) {
   return words;
 }
 
-export function ShlokaLines({ label, text }: { label: string; text: string }) {
+function ShlokaLines({ label, text, withReadingHeader }: {
+  label: string;
+  text: string;
+  withReadingHeader: boolean;
+}) {
   return (
     <SanskritTypography
       aria-label={label}
       as="div"
-      className="w-full whitespace-pre-wrap [overflow-wrap:anywhere] [--typography-body-line-height:var(--component-shloka-content-line-height)]"
+      className={`w-full whitespace-pre-wrap [overflow-wrap:anywhere]${withReadingHeader ? " pt-4" : ""}`}
+      style={contentTypography}
       variant="p4"
     >
       {text}
@@ -301,8 +330,8 @@ export function ShlokaRecall({
         <SanskritTypography
           aria-label={strings.shloka.canonicalText}
           as="div"
-          className="flex items-center gap-3 [--typography-body-line-height:var(--component-shloka-content-line-height)]"
-          style={hint.partial ? { maxWidth: maskWidth } : undefined}
+          className="flex items-center gap-3"
+          style={hint.partial ? { ...contentTypography, maxWidth: maskWidth } : contentTypography}
           variant="p4"
         >
           <span className="min-w-0 whitespace-pre-wrap">{hint.text}</span>
