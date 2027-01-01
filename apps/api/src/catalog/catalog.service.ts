@@ -42,6 +42,10 @@ export interface LibraryShlokaDetails {
   fullTranslation?: string;
 }
 
+export interface LibraryShlokaForReading extends ApiTypes.LibraryShlokaDto {
+  getPadaUnits(): ApiTypes.ShlokaPadaDto[];
+}
+
 interface CachedAdminCatalog {
   freshUntil: number;
   value: ApiTypes.AdminCatalogDto;
@@ -50,7 +54,7 @@ interface CachedAdminCatalog {
 interface CachedLibraryShlokas {
   freshUntil: number;
   staleUntil: number;
-  value: ApiTypes.LibraryShlokaDto[];
+  value: readonly ShlokaRecord[];
 }
 
 @Injectable()
@@ -244,16 +248,29 @@ export class CatalogService {
   }
 
   async listLibraryShlokas(): Promise<ApiTypes.LibraryShlokaDto[]> {
+    const shlokas = await this.listLibraryShlokaRecords();
+    return shlokas.map(toLibraryShloka);
+  }
+
+  async listLibraryShlokasForReading(): Promise<LibraryShlokaForReading[]> {
+    const shlokas = await this.listLibraryShlokaRecords();
+    return shlokas.map((shloka) => ({
+      ...toLibraryShloka(shloka),
+      getPadaUnits: () => toDetailedPadaUnits(shloka.padaUnits),
+    }));
+  }
+
+  private async listLibraryShlokaRecords(): Promise<readonly ShlokaRecord[]> {
     const now = Date.now();
     if (this.libraryShlokasCache && this.libraryShlokasCache.freshUntil > now) {
-      return cloneLibraryShlokas(this.libraryShlokasCache.value);
+      return this.libraryShlokasCache.value;
     }
 
     try {
       const shlokas = await this.catalog.listLibraryShlokas();
-      const libraryShlokas = shlokas.sort(compareShlokas).map(toLibraryShloka);
+      const libraryShlokas = shlokas.sort(compareShlokas);
       this.setLibraryShlokasCache(libraryShlokas);
-      return cloneLibraryShlokas(libraryShlokas);
+      return libraryShlokas;
     } catch (error) {
       if (
         this.libraryShlokasCache &&
@@ -261,7 +278,7 @@ export class CatalogService {
         error instanceof DatabaseUnavailableError
       ) {
         this.warnPublicStaleFallback(error);
-        return cloneLibraryShlokas(this.libraryShlokasCache.value);
+        return this.libraryShlokasCache.value;
       }
 
       throw error;
@@ -272,7 +289,7 @@ export class CatalogService {
     const now = Date.now();
     const cachedShloka = this.libraryShlokasCache?.value.find((candidate) => candidate.code === shlokaCode);
     if (cachedShloka && this.libraryShlokasCache && this.libraryShlokasCache.freshUntil > now) {
-      return cloneLibraryShloka(cachedShloka);
+      return toLibraryShloka(cachedShloka);
     }
 
     try {
@@ -286,7 +303,7 @@ export class CatalogService {
         error instanceof DatabaseUnavailableError
       ) {
         this.warnPublicStaleFallback(error);
-        return cloneLibraryShloka(cachedShloka);
+        return toLibraryShloka(cachedShloka);
       }
 
       throw error;
@@ -375,12 +392,12 @@ export class CatalogService {
     };
   }
 
-  private setLibraryShlokasCache(value: ApiTypes.LibraryShlokaDto[]): void {
+  private setLibraryShlokasCache(value: readonly ShlokaRecord[]): void {
     const now = Date.now();
     this.libraryShlokasCache = {
       freshUntil: now + catalogCacheFreshTtlMs,
       staleUntil: now + catalogCacheStaleTtlMs,
-      value: cloneLibraryShlokas(value),
+      value,
     };
   }
 
@@ -796,14 +813,6 @@ function hasValidPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): boolean {
       unit.spellingEn.trim().length > 0,
     ),
   );
-}
-
-function cloneLibraryShlokas(shlokas: ApiTypes.LibraryShlokaDto[]): ApiTypes.LibraryShlokaDto[] {
-  return shlokas.map(cloneLibraryShloka);
-}
-
-function cloneLibraryShloka(shloka: ApiTypes.LibraryShlokaDto): ApiTypes.LibraryShlokaDto {
-  return { ...shloka };
 }
 
 function toAdminShloka(shloka: ShlokaRecord, source: SourceRecord): ApiTypes.AdminShlokaDto {

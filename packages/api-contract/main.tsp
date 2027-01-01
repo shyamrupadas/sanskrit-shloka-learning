@@ -149,6 +149,11 @@ namespace SanskritShlokaLearning {
     fullTranslation?: string;
   }
 
+  model DashboardReviewShlokaDto {
+    ...DashboardShlokaDto;
+    padaUnits: ShlokaPadaDto[];
+  }
+
   enum DashboardReviewListState {
     empty: "empty",
     active: "active",
@@ -162,7 +167,7 @@ namespace SanskritShlokaLearning {
   }
 
   model DashboardReviewShlokaListDto {
-    items: DashboardShlokaDto[];
+    items: DashboardReviewShlokaDto[];
     remainingCount: int32;
     hasReviewingShlokas: boolean;
     state: DashboardReviewListState;

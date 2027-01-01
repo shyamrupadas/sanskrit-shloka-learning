@@ -7,7 +7,7 @@ import {
   type ApiTypes,
 } from "@sanskrit-shloka-learning/api-contract";
 
-import { ShlokaContent, ShlokaRecall, useShlokaReadingModes, type ShlokaReadingModes } from "@/features/shloka-content";
+import { ShlokaContent, useShlokaReadingModes, type ShlokaReadingModes } from "@/features/shloka-content";
 import {
   ScreenLayout,
   ShlokaAction,
@@ -479,14 +479,10 @@ function LearnShlokaHelper({
     >
       <ShlokaContent
         reading={isRecalling ? "hidden" : reading}
+        recall={isRecalling ? { lineCount: end - start, prompt: strings.learnShloka.helperMemoryPrompt } : undefined}
         stage={stage}
         text={
-          isRecalling ? (
-            <ShlokaRecall
-              lineCount={end - start}
-              prompt={strings.learnShloka.helperMemoryPrompt}
-            />
-          ) : shloka.padaUnits?.length ? shloka.padaUnits.slice(start, end) : shloka.padas.slice(start, end).join("\n")
+          shloka.padaUnits?.length ? shloka.padaUnits.slice(start, end) : shloka.padas.slice(start, end).join("\n")
         }
         textLabel={strings.learnShloka.helperCurrentFragment}
         title={shloka.displayTitle}

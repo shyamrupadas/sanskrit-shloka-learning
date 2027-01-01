@@ -973,6 +973,7 @@ describe("ApiHandlersService admin catalog", () => {
       immediateReview.body.items.map(({ code }) => code),
       ["gita-2-2-47"],
     );
+    assert.deepEqual(immediateReview.body.items[0]?.padaUnits, addedItemResponse.body.padaUnits);
     assert.equal(immediateReview.body.state, "active");
     const reviewingRecord = (
       await handlers.userLibraryRepository.listShlokaStatuses(

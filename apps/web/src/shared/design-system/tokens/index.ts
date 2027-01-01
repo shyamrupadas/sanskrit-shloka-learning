@@ -1174,6 +1174,12 @@ export const designTokens = {
         "Assessment help icon in Shloka Content (J6KGch/AMnBS).",
         { cssValue: px(19), cssVariable: "--component-help-tooltip-icon-size" },
       ),
+      maxWidth: fromSource(
+        242,
+        "component-help-tooltip-max-width",
+        "Assessment help bubble in vIh6v/W9qs6.",
+        { cssValue: px(242), cssVariable: "--component-help-tooltip-max-width" },
+      ),
     },
     tabs: {
       height: fromPencil(40, "component-tab-height", {

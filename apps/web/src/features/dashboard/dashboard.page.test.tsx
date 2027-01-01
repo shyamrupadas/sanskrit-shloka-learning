@@ -401,7 +401,7 @@ function reviewList(
 ): ApiTypes.DashboardReviewShlokaListDto {
   return {
     hasReviewingShlokas: items.length > 0,
-    items,
+    items: items.map((item) => ({ ...item, padaUnits: [] })),
     remainingCount,
     state: items.length > 0 ? "active" : "empty",
     ...overrides,

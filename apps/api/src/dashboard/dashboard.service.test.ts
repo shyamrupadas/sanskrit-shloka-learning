@@ -290,6 +290,7 @@ function createService(
     getLibraryShloka: async (shlokaCode: string) =>
       catalogShlokas.find((candidate) => candidate.code === shlokaCode),
     listLibraryShlokas: async () => catalogShlokas,
+    listLibraryShlokasForReading: async () => catalogShlokas.map((shloka) => ({ ...shloka, getPadaUnits: () => [] })),
   } as unknown as CatalogService;
   const userLibrary = {
     listShlokaStatuses: async () => cloneStatuses(statuses),

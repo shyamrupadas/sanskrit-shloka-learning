@@ -19,12 +19,22 @@ const firstShloka = reviewShloka({
   displayTitle: "Бхагавад-гита 1.1",
   fullTranslation: "Перевод первой шлоки.",
   text: "дхарма-кшетре куру-кшетре\nсамавета юютсавах\nмамаках пандавашчаива\nкимакурвата санджая",
-});
+}, [
+  { position: 1, writing: "дхарма", separator: "-", translation: "долг" },
+  { position: 2, writing: "кшетре", separator: " ", translation: "поле" },
+  { position: 3, writing: "куру-кшетре", separator: "" },
+]);
 const secondShloka = reviewShloka({
   code: "gita-4-7",
   displayTitle: "Бхагавад-гита 4.7",
   fullTranslation: "Перевод следующей шлоки.",
-});
+  text: "йада̄ йада̄ хи дхармасйа\nгла̄нир бхавати бха̄рата\nабхйуттха̄нам адхармасйа\nтада̄тма̄нам̇ ср̣джа̄мй ахам",
+}, [
+  { position: 1, writing: "йада̄", separator: " ", translation: "когда" },
+  { position: 2, writing: "йада̄", separator: " " },
+  { position: 3, writing: "хи", separator: " ", translation: "ведь" },
+  { position: 4, writing: "дхармасйа", separator: "" },
+]);
 
 describe("app review shloka flow", () => {
   it.each(([
@@ -255,7 +265,7 @@ describe("app review shloka flow", () => {
 
   it("starts from the dashboard, advances through its snapshot, and finishes the day", async () => {
     const user = userEvent.setup();
-    const api = createReviewApi([firstShloka, secondShloka]);
+    const api = createReviewApi([firstShloka, secondShloka], true);
     mockApi(api.handle);
     storeTestSession(session);
     renderAppAt(routePaths.dashboard);
@@ -273,7 +283,11 @@ describe("app review shloka flow", () => {
     expect(await screen.findByText("Произнесите шлоку по памяти")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Перевод" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Сначала попробуйте вспомнить самостоятельно/)).not.toBeInTheDocument();
-    await completeWithoutError(user);
+    expect(screen.queryByRole("button", { name: "Пословный перевод" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Вспомнил" }));
+    expect(await screen.findByText("долг", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Пословный перевод", pressed: true })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Всё правильно" }));
 
     await expectPath("/library/shlokas/gita-1-1/review");
     expect(api.completions).toHaveLength(1);
@@ -289,12 +303,28 @@ describe("app review shloka flow", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Перевод" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Нужна подсказка" }));
+    const hint = screen.getByLabelText("Канонический текст шлоки");
+    expect(within(hint).getByText("когда", { exact: true })).toBeInTheDocument();
+    expect(hint).toHaveTextContent(/йада̄ х$/);
+    expect(screen.getByRole("button", { name: "Пословный перевод", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Подсветка слогов", pressed: true })).toBeInTheDocument();
+    expect(screen.queryByText("ведь", { exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Перевод" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ещё подсказка" }));
+    expect(screen.getByText("ведь", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Скрытые строки (3)" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Вспомнил" }));
     expect(screen.getByRole("region", { name: "Перевод" })).toHaveTextContent(
       secondShloka.fullTranslation!,
     );
     expect(screen.queryByText(firstShloka.fullTranslation!)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Всё правильно" }));
+    expect(screen.queryByText("долг", { exact: true })).not.toBeInTheDocument();
+    expect(screen.getByText("когда", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Подсветка слогов", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Пословный перевод", pressed: true })).toBeInTheDocument();
+    expect(api.detailRequests).toEqual([firstShloka.code]);
+    await user.click(screen.getByRole("button", { name: "Завершить" }));
 
     await expectPath(routePaths.dashboard);
     expect(
@@ -312,7 +342,7 @@ describe("app review shloka flow", () => {
     ).toBeInTheDocument();
     expect(api.completions.map(({ body }) => body)).toEqual([
       expect.objectContaining({ result: "remembered_without_error" }),
-      expect.objectContaining({ result: "remembered_without_error" }),
+      expect.objectContaining({ result: "remembered_with_hint" }),
     ]);
   });
 
@@ -480,15 +510,27 @@ async function completeWithoutError(
   await user.click(screen.getByRole("button", { name: "Всё правильно" }));
 }
 
-function createReviewApi(shlokas: ApiTypes.LibraryShlokaDto[]) {
+function createReviewApi(shlokas: ApiTypes.LibraryShlokaDetailsDto[], readingModesEnabled = false) {
   const completedCodes = new Set<string>();
   const completions: MockApiRequest[] = [];
+  const detailRequests: string[] = [];
 
   return {
     completions,
+    detailRequests,
     handle(request: MockApiRequest): MockApiResponse {
       if (request.method === "GET" && request.path === "/api/auth/session") {
         return { status: 200, body: session };
+      }
+      if (request.method === "GET" && request.path === "/api/account/settings") {
+        return {
+          status: 200,
+          body: {
+            hardMode: false,
+            syllableHighlighting: readingModesEnabled,
+            wordByWordTranslation: readingModesEnabled,
+          } satisfies ApiTypes.AccountSettingsDto,
+        };
       }
       if (request.method === "GET" && request.path === "/api/library") {
         return { status: 200, body: library(shlokas) };
@@ -557,6 +599,7 @@ function createReviewApi(shlokas: ApiTypes.LibraryShlokaDto[]) {
         const code = decodeURIComponent(itemMatch[1] ?? "");
         const shloka = shlokas.find((candidate) => candidate.code === code);
         if (shloka) {
+          detailRequests.push(code);
           return { status: 200, body: shloka };
         }
       }
@@ -626,25 +669,35 @@ function library(
 
 function reviewShloka(
   overrides: Partial<ApiTypes.LibraryShlokaDto> = {},
-): ApiTypes.LibraryShlokaDto {
+  firstPadaUnits?: ApiTypes.ShlokaUnitDto[],
+): ApiTypes.LibraryShlokaDetailsDto {
+  const text = overrides.text ?? "первая строка\nвторая строка\nтретья строка\nчетвертая строка";
+  const padas = text.split("\n");
   return {
     code: "shloka-1",
     displayTitle: "Шлока 1",
     number: "1",
     personalStatus: "reviewing",
     sourceTitle: "Источник",
-    text: "первая строка\nвторая строка\nтретья строка\nчетвертая строка",
+    text,
     ...overrides,
+    padas,
+    padaUnits: padas.map((writing, index) => ({
+      position: index + 1,
+      leadingSeparator: "",
+      units: (index === 0 ? firstPadaUnits : undefined) ?? [{ position: 1, writing, separator: "" }],
+    })),
   };
 }
 
 function toDashboardShloka(
-  shloka: ApiTypes.LibraryShlokaDto,
-): ApiTypes.DashboardShlokaDto {
+  shloka: ApiTypes.LibraryShlokaDetailsDto,
+): ApiTypes.DashboardReviewShlokaDto {
   return {
     code: shloka.code,
     displayTitle: shloka.displayTitle,
     text: shloka.text,
+    padaUnits: shloka.padaUnits,
     ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
   };
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { BookOpen, EyeOff, Lightbulb, ListChecks } from "lucide-react";
+import { EyeOff, Lightbulb, ListChecks } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
-import { ShlokaContent, ShlokaRecall } from "@/features/shloka-content";
+import { ShlokaContent, useShlokaReadingModes, type ShlokaRecallState } from "@/features/shloka-content";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
   PageHeader,
@@ -27,13 +27,14 @@ type FullTextOutcome = "self" | "hint" | "forgot";
 
 interface ReviewFlow {
   currentIndex: number;
-  items: ApiTypes.DashboardShlokaDto[];
+  items: ApiTypes.DashboardReviewShlokaDto[];
 }
 
 export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   const auth = useSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const reading = useShlokaReadingModes();
   const timeZone = getBrowserTimeZone();
   const [activeFlow, setActiveFlow] = useState<ReviewFlow>();
   const initialFlow = useRef<ReviewFlow | undefined>(undefined);
@@ -101,7 +102,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
     initialFlow.current = {
       currentIndex: 0,
       items: [
-        toDashboardShloka(initialShloka),
+        initialShloka,
         ...candidatesQuery.data.items.filter(
           (candidate) => candidate.code !== initialShloka.code,
         ),
@@ -206,6 +207,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   }
 
   const showAssessment = stage === "full" && fullTextOutcome === "self";
+  const readingText = currentShloka.padaUnits?.length ? currentShloka.padaUnits : currentShloka.text;
 
   return (
     <ReviewLayout
@@ -302,14 +304,10 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
       }
     >
       <ShlokaContent
+        reading={stage === "hidden" ? "hidden" : reading}
+        recall={stage === "full" ? undefined : reviewRecall(stage, currentShloka.text)}
         stage={reviewStage(stage, showAssessment)}
-        text={
-          stage === "full" ? (
-            currentShloka.text
-          ) : (
-            <ReviewPrompt stage={stage} text={currentShloka.text} />
-          )
-        }
+        text={readingText}
         title={currentShloka.displayTitle}
         titleAs="h2"
         translation={stage === "full" ? currentShloka.fullTranslation : undefined}
@@ -327,21 +325,10 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   );
 }
 
-function ReviewPrompt({
-  text,
-  stage,
-}: {
-  text: string;
-  stage: "hidden" | "hint-one" | "hint-two";
-}) {
+function reviewRecall(stage: "hidden" | "hint-one" | "hint-two", text: string): ShlokaRecallState {
   const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
   if (stage === "hidden") {
-    return (
-      <ShlokaRecall
-        lineCount={lines.length}
-        prompt={strings.reviewShloka.selfRecall}
-      />
-    );
+    return { lineCount: lines.length, prompt: strings.reviewShloka.selfRecall };
   }
 
   const firstLine = lines[0] ?? "";
@@ -351,18 +338,13 @@ function ReviewPrompt({
     ? graphemes.slice(0, Math.ceil(graphemes.length / 2)).join("").trimEnd()
     : firstLine;
 
-  return (
-    <ShlokaRecall
-      hint={{ text: hint, partial }}
-      lineCount={lines.length}
-    />
-  );
+  return { lineCount: lines.length, hint: { text: hint, partial } };
 }
 
 function reviewStage(
   stage: Exclude<ReviewStage, "completed">,
   showAssessment: boolean,
-) {
+): React.ComponentProps<typeof ShlokaContent>["stage"] {
   if (showAssessment) {
     return {
       icon: ListChecks,
@@ -380,7 +362,7 @@ function reviewStage(
     hidden: { icon: EyeOff, label: strings.reviewShloka.textHidden },
     "hint-one": { icon: Lightbulb, label: strings.reviewShloka.hintOne },
     "hint-two": { icon: Lightbulb, label: strings.reviewShloka.hintTwo },
-    full: { icon: BookOpen, label: strings.shloka.fullText },
+    full: undefined,
   }[stage];
 }
 
@@ -504,15 +486,4 @@ function ReviewStatus({
       </Card>
     </div>
   );
-}
-
-function toDashboardShloka(
-  shloka: ApiTypes.LibraryShlokaDto,
-): ApiTypes.DashboardShlokaDto {
-  return {
-    code: shloka.code,
-    displayTitle: shloka.displayTitle,
-    text: shloka.text,
-    ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
-  };
 }

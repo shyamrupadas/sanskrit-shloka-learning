@@ -170,12 +170,14 @@ describe("generated OpenAPI learning contract", () => {
 });
 
 describe("generated OpenAPI library shloka contract", () => {
-  test("exposes structured detailed units while keeping compact lists without editor data", async () => {
+  test("exposes the same structured units for details and reviews while keeping other lists compact", async () => {
     const openApi = JSON.parse(await readFile(new URL("./generated/openapi/openapi.json", import.meta.url), "utf8"));
     const schemas = openApi.components?.schemas ?? {};
     const detailsSchema = schemas["SanskritShlokaLearning.LibraryShlokaDetailsDto"];
     const compactSchema = schemas["SanskritShlokaLearning.LibraryShlokaDto"];
     const dashboardSchema = schemas["SanskritShlokaLearning.DashboardShlokaDto"];
+    const reviewListSchema = schemas["SanskritShlokaLearning.DashboardReviewShlokaListDto"];
+    const reviewItemSchema = schemas["SanskritShlokaLearning.DashboardReviewShlokaDto"];
     const padaSchema = schemas["SanskritShlokaLearning.ShlokaPadaDto"];
     const unitSchema = schemas["SanskritShlokaLearning.ShlokaUnitDto"];
 
@@ -184,6 +186,11 @@ describe("generated OpenAPI library shloka contract", () => {
       items: { $ref: "#/components/schemas/SanskritShlokaLearning.ShlokaPadaDto" },
       type: "array",
     });
+    assert.equal(reviewListSchema?.properties?.items?.items?.$ref,
+      "#/components/schemas/SanskritShlokaLearning.DashboardReviewShlokaDto");
+    assert.ok(reviewItemSchema?.required?.includes("padaUnits"));
+    assert.deepEqual(reviewItemSchema?.properties?.padaUnits, detailsSchema?.properties?.padaUnits);
+    assert.equal(reviewItemSchema?.properties?.padas, undefined);
     assert.deepEqual(padaSchema?.required, ["position", "leadingSeparator", "units"]);
     assert.deepEqual(unitSchema?.required, ["position", "separator", "writing"]);
     assert.equal(unitSchema?.properties?.translation?.type, "string");

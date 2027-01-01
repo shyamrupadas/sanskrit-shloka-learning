@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { notFoundError, validationError } from "../auth/api-error.js";
-import { CatalogService } from "../catalog/catalog.service.js";
+import { CatalogService, type LibraryShlokaForReading } from "../catalog/catalog.service.js";
 import { FEATURE_CONFIG, type FeatureConfig } from "../features/feature-config.js";
 import {
   USER_LIBRARY_REPOSITORY,
@@ -30,7 +30,7 @@ export const DASHBOARD_CLOCK = Symbol("DASHBOARD_CLOCK");
 interface RankedReviewCandidate {
   effectiveLastAt: Date;
   priority: number;
-  shloka: ApiTypes.DashboardShlokaDto;
+  shloka: LibraryShlokaForReading;
 }
 
 @Injectable()
@@ -131,7 +131,7 @@ export class DashboardService {
     const formatter = createUserDayFormatter(timeZone);
     const userDay = formatUserDay(now, formatter);
     const [catalogShlokas, statuses, summaries] = await Promise.all([
-      this.catalog.listLibraryShlokas(),
+      this.catalog.listLibraryShlokasForReading(),
       this.userLibrary.listShlokaStatuses(accountId),
       this.reviewHistory.listSummaries({ accountId, userDay }),
     ]);
@@ -161,7 +161,7 @@ export class DashboardService {
         }
 
         return rankCandidate(
-          toDashboardShloka(shloka),
+          shloka,
           status.reviewingStartedAt,
           summaryByCode.get(status.shlokaCode),
           now,
@@ -171,8 +171,10 @@ export class DashboardService {
         (candidate): candidate is RankedReviewCandidate => Boolean(candidate),
       )
       .sort(compareReviewCandidates);
-    const allItems = candidates.map((candidate) => candidate.shloka);
-    const items = applyLimit(allItems, limit);
+    const items = applyLimit(candidates, limit).map(({ shloka }) => ({
+      ...toDashboardShloka(shloka),
+      padaUnits: shloka.getPadaUnits(),
+    }));
     const completedToday = reviewingStatuses.some(
       (status) => summaryByCode.get(status.shlokaCode)?.completedToday,
     );
@@ -180,9 +182,9 @@ export class DashboardService {
     return {
       hasReviewingShlokas: reviewingStatuses.length > 0,
       items,
-      remainingCount: allItems.length - items.length,
+      remainingCount: candidates.length - items.length,
       state:
-        allItems.length > 0
+        candidates.length > 0
           ? "active"
           : completedToday
             ? "completed"
@@ -192,7 +194,7 @@ export class DashboardService {
 }
 
 function rankCandidate(
-  shloka: ApiTypes.DashboardShlokaDto,
+  shloka: LibraryShlokaForReading,
   reviewingStartedAt: Date,
   summary: ReviewHistorySummary | undefined,
   now: Date,

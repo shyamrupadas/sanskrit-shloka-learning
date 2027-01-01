@@ -142,14 +142,14 @@ describe("CatalogService", () => {
     const repository = new ConfigurableCatalogRepository();
     const service = new CatalogService(repository);
 
-    await service.listLibraryShlokas();
+    const originalShlokas = await service.listLibraryShlokas();
     const cached = libraryShlokasCache(service);
     assert.ok(cached);
     cached.freshUntil = Date.now() - 1;
     cached.staleUntil = Date.now() + 60_000;
     repository.listLibraryShlokasResult = Promise.reject(new DatabaseUnavailableError());
 
-    assert.deepEqual(await service.listLibraryShlokas(), cached.value);
+    assert.deepEqual(await service.listLibraryShlokas(), originalShlokas);
     assert.equal(repository.shlokaReads, 2);
     assert.equal(warn.mock.calls.length, 1);
     const warning = warn.mock.calls[0]?.arguments[0];
@@ -228,7 +228,7 @@ describe("CatalogService", () => {
     });
   });
 
-  test("returns selected writing and optional translation in detailed reads and both spellings in admin reads", async () => {
+  test("returns selected writing and optional translation in reading data and both spellings in admin reads", async () => {
     const repository = new ConfigurableCatalogRepository();
     const padaUnits = buildPadaUnitsFromPadas([
       "сарва-лока чаива",
@@ -242,18 +242,22 @@ describe("CatalogService", () => {
     assert.ok(firstUnit);
     firstUnit.spellingEn = "sarva-loka-manual";
     firstUnit.translationRu = "все миры";
-    repository.getShlokaResult = Promise.resolve({
+    const record = {
       ...validDetailedShlokaRecord,
       text: "сарва-лока чаива\nпада два\nпада три\nпада четыре",
       padas: ["сарва-лока чаива", "пада два", "пада три", "пада четыре"],
       padaUnits,
-    });
+    } satisfies ShlokaRecord;
+    repository.getShlokaResult = Promise.resolve(record);
+    repository.listLibraryShlokasResult = Promise.resolve([record]);
     const service = new CatalogService(repository);
 
     const details = await service.getLibraryShlokaDetails("gita-chapter-1-1");
     assert.equal(details?.padaUnits[0]?.units[0]?.writing, "сарва-лока");
     assert.equal(details?.padaUnits[0]?.units[0]?.translation, "все миры");
     assert.equal("translation" in (details?.padaUnits[0]?.units[1] ?? {}), false);
+    const [reviewItem] = await service.listLibraryShlokasForReading();
+    assert.deepEqual(reviewItem?.getPadaUnits(), details?.padaUnits);
 
     const admin = await service.getAdminShloka("gita-chapter-1-1");
     assert.equal(admin.status, 200);

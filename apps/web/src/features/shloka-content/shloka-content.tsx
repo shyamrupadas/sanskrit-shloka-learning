@@ -1,4 +1,4 @@
-import { Fragment, isValidElement, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Languages, type LucideIcon } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
@@ -21,16 +21,23 @@ export type ShlokaReadingModes = {
 
 export type ShlokaContentProps = {
   reading?: ShlokaReadingModes | "hidden";
+  recall?: ShlokaRecallState | undefined;
   stage?: {
     icon: LucideIcon;
     label: string;
     help?: ReactNode;
-  };
-  text: string | ReactElement | readonly ApiTypes.ShlokaPadaDto[];
+  } | undefined;
+  text: string | readonly ApiTypes.ShlokaPadaDto[];
   textLabel?: string;
   title?: string;
   titleAs?: "h1" | "h2";
   translation?: string | undefined;
+};
+
+export type ShlokaRecallState = {
+  lineCount: number;
+  hint?: { text: string; partial: boolean };
+  prompt?: string;
 };
 
 const contentTypography = {
@@ -53,6 +60,7 @@ const syllableIconTypography = {
 
 export function ShlokaContent({
   reading,
+  recall,
   stage,
   text,
   textLabel = strings.shloka.canonicalText,
@@ -62,7 +70,7 @@ export function ShlokaContent({
 }: ShlokaContentProps) {
   const hasReadingHeader = reading !== undefined;
   const readingModes = reading === "hidden" ? undefined : reading;
-  const padas = typeof text === "string" || isValidElement(text) ? undefined : text;
+  const padas = typeof text === "string" ? undefined : text;
   const hasWordByWordTranslation = Boolean(padas?.some((pada) =>
     pada.units.some((unit) => unit.translation?.trim()),
   ));
@@ -100,10 +108,12 @@ export function ShlokaContent({
             {stage.help}
           </div>
         ) : null}
-        {typeof text === "string" ? (
+        {recall ? (
+          <div className={hasReadingHeader ? "pt-4" : undefined}>
+            <ShlokaRecall {...recall} firstPada={padas?.[0]} showTranslation={showWordByWord} />
+          </div>
+        ) : typeof text === "string" ? (
           <ShlokaLines label={textLabel} text={text} withReadingHeader={hasReadingHeader} />
-        ) : isValidElement(text) ? (
-          hasReadingHeader ? <div className="pt-4">{text}</div> : text
         ) : (
           <ShlokaPadas label={textLabel} padas={text} showTranslation={showWordByWord} />
         )}
@@ -197,32 +207,71 @@ function ShlokaPadas({ label, padas, showTranslation }: {
         <Fragment key={pada.position}>
           {index > 0 ? "\n" : null}
           <div className="min-w-0 whitespace-pre-wrap [word-spacing:0.25em]">
-            {pada.leadingSeparator}
-            {groupWordUnits(pada.units).map(({ position, units, separator }) => (
-              <Fragment key={position}>
-                <span className="inline-block max-w-full align-top">
-                  {units.map((unit) => {
-                    const translation = showTranslation ? unit.translation?.trim() : undefined;
-                    return (
-                      <Fragment key={unit.position}>
-                        {translation ? (
-                          <TranslatedShlokaUnit writing={unit.writing} translation={translation} />
-                        ) : (
-                          <span className="inline-block max-w-full align-top">{unit.writing}</span>
-                        )}
-                        {unit.separator}
-                      </Fragment>
-                    );
-                  })}
-                </span>
-                {separator}
-              </Fragment>
-            ))}
+            <ShlokaWords pada={pada} showTranslation={showTranslation} />
           </div>
         </Fragment>
       ))}
     </SanskritTypography>
   );
+}
+
+function ShlokaWords({ pada, showTranslation, hintText }: {
+  pada: ApiTypes.ShlokaPadaDto;
+  showTranslation: boolean;
+  hintText?: string;
+}) {
+  const words = groupWordUnits(pada.units);
+  const { leadingSeparator, visibleWords, remainingText } = hintText === undefined
+    ? { leadingSeparator: pada.leadingSeparator, visibleWords: words, remainingText: "" }
+    : visibleHintWords(pada.leadingSeparator, words, hintText);
+
+  return (
+    <>
+      {leadingSeparator}
+      {visibleWords.map(({ position, units, separator }) => (
+        <Fragment key={position}>
+          <span className="inline-block max-w-full align-top">
+            {units.map((unit) => {
+              const translation = showTranslation ? unit.translation?.trim() : undefined;
+              return (
+                <Fragment key={unit.position}>
+                  {translation ? (
+                    <TranslatedShlokaUnit writing={unit.writing} translation={translation} />
+                  ) : (
+                    <span className="inline-block max-w-full align-top">{unit.writing}</span>
+                  )}
+                  {unit.separator}
+                </Fragment>
+              );
+            })}
+          </span>
+          {separator}
+        </Fragment>
+      ))}
+      {remainingText}
+    </>
+  );
+}
+
+function visibleHintWords(
+  padaLeadingSeparator: string,
+  words: ReturnType<typeof groupWordUnits>,
+  hintText: string,
+) {
+  const leadingSeparator = padaLeadingSeparator.trimStart().slice(0, hintText.length);
+  let offset = leadingSeparator.length;
+  const visibleWords: typeof words = [];
+  for (const word of words) {
+    // A compound may carry multiple glosses, but its entire spelling must be visible.
+    const wordText = word.units.map((unit) => unit.writing + unit.separator).join("");
+    if (!hintText.startsWith(wordText, offset)) break;
+
+    const end = offset + wordText.length;
+    const separator = word.separator.slice(0, hintText.length - end);
+    visibleWords.push({ ...word, separator });
+    offset = end + separator.length;
+  }
+  return { leadingSeparator, visibleWords, remainingText: hintText.slice(offset) };
 }
 
 function TranslatedShlokaUnit({ writing, translation }: { writing: string; translation: string }) {
@@ -313,14 +362,15 @@ function ShlokaLines({ label, text, withReadingHeader }: {
   );
 }
 
-export function ShlokaRecall({
+function ShlokaRecall({
+  firstPada,
   lineCount,
   hint,
   prompt,
-}: {
-  lineCount: number;
-  hint?: { text: string; partial: boolean };
-  prompt?: string;
+  showTranslation,
+}: ShlokaRecallState & {
+  firstPada: ApiTypes.ShlokaPadaDto | undefined;
+  showTranslation: boolean;
 }) {
   const hiddenCount = hint ? lineCount - 1 : lineCount;
 
@@ -330,13 +380,17 @@ export function ShlokaRecall({
         <SanskritTypography
           aria-label={strings.shloka.canonicalText}
           as="div"
-          className="flex items-center gap-3"
+          className="flex items-baseline-last gap-3"
           style={hint.partial ? { ...contentTypography, maxWidth: maskWidth } : contentTypography}
           variant="p4"
         >
-          <span className="min-w-0 whitespace-pre-wrap">{hint.text}</span>
+          <span className="min-w-0 whitespace-pre-wrap">
+            {firstPada ? (
+              <ShlokaWords hintText={hint.text} pada={firstPada} showTranslation={showTranslation} />
+            ) : hint.text}
+          </span>
           {hint.partial ? (
-            <span className="min-w-6 flex-1 self-end">
+            <span className="min-w-6 flex-1 [&>svg]:inline-block [&>svg]:align-middle">
               <HiddenLine />
             </span>
           ) : null}

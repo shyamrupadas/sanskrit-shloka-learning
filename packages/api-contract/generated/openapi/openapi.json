@@ -2356,6 +2356,35 @@
           "completed"
         ]
       },
+      "SanskritShlokaLearning.DashboardReviewShlokaDto": {
+        "type": "object",
+        "required": [
+          "code",
+          "displayTitle",
+          "text",
+          "padaUnits"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "displayTitle": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "fullTranslation": {
+            "type": "string"
+          },
+          "padaUnits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanskritShlokaLearning.ShlokaPadaDto"
+            }
+          }
+        }
+      },
       "SanskritShlokaLearning.DashboardReviewShlokaListDto": {
         "type": "object",
         "required": [
@@ -2368,7 +2397,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SanskritShlokaLearning.DashboardShlokaDto"
+              "$ref": "#/components/schemas/SanskritShlokaLearning.DashboardReviewShlokaDto"
             }
           },
           "remainingCount": {

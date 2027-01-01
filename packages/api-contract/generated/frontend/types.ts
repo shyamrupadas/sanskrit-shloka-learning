@@ -157,8 +157,16 @@ export interface DashboardPrimaryActionDto {
 
 export type DashboardReviewListState = "empty" | "active" | "completed";
 
+export interface DashboardReviewShlokaDto {
+  code: string;
+  displayTitle: string;
+  text: string;
+  fullTranslation?: string;
+  padaUnits: ShlokaPadaDto[];
+}
+
 export interface DashboardReviewShlokaListDto {
-  items: DashboardShlokaDto[];
+  items: DashboardReviewShlokaDto[];
   remainingCount: number;
   hasReviewingShlokas: boolean;
   state: DashboardReviewListState;
