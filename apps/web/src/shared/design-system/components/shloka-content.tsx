@@ -182,21 +182,30 @@ function ShlokaPadas({ label, padas, showTranslation }: {
                     const translation = showTranslation ? unit.translation?.trim() : undefined;
                     return (
                       <Fragment key={unit.position}>
-                        <span className={translation
-                          ? "relative inline-block max-w-full align-top pb-[calc(var(--component-shloka-gloss-line-height)+var(--spacing)*0.25)]"
-                          : "inline-block max-w-full align-top"}>
-                          {unit.writing}
-                          {translation ? (
-                            <Typography
-                              as="span"
-                              className="absolute inset-x-0 bottom-0 truncate text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
-                              tone="muted"
-                              variant="p1"
-                            >
-                              {translation}
-                            </Typography>
-                          ) : null}
-                        </span>
+                        {translation ? (
+                          <Tooltip
+                            content={translation}
+                            trigger={(
+                              <button
+                                aria-label={unit.writing}
+                                className="relative inline-block max-w-full cursor-pointer select-text pb-[calc(var(--component-shloka-gloss-line-height)+var(--spacing)*0.25)] text-left align-top focus-visible:outline-2 focus-visible:outline-ring"
+                                type="button"
+                              >
+                                {unit.writing}
+                                <Typography
+                                  as="span"
+                                  className="absolute inset-x-0 bottom-0 truncate text-center select-none [--typography-body-line-height:var(--component-shloka-gloss-line-height)] [--typography-font-family:var(--font-family-sans-token)] [--typography-p1-size:var(--component-shloka-gloss-size)] [word-spacing:normal]"
+                                  tone="muted"
+                                  variant="p1"
+                                >
+                                  {translation}
+                                </Typography>
+                              </button>
+                            )}
+                          />
+                        ) : (
+                          <span className="inline-block max-w-full align-top">{unit.writing}</span>
+                        )}
                         {unit.separator}
                       </Fragment>
                     );
