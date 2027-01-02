@@ -24955,6 +24955,61 @@
                       ]
                     },
                     {
+                      "id": "t26A7",
+                      "type": "ref",
+                      "ref": "Z6R97e",
+                      "name": "Транслитерация",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "descendants": {
+                        "a94bw": {
+                          "name": "Название настройки",
+                          "content": "Транслитерация"
+                        },
+                        "qBgVX": {
+                          "name": "Переключатель ru / en",
+                          "width": 96
+                        },
+                        "JmqBG": {
+                          "name": "Сегмент ru · выбран"
+                        },
+                        "qlFtv": {
+                          "name": "Подпись ru",
+                          "content": "ru"
+                        },
+                        "D1xPw": {
+                          "name": "Сегмент en"
+                        },
+                        "r8jkh": {
+                          "name": "Подпись en",
+                          "content": "en",
+                          "fontWeight": "$typography-weight-medium"
+                        },
+                        "FJdpd": {
+                          "enabled": false,
+                          "width": 44,
+                          "height": 32
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fKnSM",
+                      "name": "Разделитель",
+                      "width": "fill_container",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "U6Bsjj",
+                          "name": "Линия",
+                          "width": "fill_container",
+                          "height": 1,
+                          "fill": "$color-border"
+                        }
+                      ]
+                    },
+                    {
                       "type": "frame",
                       "id": "k6Z1Qd",
                       "name": "Вход в админку",
@@ -25733,6 +25788,61 @@
                         {
                           "type": "rectangle",
                           "id": "tCoWX",
+                          "name": "Линия",
+                          "width": "fill_container",
+                          "height": 1,
+                          "fill": "$color-border"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "U4xuL",
+                      "type": "ref",
+                      "ref": "Z6R97e",
+                      "name": "Транслитерация",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "descendants": {
+                        "a94bw": {
+                          "name": "Название настройки",
+                          "content": "Транслитерация"
+                        },
+                        "qBgVX": {
+                          "name": "Переключатель ru / en",
+                          "width": 96
+                        },
+                        "JmqBG": {
+                          "name": "Сегмент ru · выбран"
+                        },
+                        "qlFtv": {
+                          "name": "Подпись ru",
+                          "content": "ru"
+                        },
+                        "D1xPw": {
+                          "name": "Сегмент en"
+                        },
+                        "r8jkh": {
+                          "name": "Подпись en",
+                          "content": "en",
+                          "fontWeight": "$typography-weight-medium"
+                        },
+                        "FJdpd": {
+                          "enabled": false,
+                          "width": 44,
+                          "height": 32
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fYBP3",
+                      "name": "Разделитель",
+                      "width": "fill_container",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "sAfwc",
                           "name": "Линия",
                           "width": "fill_container",
                           "height": 1,
