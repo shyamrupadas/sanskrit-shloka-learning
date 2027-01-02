@@ -6,6 +6,7 @@ import { transliterateToIast } from "./transliterate-to-iast";
 type Unit = ApiTypes.SaveShlokaUnitRequest;
 type UnitText = Pick<Unit, "separator" | "transliterationRu">;
 type PadaText = { leadingSeparator: string; units: UnitText[] };
+type WordPart = UnitText & { unitIndex: number | undefined };
 
 export interface PadaDraft {
   text: string;
@@ -17,6 +18,9 @@ export interface PadaDraft {
 const graphemes = new Intl.Segmenter();
 const wordCharacter = /(?!ʼ)[\p{L}\p{N}]/u;
 const singleHyphen = /^\p{Pd}$/u;
+const joinMarker = "~";
+const wordSpacing = /^[^\S\r\n\u2028\u2029]+$/u;
+const wordWithSpacing = /(\S+)(\s*)/gu;
 
 export function openPada(pada?: ApiTypes.AdminShlokaPadaDto): PadaDraft {
   const draft: PadaDraft = {
@@ -41,7 +45,7 @@ export function openPada(pada?: ApiTypes.AdminShlokaPadaDto): PadaDraft {
 
   draft.text = draft.leadingSeparator + draft.units.map((unit, index) => {
     const marker = index < draft.units.length - 1 && !/\s/u.test(unit.separator) ? "|" : "";
-    return unit.transliterationRu + unit.separator + marker;
+    return unit.transliterationRu.replace(/\s+/gu, (spacing) => spacing + joinMarker) + unit.separator + marker;
   }).join("");
   return draft;
 }
@@ -59,19 +63,17 @@ export function editPada(previous: PadaDraft, text: string): PadaDraft {
   const oldWords = groupUnitsByWord(previous.units);
   const newWords = groupUnitsByWord(parsed.units);
   const matches = matchSpellings(oldWords.map(wordSpelling), newWords.map(wordSpelling));
-  const units = newWords.flatMap((word, index) => {
+  const oldUnits = new Map<number, Unit>();
+  newWords.forEach((word, index) => {
     const oldIndex = matches[index];
-    const oldWord = oldIndex === undefined ? [] : oldWords[oldIndex]!;
-    const oldUnits = matchWordUnits(oldWord, word);
-    return word.map((unit, unitIndex) => {
-      const old = oldUnits[unitIndex];
-      return {
-        ...unit,
-        transliterationEn: old?.transliterationRu === unit.transliterationRu
-          ? old.transliterationEn
-          : transliterateToIast(unit.transliterationRu),
-        translationRu: old?.translationRu ?? "",
-      };
+    if (oldIndex === undefined) return;
+
+    const oldParts = matchWordParts(oldWords[oldIndex]!, word);
+    word.forEach((part, partIndex) => {
+      const oldUnitIndex = oldParts[partIndex]?.unitIndex;
+      if (part.unitIndex !== undefined && oldUnitIndex !== undefined) {
+        oldUnits.set(part.unitIndex, previous.units[oldUnitIndex]!);
+      }
     });
   });
 
@@ -79,23 +81,45 @@ export function editPada(previous: PadaDraft, text: string): PadaDraft {
     text,
     leadingSeparator: parsed.leadingSeparator,
     markupError: false,
-    units: units.map((unit, index) => ({ ...unit, position: index + 1 })),
+    units: parsed.units.map((unit, index) => {
+      const old = oldUnits.get(index);
+      return {
+        ...unit,
+        position: index + 1,
+        transliterationEn: old?.transliterationRu === unit.transliterationRu
+          ? old.transliterationEn
+          : transliterateToIast(unit.transliterationRu),
+        translationRu: old?.translationRu ?? "",
+      };
+    }),
   };
 }
 
 function parseMarkup(text: string): PadaText | undefined {
   const parsed: PadaText = { leadingSeparator: text.match(/^\s*/u)?.[0] ?? "", units: [] };
-  for (const match of text.matchAll(/(\S+)(\s*)/gu)) {
+  for (const match of text.matchAll(wordWithSpacing)) {
     const [, markedWord = "", spacing = ""] = match;
-    if (!markedWord.includes("|") && !wordCharacter.test(markedWord)) {
+    if (!/[|~]/u.test(markedWord) && !wordCharacter.test(markedWord)) {
       appendSeparator(parsed, markedWord + spacing);
       continue;
     }
-    const wordUnits = parseWord(markedWord, spacing);
-    if (!wordUnits) {
-      return undefined;
+
+    const joinPrevious = markedWord.startsWith(joinMarker);
+    const word = joinPrevious ? markedWord.slice(joinMarker.length) : markedWord;
+    if (word.includes(joinMarker)) return undefined;
+
+    const units = parseWord(word, spacing);
+    if (!units) return undefined;
+
+    if (joinPrevious) {
+      const previous = parsed.units.at(-1);
+      if (!previous || !wordSpacing.test(previous.separator)) return undefined;
+
+      const first = units.shift()!;
+      previous.transliterationRu += previous.separator + first.transliterationRu;
+      previous.separator = first.separator;
     }
-    parsed.units.push(...wordUnits);
+    parsed.units.push(...units);
   }
   return parsed;
 }
@@ -147,14 +171,19 @@ function parseWord(markedWord: string, spacing: string): UnitText[] | undefined 
   return units;
 }
 
-function groupUnitsByWord<T extends UnitText>(units: T[]): T[][] {
-  const words: T[][] = [];
-  let word: T[] = [];
-  for (const unit of units) {
-    word.push(unit);
-    if (/\s/u.test(unit.separator)) {
-      words.push(word);
-      word = [];
+function groupUnitsByWord(units: UnitText[]): WordPart[][] {
+  const words: WordPart[][] = [];
+  let word: WordPart[] = [];
+  for (const [unitIndex, unit] of units.entries()) {
+    // Align by words even when the translation boundaries change.
+    for (const match of unit.transliterationRu.matchAll(wordWithSpacing)) {
+      const [, transliterationRu = "", spacing = ""] = match;
+      const separator = spacing || unit.separator;
+      word.push({ transliterationRu, separator, unitIndex: match.index === 0 ? unitIndex : undefined });
+      if (/\s/u.test(separator)) {
+        words.push(word);
+        word = [];
+      }
     }
   }
   if (word.length > 0) {
@@ -169,7 +198,7 @@ function wordSpelling(word: UnitText[]): string {
   ).join("");
 }
 
-function matchWordUnits(oldWord: Unit[], newWord: UnitText[]): (Unit | undefined)[] {
+function matchWordParts(oldWord: WordPart[], newWord: WordPart[]): (WordPart | undefined)[] {
   if (wordSpelling(oldWord) !== wordSpelling(newWord)) {
     return matchSpellings(
       oldWord.map((unit) => unit.transliterationRu),
@@ -178,15 +207,15 @@ function matchWordUnits(oldWord: Unit[], newWord: UnitText[]): (Unit | undefined
   }
 
   // For a split or merge, only the part starting at the old unit's boundary inherits its values.
-  const unitsByStart = new Map<number, Unit>();
+  const partsByStart = new Map<number, WordPart>();
   let offset = 0;
   for (const unit of oldWord) {
-    unitsByStart.set(offset, unit);
+    partsByStart.set(offset, unit);
     offset += unit.transliterationRu.length + unit.separator.length;
   }
   offset = 0;
   return newWord.map((unit) => {
-    const old = unitsByStart.get(offset);
+    const old = partsByStart.get(offset);
     offset += unit.transliterationRu.length + unit.separator.length;
     return old;
   });

@@ -6,6 +6,7 @@ import {
   buildPadaUnitsFromPadas,
   derivePadasFromUnits,
   parsePadaText,
+  parseSavedPadaUnits,
 } from "./shloka-units.js";
 
 describe("transliterateToIast", () => {
@@ -37,6 +38,44 @@ describe("transliterateToIast", () => {
 });
 
 describe("shloka units", () => {
+  test("saves a multiword translation as one unit and reconstructs both plain spellings", () => {
+    const request = ["", " ", " ", ""].map((separator, index) => ({
+      position: index + 1,
+      leadingSeparator: "",
+      units: [{
+        position: 1,
+        separator,
+        transliterationRu: "ча ива",
+        transliterationEn: "ca iva",
+        translationRu: "и словно",
+      }],
+    }));
+
+    const padas = parseSavedPadaUnits(request);
+    assert.ok(padas);
+    assert.deepEqual(padas[0]?.units, [{
+      position: 1,
+      separator: "",
+      spellingRu: "ча ива",
+      spellingEn: "ca iva",
+      translationRu: "и словно",
+    }]);
+    assert.deepEqual(derivePadasFromUnits(padas), ["ча ива", "ча ива ", "ча ива ", "ча ива"]);
+    assert.deepEqual(derivePadasFromUnits(padas, "en"), ["ca iva", "ca iva ", "ca iva ", "ca iva"]);
+
+    for (const invalid of [
+      { transliterationRu: "ча~ива" },
+      { transliterationEn: "ca~iva" },
+      { transliterationRu: "ча\nива" },
+      { separator: " ~ " },
+    ]) {
+      assert.equal(parseSavedPadaUnits(request.map((pada) => ({
+        ...pada,
+        units: pada.units.map((unit) => ({ ...unit, ...invalid })),
+      }))), undefined);
+    }
+  });
+
   test("splits legacy padas by whitespace only and preserves exact separators", () => {
     const parsed = parsePadaText("  сарва-лока\tмахеш́варам  \n ча 'ива  ");
 

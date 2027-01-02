@@ -91,7 +91,7 @@ export function parseSavedPadaUnits(value: unknown): ShlokaPadaRecord[] | undefi
         unit?.position !== unitIndex + 1 ||
         !isSeparator(unit.separator) ||
         !isWriting(unit.transliterationRu) ||
-        !/(?!ʼ)[\p{L}\p{N}]/u.test(unit.transliterationRu) ||
+        !unit.transliterationRu.split(/\s+/u).every((word: string) => /(?!ʼ)[\p{L}\p{N}]/u.test(word)) ||
         !isWriting(unit.transliterationEn) ||
         typeof unit.translationRu !== "string" ||
         !unit.translationRu.trim() ||
@@ -128,11 +128,11 @@ export function parseSavedPadaUnits(value: unknown): ShlokaPadaRecord[] | undefi
 }
 
 function isSeparator(value: unknown): value is string {
-  return typeof value === "string" && !value.includes("|") && separatorPattern.test(value);
+  return typeof value === "string" && !/[|~]/u.test(value) && separatorPattern.test(value);
 }
 
 function isWriting(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && !/[\s|\0]/u.test(value);
+  return typeof value === "string" && /^[^\s|~\0]+(?:[^\S\r\n\u2028\u2029]+[^\s|~\0]+)*$/u.test(value);
 }
 
 function hasGraphemeBoundary(left: string, separator: string, right: string): boolean {

@@ -19,12 +19,41 @@ describe("editing pada markup", () => {
     expect(openPada({ position: 1, ...parsed }).text).toBe(text.replace("|-", "-|"));
   });
 
-  it.each(["|сарва", "сарва|", "сарва||лока", "сарва|-|лока", "сарва | лока", "ш|́анти", "сарва|ʼ"])(
+  it.each([
+    "|сарва", "сарва|", "сарва||лока", "сарва|-|лока", "сарва | лока", "ш|́анти", "сарва|ʼ",
+    "~сарва", "сарва~лока", "сарва ~~лока", "сарва ~ лока", "сарва ~।", "сарва|~лока",
+  ])(
     "rejects invalid markup %s",
     (text) => {
       expect(editPada(openPada(), text).markupError).toBeTruthy();
     },
   );
+
+  it("combines adjacent words, preserves surrounding splits, and restores the markup when reopened", () => {
+    const original = fillPada("сарва-|лока  ча|ива");
+    const joined = editPada(original, "сарва-|лока  ~ча|ива");
+
+    expect(joined.units.map(({ transliterationRu, separator }) => [transliterationRu, separator])).toEqual([
+      ["сарва", "-"],
+      ["лока  ча", ""],
+      ["ива", ""],
+    ]);
+    expect(values(joined)).toEqual([
+      ["manual-1", "Значение 1"],
+      ["loka  ca", "Значение 2"],
+      ["manual-4", "Значение 4"],
+    ]);
+
+    const reopened = openPada({ position: 1, ...joined });
+    expect(reopened.text).toBe("сарва-|лока  ~ча|ива");
+    expect(reopened.units).toEqual(joined.units);
+    expect(values(editPada(reopened, original.text))).toEqual([
+      ["manual-1", "Значение 1"],
+      ["loka", "Значение 2"],
+      ["ca", ""],
+      ["manual-4", "Значение 4"],
+    ]);
+  });
 
   it("preserves manual spellings and translations around insertions, corrections, splits and merges", () => {
     const original = fillPada("сарва-лока-|махеш́варам ча|ива");
