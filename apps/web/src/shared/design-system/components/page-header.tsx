@@ -42,7 +42,7 @@ export function PageHeader({
     <header className="grid h-[var(--component-page-header-height)] grid-cols-[auto_minmax(0,1fr)_auto] items-center">
       <Button
         aria-label={backAction.label}
-        className="size-[var(--component-page-header-action-size)] rounded-full"
+        className="size-[var(--component-page-header-action-size)] rounded-full text-foreground"
         onClick={backAction.onClick}
         size="icon-lg"
         type="button"

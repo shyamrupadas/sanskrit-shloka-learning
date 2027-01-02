@@ -33,8 +33,8 @@ export function ShlokaAction({
   return (
     <Button
       className={cn(
-        "h-13 w-full rounded-xl text-[length:var(--button-font-size)] font-medium",
-        variant ? "text-primary" : "border-none",
+        "h-13 w-full rounded-xl text-[length:var(--button-font-size)]",
+        !variant && "border-none",
       )}
       type="button"
       variant={variant}

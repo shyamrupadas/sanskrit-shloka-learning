@@ -683,7 +683,7 @@ function CompletedLearning({
             onClick={() => {
               void navigateToReturnTo(navigate, returnTo);
             }}
-            variant="outline"
+            variant={nextShloka ? "outline" : "ghost"}
           >
             {strings.learnShloka.finish}
           </ShlokaAction>

@@ -430,7 +430,7 @@ function CompletedReview({
             onClick={() => {
               void navigate({ replace: true, to: routePaths.dashboard });
             }}
-            variant="outline"
+            variant="ghost"
           >
             {strings.reviewShloka.finish}
           </ShlokaAction>

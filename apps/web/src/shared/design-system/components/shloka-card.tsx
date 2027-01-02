@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 
 import {
   routePaths,
@@ -105,7 +105,7 @@ export function ShlokaCard({
       <div
         className={
           expandable
-            ? `flex min-w-0 items-center gap-2.5 py-2 ${status ? "min-h-17" : "min-h-12"}`
+            ? `flex min-w-0 items-center gap-2.5 ${status ? "min-h-17" : "min-h-12"}`
             : "flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-row-padding)]"
         }
       >
@@ -130,7 +130,7 @@ export function ShlokaCard({
             />
           </button>
         ) : null}
-        <div className="min-w-0 flex-1">
+        <div className={expandable ? "min-w-0 flex-1 py-2" : "min-w-0 flex-1"}>
           <Link
             aria-label={title}
             className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -159,7 +159,7 @@ export function ShlokaCard({
         {showHeaderActions ? (
           <ShlokaCardActionList
             actions={headerActions}
-            forceLinkStyle={expandable && !expanded}
+            collapsed={expandable && !expanded}
           />
         ) : null}
         {!expandable ? (
@@ -207,97 +207,65 @@ export function ShlokaCard({
 
 function ShlokaCardActionList({
   actions,
-  forceLinkStyle = false,
+  collapsed = false,
 }: {
   actions: readonly ShlokaCardAction[];
-  forceLinkStyle?: boolean;
+  collapsed?: boolean;
 }) {
-  return (
-    <>
-      {actions.map((action) => {
-        const variant =
-          forceLinkStyle && action.variant !== "secondary-link"
-            ? "link"
-            : action.variant;
+  return actions.map((action) => {
+    const buttonProps = actionButtonProps(action.variant, collapsed);
 
-        if (variant === "primary") {
-          const className =
-            "h-[var(--component-study-button-height)] min-w-[var(--component-study-button-min-width)] rounded-xl px-4 text-[length:var(--button-font-size)] font-semibold";
+    if (action.to) {
+      const searchProps = action.search ? { search: action.search } : {};
 
-          if (action.to) {
-            const searchProps = action.search ? { search: action.search } : {};
-
-            return (
-              <Button asChild className={className} key={action.label}>
-                <Link
-                  params={action.params}
-                  {...searchProps}
-                  to={action.to}
-                >
-                  {action.label}
-                </Link>
-              </Button>
-            );
-          }
-
-          return (
-            <Button
-              className={className}
-              disabled={action.disabled}
-              key={action.label}
-              onClick={action.onClick}
-              type="button"
-            >
-              {action.label}
-            </Button>
-          );
-        }
-
-        const className = actionClassName(variant);
-
-        if (action.to) {
-          const searchProps = action.search ? { search: action.search } : {};
-
-          return (
-            <Link
-              className={className}
-              key={action.label}
-              params={action.params}
-              {...searchProps}
-              to={action.to}
-            >
-              {action.label}
-            </Link>
-          );
-        }
-
-        return (
-          <button
-            className={`${className} outline-none disabled:pointer-events-none disabled:opacity-60`}
-            disabled={action.disabled}
-            key={action.label}
-            onClick={action.onClick}
-            type="button"
-          >
+      return (
+        <Button asChild key={action.label} {...buttonProps}>
+          <Link params={action.params} {...searchProps} to={action.to}>
             {action.label}
-          </button>
-        );
-      })}
-    </>
-  );
+          </Link>
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        disabled={action.disabled}
+        key={action.label}
+        onClick={action.onClick}
+        type="button"
+        {...buttonProps}
+      >
+        {action.label}
+      </Button>
+    );
+  });
 }
 
-function actionClassName(
-  variant: Exclude<ShlokaCardActionVariant, "primary"> | undefined,
-): string {
-  if (variant === "link" || variant === "secondary-link") {
-    const color =
-      variant === "secondary-link"
-        ? "font-medium text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]"
-        : "font-semibold text-primary hover:opacity-80";
-
-    return `inline-flex items-center rounded-md py-1 text-[length:var(--button-font-size)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${color}`;
+function actionButtonProps(
+  variant: ShlokaCardActionVariant | undefined,
+  collapsed: boolean,
+): Pick<ComponentProps<typeof Button>, "className" | "variant" | "weight"> {
+  if (variant === "secondary-link") {
+    return { variant: "ghost", className: "px-0 text-muted-foreground" };
   }
 
-  return "h-11 rounded-md px-4 text-[length:var(--button-font-size)] font-semibold";
+  if (collapsed || variant === "link") {
+    return {
+      variant: "ghost",
+      weight: collapsed ? "normal" : "medium",
+      className: "px-0",
+    };
+  }
+
+  if (variant === "primary") {
+    return {
+      className:
+        "h-[var(--component-study-button-height)] min-w-[var(--component-study-button-min-width)] rounded-xl text-[length:var(--button-font-size)]",
+    };
+  }
+
+  return {
+    variant: "ghost",
+    className: "rounded-md px-4 text-foreground",
+  };
 }

@@ -4478,10 +4478,11 @@
                     {
                       "type": "frame",
                       "id": "JLBhI",
-                      "name": "Button / Ghost",
+                      "name": "Core / Button / Ghost",
                       "height": 44,
                       "fill": "$color-transparent",
                       "cornerRadius": "$button-radius",
+                      "reusable": true,
                       "gap": 8,
                       "padding": [
                         0,
@@ -4491,29 +4492,14 @@
                       "alignItems": "center",
                       "children": [
                         {
-                          "id": "MF1ou",
-                          "type": "ref",
-                          "ref": "JUTuI",
-                          "name": "Icon Instance / Arrow Left",
-                          "width": 18,
-                          "height": 18,
-                          "descendants": {
-                            "kwDB5": {
-                              "width": 18,
-                              "height": 18,
-                              "fill": "$color-text-primary"
-                            }
-                          }
-                        },
-                        {
                           "type": "text",
                           "id": "W7FdWz",
                           "name": "Button Label",
-                          "fill": "$color-text-primary",
+                          "fill": "$color-brand",
                           "fontFamily": "$font-sans",
                           "fontSize": "$button-font-md",
                           "fontWeight": "$typography-weight-medium",
-                          "content": "Назад"
+                          "content": "Выбрать другую"
                         }
                       ]
                     },
@@ -4844,50 +4830,28 @@
                           "textGrowth": "fixed-width"
                         },
                         {
-                          "type": "frame",
                           "id": "bttlT",
-                          "name": "Button Example / Secondary",
-                          "width": 160,
+                          "type": "ref",
+                          "ref": "B9n47J",
+                          "name": "Secondary",
                           "height": 44,
-                          "stroke": "$color-border",
-                          "strokeWidth": 1,
-                          "strokeAlignment": "inner",
-                          "fill": "$color-surface-elevated",
+                          "width": 160,
                           "cornerRadius": "$button-radius",
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            14
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "id": "j5eGl",
-                              "type": "ref",
-                              "ref": "T0Ail",
-                              "name": "Icon Instance / Plus",
-                              "width": 18,
-                              "height": 18,
-                              "descendants": {
-                                "aJi23": {
-                                  "width": 18,
-                                  "height": 18,
-                                  "fill": "$color-brand"
-                                }
-                              }
+                          "descendants": {
+                            "nALai": {
+                              "enabled": true
                             },
-                            {
-                              "type": "text",
-                              "id": "jbhlv",
-                              "name": "Secondary Button Label",
+                            "nALai/aJi23": {
+                              "fill": "$color-brand"
+                            },
+                            "VZsCN": {
+                              "content": "Добавить",
+                              "enabled": true,
                               "fill": "$color-brand",
-                              "fontFamily": "$font-sans",
-                              "fontSize": "$button-font-md",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Добавить"
+                              "fontSize": "$button-font-md"
                             }
-                          ]
+                          }
                         },
                         {
                           "type": "text",
@@ -4898,7 +4862,7 @@
                           "fontFamily": "$font-sans",
                           "fontSize": 13,
                           "fontWeight": "normal",
-                          "content": "основной паттерн",
+                          "content": "Действие с рамкой",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -4928,46 +4892,19 @@
                           "textGrowth": "fixed-width"
                         },
                         {
-                          "type": "frame",
                           "id": "Ye5je",
-                          "name": "Button Example / Ghost",
-                          "height": 44,
-                          "fill": "$color-transparent",
-                          "cornerRadius": "$button-radius",
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            14
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "id": "B0XoEq",
-                              "type": "ref",
-                              "ref": "JUTuI",
-                              "name": "Icon Instance / Arrow Left",
-                              "width": 18,
-                              "height": 18,
-                              "descendants": {
-                                "kwDB5": {
-                                  "width": 18,
-                                  "height": 18,
-                                  "fill": "$color-text-primary"
-                                }
-                              }
-                            },
-                            {
-                              "type": "text",
-                              "id": "RFZDt",
-                              "name": "Button Label",
-                              "fill": "$color-text-primary",
-                              "fontFamily": "$font-sans",
+                          "type": "ref",
+                          "ref": "JLBhI",
+                          "name": "Ghost / Medium",
+                          "descendants": {
+                            "W7FdWz": {
+                              "content": "Выбрать другую",
+                              "enabled": true,
+                              "fill": "$color-brand",
                               "fontSize": "$button-font-md",
-                              "fontWeight": "$typography-weight-medium",
-                              "content": "Назад"
+                              "fontWeight": "$typography-weight-medium"
                             }
-                          ]
+                          }
                         },
                         {
                           "type": "text",
@@ -4978,7 +4915,140 @@
                           "fontFamily": "$font-sans",
                           "fontSize": 13,
                           "fontWeight": "normal",
-                          "content": "навигация и тихие действия",
+                          "content": "Дополнительное действие без рамки",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lL1Qr",
+                      "name": "Button Row / Ghost / Regular",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yvort",
+                          "name": "Variant",
+                          "width": 110,
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "$typography-weight-medium",
+                          "content": "Ghost / Regular",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "frwdR",
+                          "type": "ref",
+                          "ref": "JLBhI",
+                          "name": "Ghost / Regular",
+                          "padding": 0,
+                          "descendants": {
+                            "W7FdWz": {
+                              "content": "Повторить",
+                              "enabled": true,
+                              "fill": "$color-brand",
+                              "fontSize": "$button-font-md",
+                              "fontWeight": "$typography-weight-normal"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "tjtOC",
+                          "name": "Usage",
+                          "width": "fill_container",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Действия в свёрнутых строках библиотеки",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y378B1",
+                      "name": "Button Row / Hover",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v1lla",
+                          "name": "Variant",
+                          "width": 110,
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "$typography-weight-medium",
+                          "content": "Hover",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "k4diIg",
+                          "type": "ref",
+                          "ref": "B9n47J",
+                          "name": "Secondary / Hover",
+                          "height": 44,
+                          "width": 160,
+                          "cornerRadius": "$button-radius",
+                          "fill": "$color-surface-muted",
+                          "descendants": {
+                            "nALai": {
+                              "enabled": true
+                            },
+                            "nALai/aJi23": {
+                              "fill": "$color-brand"
+                            },
+                            "VZsCN": {
+                              "content": "Добавить",
+                              "enabled": true,
+                              "fill": "$color-brand",
+                              "fontWeight": "$typography-weight-medium",
+                              "fontSize": "$button-font-md"
+                            }
+                          }
+                        },
+                        {
+                          "id": "fA3qS",
+                          "type": "ref",
+                          "ref": "JLBhI",
+                          "name": "Ghost / Hover",
+                          "fill": "$color-surface-muted",
+                          "descendants": {
+                            "W7FdWz": {
+                              "content": "Выбрать другую",
+                              "enabled": true,
+                              "fill": "$color-brand",
+                              "fontSize": "$button-font-md",
+                              "fontWeight": "$typography-weight-medium"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "w5O1YR",
+                          "name": "Usage",
+                          "width": "fill_container",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "При наведении меняется только фон",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -9209,14 +9279,20 @@
                           ]
                         },
                         {
-                          "type": "text",
                           "id": "kCBjk",
-                          "name": "Action",
-                          "fill": "$color-brand",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 16,
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "Повторить"
+                          "type": "ref",
+                          "ref": "JLBhI",
+                          "name": "Action / Ghost Regular",
+                          "padding": 0,
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "fill": "$color-brand",
+                              "fontSize": "$button-font-md",
+                              "fontWeight": "$typography-weight-normal",
+                              "content": "Повторить"
+                            }
+                          }
                         }
                       ]
                     },
@@ -9313,14 +9389,20 @@
                           ]
                         },
                         {
-                          "type": "text",
                           "id": "QmRfX",
-                          "name": "Action",
-                          "fill": "$color-brand",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 16,
-                          "fontWeight": "$typography-weight-medium",
-                          "content": "Повторить"
+                          "type": "ref",
+                          "ref": "JLBhI",
+                          "name": "Action / Ghost Regular",
+                          "padding": 0,
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "fill": "$color-brand",
+                              "fontSize": "$button-font-md",
+                              "fontWeight": "$typography-weight-normal",
+                              "content": "Повторить"
+                            }
+                          }
                         }
                       ]
                     },
@@ -11544,7 +11626,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 1.1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -11559,7 +11645,11 @@
                         "A0o6g": {
                           "content": "Иша-упанишада 1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -11574,7 +11664,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 2.13"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         },
                         "jxMhY": {
@@ -11841,7 +11935,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.7"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -11856,7 +11954,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.8"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         },
                         "jxMhY": {
@@ -12175,7 +12277,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -12193,7 +12299,11 @@
                         "zbsuJ": {
                           "content": "Буду учить"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -12208,7 +12318,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 2.13"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Буду учить"
                         }
                       }
@@ -12226,7 +12340,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -12241,7 +12359,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.8"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Буду учить"
                         },
                         "jxMhY": {
@@ -13470,30 +13592,22 @@
                   }
                 },
                 {
-                  "type": "frame",
                   "id": "K2Ljam",
+                  "type": "ref",
+                  "ref": "JLBhI",
                   "name": "Выбрать другую",
                   "width": "fill_container",
                   "height": 52,
                   "cornerRadius": "$radius-lg",
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "NeVDW",
-                      "name": "Выбор другой шлоки",
-                      "width": "fill_container",
-                      "fill": "$color-brand",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-p3-size",
-                      "fontWeight": "$typography-weight-medium",
-                      "lineHeight": 1.25,
-                      "textAlign": "center",
+                  "descendants": {
+                    "W7FdWz": {
+                      "enabled": true,
                       "content": "Выбрать другую",
-                      "textGrowth": "fixed-width"
+                      "fontSize": "$button-font-lg",
+                      "fontWeight": "$typography-weight-medium",
+                      "fill": "$color-brand"
                     }
-                  ]
+                  }
                 },
                 {
                   "id": "nnYcD",
@@ -18580,25 +18694,22 @@
                           }
                         },
                         {
-                          "type": "frame",
                           "id": "k3Qbvc",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "pyz9v",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -19112,25 +19223,22 @@
                           }
                         },
                         {
-                          "type": "frame",
                           "id": "SaPIN",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "YjwJv",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -21136,19 +21244,16 @@
                 {
                   "id": "NrGQt",
                   "type": "ref",
-                  "ref": "B9n47J",
+                  "ref": "JLBhI",
                   "name": "Закончить",
                   "width": "fill_container",
                   "height": 52,
                   "cornerRadius": "$radius-lg",
                   "descendants": {
-                    "nALai": {
-                      "enabled": false
-                    },
-                    "VZsCN": {
-                      "content": "Закончить",
+                    "W7FdWz": {
                       "enabled": true,
-                      "fontSize": "$typography-p3-size",
+                      "content": "Закончить",
+                      "fontSize": "$button-font-lg",
                       "fontWeight": "$typography-weight-medium",
                       "fill": "$color-brand"
                     }
@@ -22548,25 +22653,22 @@
                       "gap": 9,
                       "children": [
                         {
-                          "type": "frame",
                           "id": "ZjmRp",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "FpEfO",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -23060,25 +23162,22 @@
                           }
                         },
                         {
-                          "type": "frame",
                           "id": "dItM1",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "PBFwS",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -23557,25 +23656,22 @@
                       "gap": 9,
                       "children": [
                         {
-                          "type": "frame",
                           "id": "KLibr",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "Mmsvn",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -24100,25 +24196,22 @@
                           }
                         },
                         {
-                          "type": "frame",
                           "id": "YcjhN",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "V3t6I",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -24925,25 +25018,22 @@
                           }
                         },
                         {
-                          "type": "frame",
                           "id": "Txw2X",
+                          "type": "ref",
+                          "ref": "JLBhI",
                           "name": "All Tips Action",
                           "width": "fill_container",
                           "height": 40,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "Ko46m",
-                              "name": "All Tips Label",
-                              "fill": "$color-brand",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 14,
+                          "cornerRadius": "$button-radius",
+                          "descendants": {
+                            "W7FdWz": {
+                              "enabled": true,
+                              "content": "Все советы",
+                              "fontSize": "$button-font-sm",
                               "fontWeight": "$typography-weight-medium",
-                              "content": "Все советы"
+                              "fill": "$color-brand"
                             }
-                          ]
+                          }
                         }
                       ]
                     }
@@ -39447,19 +39537,16 @@
                 {
                   "id": "BnyMt",
                   "type": "ref",
-                  "ref": "B9n47J",
+                  "ref": "JLBhI",
                   "name": "Закончить",
                   "width": "fill_container",
                   "height": 52,
                   "cornerRadius": "$radius-lg",
                   "descendants": {
-                    "nALai": {
-                      "enabled": false
-                    },
-                    "VZsCN": {
-                      "content": "Закончить",
+                    "W7FdWz": {
                       "enabled": true,
-                      "fontSize": "$typography-p3-size",
+                      "content": "Закончить",
+                      "fontSize": "$button-font-lg",
                       "fontWeight": "$typography-weight-medium",
                       "fill": "$color-brand"
                     }
@@ -41481,7 +41568,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 1.1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Буду учить"
                         }
                       }
@@ -41496,7 +41587,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 1.2"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Буду учить"
                         }
                       }
@@ -41511,7 +41606,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.7"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Буду учить"
                         },
                         "jxMhY": {
@@ -46994,7 +47093,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 1.1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -47009,7 +47112,11 @@
                         "A0o6g": {
                           "content": "Иша-упанишада 1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -47024,7 +47131,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 2.13"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         },
                         "jxMhY": {
@@ -47294,7 +47405,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.7"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -47309,7 +47424,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.8"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         },
                         "jxMhY": {
@@ -47631,7 +47750,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -47649,7 +47772,11 @@
                         "zbsuJ": {
                           "content": "Буду учить"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -47668,7 +47795,11 @@
                           "content": "Не начата",
                           "enabled": false
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -47686,7 +47817,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -47705,7 +47840,11 @@
                           "content": "Не начата",
                           "enabled": false
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         },
                         "J1x1pN": {
@@ -49034,7 +49173,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 1.1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -49049,7 +49192,11 @@
                         "A0o6g": {
                           "content": "Иша-упанишада 1"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -49064,7 +49211,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 2.13"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         },
                         "jxMhY": {
@@ -49334,7 +49485,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.7"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -49349,7 +49504,11 @@
                         "A0o6g": {
                           "content": "Бхагавад-гита 4.8"
                         },
-                        "kCBjk": {
+                        "kCBjk/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         },
                         "jxMhY": {
@@ -49671,7 +49830,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -49689,7 +49852,11 @@
                         "zbsuJ": {
                           "content": "Буду учить"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -49708,7 +49875,11 @@
                           "content": "Не начата",
                           "enabled": false
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         }
                       }
@@ -49726,7 +49897,11 @@
                         "zbsuJ": {
                           "content": "Повторяю"
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Повторить"
                         }
                       }
@@ -49745,7 +49920,11 @@
                           "content": "Не начата",
                           "enabled": false
                         },
-                        "QmRfX": {
+                        "QmRfX/W7FdWz": {
+                          "enabled": true,
+                          "fill": "$color-brand",
+                          "fontSize": "$button-font-md",
+                          "fontWeight": "$typography-weight-normal",
                           "content": "Учить"
                         },
                         "J1x1pN": {

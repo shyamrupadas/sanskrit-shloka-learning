@@ -132,28 +132,31 @@ export function LearnShlokaAdviceDialog({
         <div className="mt-4 space-y-[9px]">
           {tip || failed ? (
             <Button
-            className={`h-[52px] w-full text-[16px] font-semibold ${failed ? "" : "text-primary"} disabled:bg-[var(--disabled-background)] disabled:text-[var(--disabled-foreground)] disabled:opacity-70`}
-            disabled={!failed && !hasAnotherTip}
-            onClick={() => {
-              if (failed) { void loadTips(); return; }
-              if (hasAnotherTip) {
-                const next = { ...attempt, tipIndex: tipIndex + 1 };
-                writeLearnShlokaAdviceAttempt(next);
-                setAttempt(next);
-              }
-            }}
-            type="button"
-            variant={failed ? "default" : "outline"}
-          >
-            {failed ? strings.learning.retry : hasAnotherTip
-              ? strings.learnShloka.adviceNext
-              : strings.learnShloka.adviceExhausted}
+              className="h-13 w-full rounded-xl text-[15px] disabled:bg-[var(--disabled-background)] disabled:text-[var(--disabled-foreground)] disabled:opacity-100"
+              disabled={!failed && !hasAnotherTip}
+              onClick={() => {
+                if (failed) {
+                  void loadTips();
+                  return;
+                }
+                if (hasAnotherTip) {
+                  const next = { ...attempt, tipIndex: tipIndex + 1 };
+                  writeLearnShlokaAdviceAttempt(next);
+                  setAttempt(next);
+                }
+              }}
+              type="button"
+              variant={failed ? "default" : "outline"}
+            >
+              {failed ? strings.learning.retry : hasAnotherTip
+                ? strings.learnShloka.adviceNext
+                : strings.learnShloka.adviceExhausted}
             </Button>
           ) : null}
           <Button
             asChild
-            className="h-11 w-full text-[18px] font-medium text-primary"
-            variant="link"
+            className="h-10 w-full text-[length:var(--button-font-sm)]"
+            variant="ghost"
           >
             <Link to={routePaths.learning}>
               {strings.learnShloka.allAdvice}
