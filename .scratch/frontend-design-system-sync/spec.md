@@ -152,7 +152,7 @@ Accepted: 2026-07-12
 ## Further Notes
 
 - pen.dev references для этого spec: `01 Foundations` (`otJrw`), `02 Core Components` (`R1N0L6`), `03 Product Components` (`lgFfS`), `Product / Bottom Navigation` (`S7Pta`), `Product / Shloka Card` (`Vzs9b`), `Product / Empty State` (`RPtlw`), `Product / Tabs / Library` (`T8Ktz7`), `Product / Review Pack / Active` (`MTM4W`), `Product / Review Pack / Completed` (`zE99y`), `Product / Want To Learn Block` (`OPAt8`), `Product / Streak Indicator` (`e16iU`), `Product / Layout / Back Header` (`haku8`), `Product / Layout / Main With Bottom Navigation` (`Uwe4t`).
-- Раскрытые состояния пачки повторения и списка заучивания приняты как `UIE-003` в `docs/design/pen-ui-contract-exceptions.md`; специфичные пустые состояния используют общий `Product / Empty State` и больше не являются collision.
+- Пустые состояния библиотеки используют общий `Product / Empty State`.
 - Новые нерешенные коллизии фиксируются в соответствующих specs/tickets, а не в глобальной карте.
 - Детальная нарезка слоев на implementation tickets должна быть сделана отдельным шагом.
 - Новые DB migrations не требуются.

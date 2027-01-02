@@ -40,4 +40,3 @@ Accepted: 2026-08-08
 
 - Saved pen.dev references проверены для `Vzs9b`, `RPtlw`, `epjBK`, `rgPsh`, `haku8` и `HTlzD`.
 - Ручной visual review typography, colors, layout, states и overflow подтверждён владельцем продукта 2026-08-08.
-- Новые UI-contract exceptions не вводились; существующие `UIE-001` и `UIE-005` остаются вне типографического scope этого тикета.

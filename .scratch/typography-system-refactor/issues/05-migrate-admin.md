@@ -43,5 +43,4 @@ Accepted: 2026-08-10
 - Route-level Vitest/RTL проверяет пользовательское поведение и семантические уровни admin-заголовков; приватная композиция Typography не закреплена.
 - Прошли `pnpm lint`, web `typecheck`, 153 unit/integration tests, production `build` и 8 Playwright e2e tests на `390x844` и `360x800`.
 - Standards и Spec code review завершены без замечаний.
-- Новые UI-contract exceptions не вводились; отдельного исключения для admin back header в реестре не было. `UIE-006` по обязательным полям admin-форм остаётся актуальным.
 - Backend, API-контракт, данные и схема БД не менялись. Новые DB migrations не требуются.

@@ -10,7 +10,7 @@ Accepted: 2026-07-11
 - [x] Экраны регистрации и входа используют pen.dev-синхронизированную тему, поля и кнопки без изменения auth behavior.
 - [x] Dashboard states используют project components для review pack, want-to-learn block, streak indicator, empty state и shloka card там, где они применимы.
 - [x] Library tabs, search state, shloka cards, empty states и страница шлоки используют project components или явно зафиксированное UI-contract решение.
-- [x] Известные collision по `Показать еще N`, `Показать все` и специфичным пустым состояниям вкладок имеют принятое решение или явно исключены из этого baseline-среза.
+- [x] Пустые состояния вкладок используют общий `Product / Empty State`.
 - [x] Длинные названия и текст шлок не ломают mobile layout.
 - [x] Dashboard остается спокойным по визуальной плотности и не усиливает давление количеством повторений сверх pen.dev-паттерна.
 - [x] Route-level tests покрывают пользовательские состояния auth, dashboard и library без проверки приватной композиции project components.
@@ -50,15 +50,8 @@ Accepted: 2026-07-11
   фактически выбранной вкладке. Экранные инстансы `Библиотека — повторяю`
   (`fLWms`), `Библиотека — буду учить` (`g0MoYL`), `Библиотека — все`
   (`tCzug`) и `Библиотека — нет результатов` (`LeWUO`) обновлены в pen.dev.
-- Решение пользователя от 2026-07-11: для сохранения существующего library
-  behavior разрешены компактные опциональные статус и действие в code
-  component `ShlokaCard`; перевод в library card не отображается, а текст
-  ограничен первой строкой с ellipsis по контракту `Product / Shloka Card`
-  (`Vzs9b` на текущей версии pen.dev).
-- Последующее решение пользователя от 2026-07-13 отменяет часть решения про
-  excerpt: актуальный `Product / Shloka Card` (`Vzs9b`) показывает только
-  отображаемое название и не показывает паду шлоки или другой фрагмент
-  канонического текста. Компактные status/action в code component сохраняются.
+- Базовая строка `Product / Shloka Row` (`Vzs9b`) показывает отображаемое
+  название шлоки. Варианты строки библиотеки показывают статус и действие.
 - Решение пользователя от 2026-07-11: вкладки `Повторяю` и
   `Буду учить` используют общий визуальный контракт `Product / Empty State`
   (`RPtlw`) с продуктовыми текстами API и опциональным action. Dashboard
@@ -78,9 +71,8 @@ Accepted: 2026-07-11
   `ShlokaCard`; dashboard использует локальный empty want-to-learn block поверх
   общего `EmptyState`.
 - Library получила синхронизированные tabs, search field, карточки, empty/search
-  states и минимальную страницу шлоки. Статусные действия сохранены по
-  принятому исключению; перевод и excerpt не отображаются по актуальному
-  контракту карточки.
+  states и минимальную страницу шлоки. Действия карточки зависят от статуса
+  шлоки и выбранной вкладки.
 - Route-level tests проверяют доступные пользовательские состояния, а
   Playwright проверяет auth, empty dashboard, library, длинную карточку,
   страницу шлоки и navigation shell на `390x844` и `360x800`.
@@ -100,8 +92,3 @@ pen.dev references:
   `Product / Empty State` (`RPtlw`), `Product / Tabs / Library` (`T8Ktz7`),
   `Product / Want To Learn Block / Empty` (`Kir4Y`),
   `Product / Bottom Navigation` (`S7Pta`).
-- Exceptions: `UIE-001` для компактных status/action у `ShlokaCard` из
-  `docs/design/pen-ui-contract-exceptions.md`. Action у `EmptyState`, отсутствие
-  excerpt и active library tabs уже отражены в сохраненном дизайне и не являются
-  исключениями. Раскрытые списки дашборда были вне этого baseline-среза и позже
-  зафиксированы как `UIE-003`.
