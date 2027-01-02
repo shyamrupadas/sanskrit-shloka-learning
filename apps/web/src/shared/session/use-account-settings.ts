@@ -22,9 +22,18 @@ export function useAccountSettings() {
     scope: { id: JSON.stringify(mutationKey) },
     mutationFn: (change: ApiTypes.UpdateAccountSettingsRequest) => apiClient.updateSettings(change),
     onError: setSaveError,
-    onSuccess: async (settings) => {
+    onSuccess: async (settings, change) => {
       await queryClient.cancelQueries({ queryKey, exact: true });
       queryClient.setQueryData(queryKey, settings);
+
+      if (change.transliteration !== undefined) {
+        await Promise.all([
+          queryClient.resetQueries({ queryKey: ["library", account?.id] }),
+          queryClient.resetQueries({ queryKey: ["dashboard", "learning-shlokas", account?.id] }),
+          queryClient.resetQueries({ queryKey: ["dashboard", "review-shlokas", account?.id] }),
+          queryClient.resetQueries({ queryKey: ["review-flow", "candidates", account?.id] }),
+        ]);
+      }
     },
   });
   const pending = useMutationState({

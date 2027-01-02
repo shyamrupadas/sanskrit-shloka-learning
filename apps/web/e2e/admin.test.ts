@@ -22,7 +22,13 @@ for (const viewport of [
     await expect(
       page.getByRole("switch", { name: "Интенсивное повторение" }),
     ).toBeVisible();
-    await expect(page.getByText("Транслитерация")).toHaveCount(0);
+    const transliteration = page.getByRole("radiogroup", { name: "Транслитерация" });
+    const ru = transliteration.getByRole("radio", { name: "ru" });
+    const en = transliteration.getByRole("radio", { name: "en" });
+    await expect(ru).toBeChecked();
+    await ru.press("ArrowRight");
+    await expect(en).toBeChecked();
+    await expect(page.getByText("Настройка сохранена")).toBeVisible();
     await expect(page.getByText(adminSession.account.email)).toBeVisible();
     await expectPageFitsViewport(page);
 
@@ -113,7 +119,12 @@ async function storeAdminSession(page: Page, session: ApiTypes.AuthSessionDto = 
 }
 
 async function mockAdminApi(page: Page, serverSession: ApiTypes.AuthSessionDto = adminSession): Promise<void> {
-  let hardMode = false;
+  let settings: ApiTypes.AccountSettingsDto = {
+    hardMode: false,
+    syllableHighlighting: false,
+    transliteration: "ru",
+    wordByWordTranslation: false,
+  };
 
   await page.route(/^http:\/\/127\.0\.0\.1:4173\/api\//, async (route) => {
     const request = route.request();
@@ -141,14 +152,13 @@ async function mockAdminApi(page: Page, serverSession: ApiTypes.AuthSessionDto =
     }
 
     if (method === "GET" && url.pathname === "/api/account/settings") {
-      await fulfillJson(route, 200, { hardMode });
+      await fulfillJson(route, 200, settings);
       return;
     }
 
     if (method === "PATCH" && url.pathname === "/api/account/settings") {
-      hardMode = (request.postDataJSON() as ApiTypes.UpdateAccountSettingsRequest)
-        .hardMode ?? hardMode;
-      await fulfillJson(route, 200, { hardMode });
+      settings = { ...settings, ...(request.postDataJSON() as ApiTypes.UpdateAccountSettingsRequest) };
+      await fulfillJson(route, 200, settings);
       return;
     }
 

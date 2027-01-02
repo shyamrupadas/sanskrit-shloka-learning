@@ -322,5 +322,6 @@ export const strings = {
       minimalism: "Стандарт",
     },
     title: "Настройки",
+    transliteration: "Транслитерация",
   },
 } as const;

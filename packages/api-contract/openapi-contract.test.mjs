@@ -141,12 +141,16 @@ describe("generated OpenAPI account settings contract", () => {
     const response = schemas["SanskritShlokaLearning.AccountSettingsDto"];
     const patch = schemas["SanskritShlokaLearning.UpdateAccountSettingsRequest"];
     const settings = ["hardMode", "syllableHighlighting", "wordByWordTranslation"];
-    assert.deepEqual(response.required.sort(), settings);
+    assert.deepEqual(response.required.sort(), [...settings, "transliteration"].sort());
     assert.deepEqual(patch.required ?? [], []);
     for (const setting of settings) {
       assert.equal(response.properties[setting].type, "boolean");
       assert.equal(patch.properties[setting].type, "boolean");
     }
+    const transliterationSchema = "#/components/schemas/SanskritShlokaLearning.Transliteration";
+    assert.equal(response.properties.transliteration.$ref, transliterationSchema);
+    assert.equal(patch.properties.transliteration.$ref, transliterationSchema);
+    assert.deepEqual(schemas["SanskritShlokaLearning.Transliteration"].enum, ["ru", "en"]);
   });
 });
 

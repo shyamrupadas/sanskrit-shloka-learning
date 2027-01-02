@@ -17,7 +17,7 @@ export function ShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   const reading = useShlokaReadingModes();
   const shlokaQuery = useQuery({
     queryFn: () => auth.apiClient.getItem(shlokaCode),
-    queryKey: ["library", "shloka", shlokaCode],
+    queryKey: ["library", auth.account?.id, "shloka", shlokaCode],
   });
 
   useUnauthorizedRedirect(shlokaQuery.error);

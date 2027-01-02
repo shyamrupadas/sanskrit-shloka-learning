@@ -44,7 +44,7 @@ export function ReviewShlokaPage({ shlokaCode }: { shlokaCode: string }) {
   const shlokaQuery = useQuery({
     enabled: !activeFlow,
     queryFn: () => auth.apiClient.getItem(shlokaCode),
-    queryKey: ["library", "shloka", shlokaCode],
+    queryKey: ["library", auth.account?.id, "shloka", shlokaCode],
   });
   const candidatesQuery = useQuery({
     enabled: !activeFlow,

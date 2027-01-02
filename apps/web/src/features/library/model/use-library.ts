@@ -28,9 +28,10 @@ export function useLibrary(initialTab?: ApiTypes.LibraryTab): LibraryModel {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const didApplyDefaultTab = useRef(initialTab !== undefined);
+  const libraryQueryKey = ["library", auth.account?.id] as const;
   const libraryQuery = useQuery({
     queryFn: () => auth.apiClient.getLibrary(),
-    queryKey: ["library"],
+    queryKey: libraryQueryKey,
   });
   const updateStatusMutation = useMutation({
     mutationFn: ({
@@ -41,7 +42,7 @@ export function useLibrary(initialTab?: ApiTypes.LibraryTab): LibraryModel {
       shlokaCode: string;
     }) => auth.apiClient.updateItem(shlokaCode, { personalStatus }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["library"] });
+      await queryClient.invalidateQueries({ queryKey: libraryQueryKey });
     },
   });
 

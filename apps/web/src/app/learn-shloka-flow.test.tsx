@@ -231,7 +231,7 @@ describe("app learn shloka flow", () => {
         })),
       })),
     };
-    const settings = { hardMode: false, syllableHighlighting: false, wordByWordTranslation: true };
+    const settings = { hardMode: false, syllableHighlighting: false, transliteration: "ru", wordByWordTranslation: true };
     mockApi((request) => {
       requests.push(request);
       if (request.path === learningItemPath && request.method === "GET") {
@@ -1702,7 +1702,7 @@ function learningApi(
   if (request.method === "GET" && request.path === "/api/account/settings") {
     return {
       status: 200,
-      body: { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false } satisfies ApiTypes.AccountSettingsDto,
+      body: { hardMode: false, syllableHighlighting: false, transliteration: "ru", wordByWordTranslation: false } satisfies ApiTypes.AccountSettingsDto,
     };
   }
   if (request.method === "GET" && request.path === "/api/learning/tips") return { status: 200, body: { items: adviceTips } };

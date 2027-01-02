@@ -742,6 +742,7 @@ it.each([undefined, "", "   "])("omits the translation section when translation 
 const defaultSettings = {
   hardMode: false,
   syllableHighlighting: false,
+  transliteration: "ru",
   wordByWordTranslation: false,
 } satisfies ApiTypes.AccountSettingsDto;
 

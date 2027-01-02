@@ -5,6 +5,7 @@ import {
   type CreateAccountInput,
   type CreateSessionInput,
   EmailAlreadyRegisteredError,
+  type SessionAccountRecord,
   type UpdateAccountSettingsInput,
 } from "./account.repository.js";
 
@@ -36,6 +37,7 @@ export class InMemoryAccountRepository implements AccountRepository {
     this.settingsByAccountId.set(account.id, {
       hardMode: false,
       syllableHighlighting: false,
+      transliteration: "ru",
       wordByWordTranslation: false,
     });
 
@@ -46,13 +48,19 @@ export class InMemoryAccountRepository implements AccountRepository {
     return this.accountsByEmail.get(email);
   }
 
-  async findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<AccountRecord | undefined> {
+  async findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<SessionAccountRecord | undefined> {
     const session = this.sessionsByTokenHash.get(tokenHash);
     if (!session || session.expiresAt <= now) {
       return undefined;
     }
 
-    return this.accountsById.get(session.accountId);
+    const account = this.accountsById.get(session.accountId);
+    if (!account) {
+      return undefined;
+    }
+
+    const { transliteration } = await this.getAccountSettings(account.id);
+    return { ...account, transliteration };
   }
 
   async getAccountSettings(accountId: string): Promise<AccountSettingsRecord> {
@@ -73,6 +81,7 @@ export class InMemoryAccountRepository implements AccountRepository {
     const settings: AccountSettingsRecord = {
       hardMode: input.hardMode ?? previous.hardMode,
       syllableHighlighting: input.syllableHighlighting ?? previous.syllableHighlighting,
+      transliteration: input.transliteration ?? previous.transliteration,
       wordByWordTranslation: input.wordByWordTranslation ?? previous.wordByWordTranslation,
     };
     this.settingsByAccountId.set(input.accountId, settings);

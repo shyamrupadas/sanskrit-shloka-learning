@@ -1832,6 +1832,7 @@
         "required": [
           "hardMode",
           "syllableHighlighting",
+          "transliteration",
           "wordByWordTranslation"
         ],
         "properties": {
@@ -1840,6 +1841,9 @@
           },
           "syllableHighlighting": {
             "type": "boolean"
+          },
+          "transliteration": {
+            "$ref": "#/components/schemas/SanskritShlokaLearning.Transliteration"
           },
           "wordByWordTranslation": {
             "type": "boolean"
@@ -2997,6 +3001,13 @@
           "parts"
         ]
       },
+      "SanskritShlokaLearning.Transliteration": {
+        "type": "string",
+        "enum": [
+          "ru",
+          "en"
+        ]
+      },
       "SanskritShlokaLearning.UpdateAccountSettingsRequest": {
         "type": "object",
         "properties": {
@@ -3005,6 +3016,9 @@
           },
           "syllableHighlighting": {
             "type": "boolean"
+          },
+          "transliteration": {
+            "$ref": "#/components/schemas/SanskritShlokaLearning.Transliteration"
           },
           "wordByWordTranslation": {
             "type": "boolean"

@@ -212,7 +212,7 @@ describe("ApiHandlersService protected resources", () => {
     });
     assert.deepEqual(initialSettings, {
       status: 200,
-      body: { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false },
+      body: { hardMode: false, syllableHighlighting: false, transliteration: "ru", wordByWordTranslation: false },
     });
     const dashboardBeforeUpdate = await handlers.getDashboard({
       authorization: firstAuthorization,
@@ -224,7 +224,7 @@ describe("ApiHandlersService protected resources", () => {
     });
     assert.deepEqual(updatedSettings, {
       status: 200,
-      body: { hardMode: true, syllableHighlighting: false, wordByWordTranslation: false },
+      body: { hardMode: true, syllableHighlighting: false, transliteration: "ru", wordByWordTranslation: false },
     });
 
     assert.equal((await handlers.logout({ authorization: firstAuthorization })).status, 204);
@@ -241,7 +241,7 @@ describe("ApiHandlersService protected resources", () => {
       await handlers.getSettings({ authorization: secondAuthorization }),
       {
         status: 200,
-        body: { hardMode: true, syllableHighlighting: false, wordByWordTranslation: false },
+        body: { hardMode: true, syllableHighlighting: false, transliteration: "ru", wordByWordTranslation: false },
       },
     );
     assert.deepEqual(
@@ -262,7 +262,12 @@ describe("ApiHandlersService protected resources", () => {
     };
     const authorization = await register(credentials.email);
     const otherAuthorization = await register("other@example.com");
-    const defaults = { hardMode: false, syllableHighlighting: false, wordByWordTranslation: false };
+    const defaults = {
+      hardMode: false,
+      syllableHighlighting: false,
+      transliteration: "ru",
+      wordByWordTranslation: false,
+    } satisfies ApiTypes.AccountSettingsDto;
 
     assert.deepEqual(await handlers.getSettings({ authorization }), { status: 200, body: defaults });
     assert.equal((await handlers.updateSettings({ authorization, body: {} })).status, 400);
@@ -275,22 +280,36 @@ describe("ApiHandlersService protected resources", () => {
     await Promise.all([
       handlers.updateSettings({ authorization, body: { wordByWordTranslation: true } }),
       handlers.updateSettings({ authorization, body: { syllableHighlighting: true } }),
+      handlers.updateSettings({ authorization, body: { transliteration: "en" } }),
     ]);
+    assert.equal((await handlers.updateSettings({
+      authorization,
+      body: JSON.parse('{"transliteration":"de","hardMode":false}'),
+    })).status, 400);
+    const saved = { ...defaults, hardMode: true, transliteration: "en", wordByWordTranslation: true };
     assert.deepEqual(await handlers.updateSettings({ authorization, body: { syllableHighlighting: false } }), {
       status: 200,
-      body: { ...defaults, hardMode: true, wordByWordTranslation: true },
+      body: saved,
     });
 
     assert.equal((await handlers.logout({ authorization })).status, 204);
     const login = await handlers.login({ body: credentials });
     assert.equal(login.status, 200);
-    assert.deepEqual(await handlers.getSettings({ authorization: `Bearer ${login.body.accessToken}` }), {
+    const nextAuthorization = `Bearer ${login.body.accessToken}`;
+    assert.deepEqual(await handlers.getSettings({ authorization: nextAuthorization }), {
       status: 200,
-      body: { ...defaults, hardMode: true, wordByWordTranslation: true },
+      body: saved,
     });
     assert.deepEqual(await handlers.getSettings({ authorization: otherAuthorization }), {
       status: 200,
       body: defaults,
+    });
+    assert.deepEqual(await handlers.updateSettings({
+      authorization: nextAuthorization,
+      body: { transliteration: "ru" },
+    }), {
+      status: 200,
+      body: { ...saved, transliteration: "ru" },
     });
   });
 
@@ -834,6 +853,78 @@ describe("ApiHandlersService admin catalog", () => {
       libraryResponse.body.allShlokas.map((shloka) => shloka.code),
       ["amrita-1", "gita-2-2-47"],
     );
+  });
+
+  test("uses the account transliteration for library, learning and review texts", async () => {
+    const { authorization, handlers } = await createAdminHandlers();
+    const source = await handlers.sources({ authorization, body: validSourceRequest() });
+    assert.equal(source.status, 201);
+
+    const ruPadas = ["  дхарма-кшетрам ।", "йога", "манас", "шантих"];
+    const enPadas = ["  dharma-kṣetraṃ ।", "yoga", "manas", "śāntiḥ"];
+    const padaUnits = editablePadas(ruPadas.slice(1)).map((pada, index) => ({
+      ...pada,
+      position: pada.position + 1,
+      units: pada.units.map((unit) => ({ ...unit, transliterationEn: enPadas[index + 1]! })),
+    }));
+    padaUnits.unshift({
+      position: 1,
+      leadingSeparator: "  ",
+      units: [
+        { position: 1, separator: "-", transliterationRu: "дхарма", transliterationEn: "dharma", translationRu: "долг" },
+        { position: 2, separator: " ।", transliterationRu: "кшетрам", transliterationEn: "kṣetraṃ", translationRu: "поле" },
+      ],
+    });
+    const created = await handlers.shlokas({
+      authorization,
+      body: { sourceCode: "source", number: "1", padaUnits, fullTranslation: "Полный перевод" },
+    });
+    assert.equal(created.status, 201);
+    const shlokaCode = created.body.code;
+    const itemRequest = { authorization, shlokaCode };
+
+    const original = await handlers.getLibrary({ authorization });
+    assert.equal(original.status, 200);
+    assert.equal(original.body.allShlokas[0]?.text, ruPadas.join("\n"));
+
+    assert.equal((await handlers.updateSettings({ authorization, body: { transliteration: "en" } })).status, 200);
+    const library = await handlers.getLibrary({ authorization });
+    assert.equal(library.status, 200);
+    const enText = enPadas.join("\n");
+    assert.equal(library.body.allShlokas[0]?.text, enText);
+
+    const detail = await handlers.getItem(itemRequest);
+    assert.equal(detail.status, 200);
+    assert.deepEqual(detail.body.padas, enPadas);
+    assert.equal(detail.body.text, enText);
+    assert.equal(detail.body.fullTranslation, "Полный перевод");
+    assert.deepEqual(detail.body.padaUnits[0], {
+      position: 1,
+      leadingSeparator: "  ",
+      units: [
+        { position: 1, separator: "-", writing: "dharma", translation: "долг" },
+        { position: 2, separator: " ।", writing: "kṣetraṃ", translation: "поле" },
+      ],
+    });
+
+    const added = await handlers.updateItem({ ...itemRequest, body: { personalStatus: "learning" } });
+    assert.equal(added.status, 200);
+    assert.equal(added.body.text, enText);
+    const learning = await handlers.getLearningShlokas({ authorization });
+    assert.equal(learning.status, 200);
+    assert.equal(learning.body.items[0]?.text, enText);
+
+    const completed = await handlers.completeLearning({ ...itemRequest, body: { timeZone: "UTC" } });
+    assert.equal(completed.status, 200);
+    assert.equal(completed.body.shloka.text, enText);
+    const review = await handlers.getReviewShlokas({ authorization, timeZone: "UTC" });
+    assert.equal(review.status, 200);
+    assert.equal(review.body.items[0]?.text, enText);
+    assert.deepEqual(review.body.items[0]?.padaUnits, detail.body.padaUnits);
+
+    const admin = await handlers.getShloka(itemRequest);
+    assert.equal(admin.status, 200);
+    assert.deepEqual(admin.body.padaUnits, padaUnits);
   });
 
   test("records learning and review activity while preserving reviewing", async () => {

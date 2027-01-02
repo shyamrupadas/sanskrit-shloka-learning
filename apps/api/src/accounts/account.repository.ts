@@ -7,6 +7,10 @@ export interface AccountRecord {
   roles: ApiTypes.AccountRole[];
 }
 
+export interface SessionAccountRecord extends AccountRecord {
+  transliteration: ApiTypes.Transliteration;
+}
+
 export interface CreateAccountInput {
   id: string;
   email: string;
@@ -23,6 +27,7 @@ export interface CreateSessionInput {
 export interface AccountSettingsRecord {
   hardMode: boolean;
   syllableHighlighting: boolean;
+  transliteration: ApiTypes.Transliteration;
   wordByWordTranslation: boolean;
 }
 
@@ -33,7 +38,7 @@ export interface UpdateAccountSettingsInput extends Partial<AccountSettingsRecor
 export interface AccountRepository {
   createAccount(input: CreateAccountInput): Promise<AccountRecord>;
   findAccountByEmail(email: string): Promise<AccountRecord | undefined>;
-  findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<AccountRecord | undefined>;
+  findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<SessionAccountRecord | undefined>;
   getAccountSettings(accountId: string): Promise<AccountSettingsRecord>;
   updateAccountSettings(input: UpdateAccountSettingsInput): Promise<AccountSettingsRecord>;
   createSession(input: CreateSessionInput): Promise<void>;

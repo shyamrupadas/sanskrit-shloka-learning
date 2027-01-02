@@ -25,9 +25,12 @@ export class UserLibraryService {
     @Inject(USER_LIBRARY_CLOCK) private readonly now: UserLibraryClock,
   ) {}
 
-  async getLibrary(accountId: string): Promise<ApiTypes.LibraryResponseDto> {
+  async getLibrary(
+    accountId: string,
+    transliteration: ApiTypes.Transliteration = "ru",
+  ): Promise<ApiTypes.LibraryResponseDto> {
     const [allShlokas, statuses] = await Promise.all([
-      this.catalog.listLibraryShlokas(),
+      this.catalog.listLibraryShlokas(transliteration),
       this.userLibrary.listShlokaStatuses(accountId),
     ]);
     const statusByShlokaCode = new Map(
@@ -46,9 +49,10 @@ export class UserLibraryService {
   async getShloka(
     accountId: string,
     shlokaCode: string,
+    transliteration: ApiTypes.Transliteration = "ru",
   ): Promise<UserLibraryShlokaDetails | undefined> {
     const [shloka, statuses] = await Promise.all([
-      this.catalog.getLibraryShlokaDetails(shlokaCode),
+      this.catalog.getLibraryShlokaDetails(shlokaCode, transliteration),
       this.userLibrary.listShlokaStatuses(accountId),
     ]);
     if (!shloka) {
@@ -67,6 +71,7 @@ export class UserLibraryService {
     accountId: string,
     shlokaCode: string,
     request: ApiTypes.UpdateLibraryItemRequest,
+    transliteration: ApiTypes.Transliteration = "ru",
   ): Promise<
     | { status: 200; body: ApiTypes.LibraryShlokaDto }
     | { status: 400; body: ApiTypes.ApiError }
@@ -80,7 +85,7 @@ export class UserLibraryService {
     }
 
     const [shloka, statuses] = await Promise.all([
-      this.catalog.getLibraryShloka(shlokaCode),
+      this.catalog.getLibraryShloka(shlokaCode, transliteration),
       this.userLibrary.listShlokaStatuses(accountId),
     ]);
     if (!shloka) {
@@ -139,12 +144,13 @@ export class UserLibraryService {
     accountId: string,
     shlokaCode: string,
     timeZone: string,
+    transliteration: ApiTypes.Transliteration = "ru",
   ): Promise<
     | { status: 200; body: ApiTypes.CompleteLearningDto }
     | { status: 400; body: ApiTypes.ApiError }
     | { status: 404; body: ApiTypes.ApiError }
   > {
-    const shloka = await this.catalog.getLibraryShloka(shlokaCode);
+    const shloka = await this.catalog.getLibraryShloka(shlokaCode, transliteration);
     if (!shloka) {
       return { status: 404, body: notFoundError("Шлока не найдена") };
     }
@@ -165,7 +171,7 @@ export class UserLibraryService {
       };
     }
 
-    const library = await this.getLibrary(accountId);
+    const library = await this.getLibrary(accountId, transliteration);
 
     return {
       status: 200,

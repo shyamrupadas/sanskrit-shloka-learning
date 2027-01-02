@@ -47,6 +47,7 @@ test.beforeEach(async ({ page }) => {
   const settings = {
     hardMode: false,
     syllableHighlighting: false,
+    transliteration: "ru",
     wordByWordTranslation: true,
   } satisfies ApiTypes.AccountSettingsDto;
   const responses = new Map<string, unknown>([

@@ -330,6 +330,7 @@ async function mockLearningApi(
   let settings: ApiTypes.AccountSettingsDto = {
     hardMode: false,
     syllableHighlighting: false,
+    transliteration: "ru",
     wordByWordTranslation: false,
   };
   const statuses = new Map<string, ApiTypes.LibraryShlokaDto["personalStatus"]>([

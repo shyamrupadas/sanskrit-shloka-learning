@@ -83,9 +83,11 @@ export function LearnShlokaPage({
       isMounted.current = false;
     };
   }, []);
+  const libraryQueryKey = ["library", auth.account?.id] as const;
+  const shlokaQueryKey = [...libraryQueryKey, "shloka", shlokaCode] as const;
   const shlokaQuery = useQuery({
     queryFn: () => auth.apiClient.getItem(shlokaCode),
-    queryKey: ["library", "shloka", shlokaCode],
+    queryKey: shlokaQueryKey,
     refetchOnMount: "always",
   });
   const completeMutation = useMutation({
@@ -111,7 +113,7 @@ export function LearnShlokaPage({
   function acceptCompletion(result: ApiTypes.CompleteLearningDto): void {
     void queryClient.invalidateQueries({
       exact: true,
-      queryKey: ["library"],
+      queryKey: libraryQueryKey,
     });
     void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     if (!isMounted.current) {
@@ -133,7 +135,7 @@ export function LearnShlokaPage({
 
       if (currentShloka.personalStatus === "reviewing") {
         const library = await auth.apiClient.getLibrary();
-        queryClient.setQueryData(["library"], library);
+        queryClient.setQueryData(libraryQueryKey, library);
         acceptCompletion({
           remainingLearningShlokas: library.allShlokas.filter(
             (candidate) => candidate.personalStatus === "learning",
@@ -141,14 +143,14 @@ export function LearnShlokaPage({
           shloka: currentShloka,
         });
         queryClient.setQueryData(
-          ["library", "shloka", shlokaCode],
+          shlokaQueryKey,
           currentShloka,
         );
         return;
       }
 
       queryClient.setQueryData(
-        ["library", "shloka", shlokaCode],
+        shlokaQueryKey,
         currentShloka,
       );
       if (currentShloka.personalStatus === "learning") {

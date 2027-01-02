@@ -13,6 +13,7 @@ import { strings } from "@/shared/i18n";
 import { routePaths } from "@/shared/model/routes";
 import { useAccountSettings, useSession } from "@/shared/session";
 import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
 
 import { ThemeSwitcher } from "@/features/settings/theme-switcher";
@@ -70,31 +71,57 @@ export function SettingsPage() {
                 />
               </div>
             }
-            feedback={
-              isSaved || saveError ? (
-                <>
-                  {isSaved ? (
-                    <Typography role="status" tone="muted" variant="p2">
-                      {strings.settings.saved}
-                    </Typography>
-                  ) : null}
-                  {saveError ? (
-                    <Typography role="alert" tone="danger" variant="p2">
-                      {getApiErrorMessage(
-                        saveError,
-                        strings.settings.saveError,
-                      )}
-                    </Typography>
-                  ) : null}
-                </>
-              ) : null
-            }
             title={strings.settings.hardMode}
             titleId="hard-mode-title"
           />
         )}
 
         <ThemeSwitcher />
+
+        {settings && !settingsQuery.error ? (
+          <SettingsRow
+            action={
+              <div
+                aria-labelledby="transliteration-title"
+                className="flex h-10 items-center rounded-full bg-accent p-1"
+                role="radiogroup"
+              >
+                {(["ru", "en"] as const).map((value) => (
+                  <Label
+                    className="relative h-full w-11 text-[length:var(--typography-p2-size)]"
+                    key={value}
+                  >
+                    <input
+                      checked={(settings.transliteration ?? "ru") === value}
+                      className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                      disabled={isSaving("transliteration")}
+                      name="transliteration"
+                      onChange={() => update({ transliteration: value })}
+                      type="radio"
+                      value={value}
+                    />
+                    <span className="flex size-full items-center justify-center rounded-full text-muted-foreground peer-checked:bg-[var(--color-surface-elevated)] peer-checked:text-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-disabled:opacity-50">
+                      {value}
+                    </span>
+                  </Label>
+                ))}
+              </div>
+            }
+            title={strings.settings.transliteration}
+            titleId="transliteration-title"
+          />
+        ) : null}
+
+        {isSaved ? (
+          <Typography className="mt-2" role="status" tone="muted" variant="p2">
+            {strings.settings.saved}
+          </Typography>
+        ) : null}
+        {saveError ? (
+          <Typography className="mt-2" role="alert" tone="danger" variant="p2">
+            {getApiErrorMessage(saveError, strings.settings.saveError)}
+          </Typography>
+        ) : null}
 
         {auth.account?.roles.includes("admin") ? (
           <Link

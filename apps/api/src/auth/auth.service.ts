@@ -8,6 +8,7 @@ import {
   type AccountRecord,
   type AccountRepository,
   EmailAlreadyRegisteredError,
+  type SessionAccountRecord,
 } from "../accounts/account.repository.js";
 import { emailAlreadyRegisteredError, invalidCredentialsError, unauthorizedError, validationError } from "./api-error.js";
 import { PasswordHasher } from "./password-hasher.js";
@@ -16,7 +17,7 @@ import { createAccessToken, hashAccessToken, parseBearerToken } from "./token.js
 const sessionTtlMs = 30 * 24 * 60 * 60 * 1000;
 
 export interface SessionLookup {
-  account: AccountRecord;
+  account: SessionAccountRecord;
   accessToken: string;
 }
 

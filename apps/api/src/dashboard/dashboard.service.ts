@@ -99,9 +99,10 @@ export class DashboardService {
   async getLearningShlokas(
     accountId: string,
     limit?: number,
+    transliteration: ApiTypes.Transliteration = "ru",
   ): Promise<ApiTypes.DashboardLearningShlokaListDto> {
     const [catalogShlokas, statuses] = await Promise.all([
-      this.catalog.listLibraryShlokas(),
+      this.catalog.listLibraryShlokas(transliteration),
       this.userLibrary.listShlokaStatuses(accountId),
     ]);
     const shlokaByCode = new Map(
@@ -126,12 +127,13 @@ export class DashboardService {
     accountId: string,
     timeZone: string,
     limit?: number,
+    transliteration: ApiTypes.Transliteration = "ru",
   ): Promise<ApiTypes.DashboardReviewShlokaListDto> {
     const now = this.now();
     const formatter = createUserDayFormatter(timeZone);
     const userDay = formatUserDay(now, formatter);
     const [catalogShlokas, statuses, summaries] = await Promise.all([
-      this.catalog.listLibraryShlokasForReading(),
+      this.catalog.listLibraryShlokasForReading(transliteration),
       this.userLibrary.listShlokaStatuses(accountId),
       this.reviewHistory.listSummaries({ accountId, userDay }),
     ]);

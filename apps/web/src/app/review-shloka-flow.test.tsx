@@ -528,6 +528,7 @@ function createReviewApi(shlokas: ApiTypes.LibraryShlokaDetailsDto[], readingMod
           body: {
             hardMode: false,
             syllableHighlighting: readingModesEnabled,
+            transliteration: "ru",
             wordByWordTranslation: readingModesEnabled,
           } satisfies ApiTypes.AccountSettingsDto,
         };

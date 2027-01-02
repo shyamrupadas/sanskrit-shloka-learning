@@ -116,10 +116,15 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
       request.body?.syllableHighlighting,
       request.body?.wordByWordTranslation,
     ].filter((value) => value !== undefined);
-    if (changes.length === 0 || changes.some((value) => typeof value !== "boolean")) {
+    const transliteration = request.body?.transliteration;
+    if (
+      (changes.length === 0 && transliteration === undefined) ||
+      changes.some((value) => typeof value !== "boolean") ||
+      (transliteration !== undefined && transliteration !== "ru" && transliteration !== "en")
+    ) {
       return {
         status: 400,
-        body: validationError(["Укажите хотя бы одну настройку с логическим значением"]),
+        body: validationError(["Укажите хотя бы одну настройку с допустимым значением"]),
       };
     }
 
@@ -159,6 +164,7 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
       body: await this.dashboard.getLearningShlokas(
         session.account.id,
         request.limit,
+        session.account.transliteration,
       ),
     };
   }
@@ -188,6 +194,7 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
         session.account.id,
         request.timeZone,
         request.limit,
+        session.account.transliteration,
       ),
     };
   }
@@ -255,7 +262,7 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
 
     return {
       status: 200,
-      body: await this.userLibrary.getLibrary(session.account.id),
+      body: await this.userLibrary.getLibrary(session.account.id, session.account.transliteration),
     };
   }
 
@@ -266,7 +273,11 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
     }
 
     try {
-      const shloka = await this.userLibrary.getShloka(session.account.id, request.shlokaCode);
+      const shloka = await this.userLibrary.getShloka(
+        session.account.id,
+        request.shlokaCode,
+        session.account.transliteration,
+      );
       return shloka
         ? { status: 200, body: shloka }
         : { status: 404, body: notFoundError("Шлока не найдена") };
@@ -299,6 +310,7 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
       session.account.id,
       request.shlokaCode,
       timeZone,
+      session.account.transliteration,
     );
   }
 
@@ -308,7 +320,12 @@ export class ApiHandlersService implements BackendContract.ApiHandlers {
       return { status: 401, body: unauthorizedError };
     }
 
-    return this.userLibrary.updateItem(session.account.id, request.shlokaCode, request.body);
+    return this.userLibrary.updateItem(
+      session.account.id,
+      request.shlokaCode,
+      request.body,
+      session.account.transliteration,
+    );
   }
 
   async sources(request: BackendContract.SourcesRequest): Promise<BackendContract.SourcesResponse> {

@@ -76,9 +76,15 @@ namespace SanskritShlokaLearning {
     accessToken: string;
   }
 
+  enum Transliteration {
+    ru: "ru",
+    en: "en",
+  }
+
   model AccountSettingsDto {
     hardMode: boolean;
     syllableHighlighting: boolean;
+    transliteration: Transliteration;
     wordByWordTranslation: boolean;
   }
 
@@ -86,6 +92,7 @@ namespace SanskritShlokaLearning {
   model UpdateAccountSettingsRequest {
     hardMode?: boolean;
     syllableHighlighting?: boolean;
+    transliteration?: Transliteration;
     wordByWordTranslation?: boolean;
   }
 

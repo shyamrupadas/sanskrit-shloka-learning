@@ -59,6 +59,7 @@ const emptyDashboardLearningList = {
 const defaultSettings = {
   hardMode: false,
   syllableHighlighting: false,
+  transliteration: "ru",
   wordByWordTranslation: false,
 } satisfies ApiTypes.AccountSettingsDto;
 
@@ -236,6 +237,47 @@ describe("App auth and empty shell", () => {
     await expectActiveNavigationLink(
       within(dashboardNavigation).getByRole("link", { name: "Главная" }),
     );
+  });
+
+  it("refreshes a previously opened library after changing transliteration", async () => {
+    const user = userEvent.setup();
+    let settings: ApiTypes.AccountSettingsDto = { ...defaultSettings };
+    mockApi((request) => {
+      if (request.path === "/api/account/settings" && request.method === "PATCH") {
+        expect(request.body).toEqual({ transliteration: "en" });
+        settings = { ...settings, transliteration: "en" };
+        return { status: 200, body: settings };
+      }
+      if (request.path === "/api/library" && request.method === "GET") {
+        return {
+          status: 200,
+          body: {
+            ...emptyLibrary,
+            defaultTab: "learning",
+            allShlokas: [{
+              ...shlokaDetail,
+              text: settings.transliteration === "en" ? "dharma-kṣetraṃ" : "дхарма-кшетрам",
+            }],
+          } satisfies ApiTypes.LibraryResponseDto,
+        };
+      }
+      return successfulApi(request);
+    });
+    storeTestSession(session);
+    renderAppAt("/library");
+
+    const expandCard = () => screen.findByRole("button", { name: `Развернуть ${shlokaDetail.displayTitle}` });
+    await user.click(await expandCard());
+    expect(screen.getByText("дхарма-кшетрам")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Еще" }));
+    const group = await screen.findByRole("radiogroup", { name: "Транслитерация" });
+    await user.click(within(group).getByRole("radio", { name: "en" }));
+    await screen.findByText("Настройка сохранена");
+
+    await user.click(screen.getByRole("link", { name: "Библиотека" }));
+    await user.click(await expandCard());
+    expect(screen.getByText("dharma-kṣetraṃ")).toBeInTheDocument();
   });
 
   it("clears an invalid saved session and redirects to login", async () => {

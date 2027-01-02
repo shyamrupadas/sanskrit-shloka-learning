@@ -8,6 +8,7 @@ import {
   type CreateAccountInput,
   type CreateSessionInput,
   EmailAlreadyRegisteredError,
+  type SessionAccountRecord,
   type UpdateAccountSettingsInput,
 } from "./account.repository.js";
 
@@ -21,6 +22,7 @@ interface AccountRow {
 interface AccountSettingsRow {
   hard_mode: boolean;
   syllable_highlighting: boolean;
+  transliteration: AccountSettingsRecord["transliteration"];
   word_by_word_translation: boolean;
 }
 
@@ -72,10 +74,10 @@ export class PostgresAccountRepository implements AccountRepository {
     return row ? mapAccountRow(row) : undefined;
   }
 
-  async findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<AccountRecord | undefined> {
-    const result = await this.database.readQuery<AccountRow>(
+  async findAccountBySessionTokenHash(tokenHash: string, now: Date): Promise<SessionAccountRecord | undefined> {
+    const result = await this.database.readQuery<AccountRow & Pick<AccountSettingsRow, "transliteration">>(
       `
-        select accounts.id, accounts.email, accounts.password_hash,
+        select accounts.id, accounts.email, accounts.password_hash, accounts.transliteration,
           coalesce(
             (
               select array_agg(account_roles.role order by account_roles.role)
@@ -94,12 +96,12 @@ export class PostgresAccountRepository implements AccountRepository {
     );
 
     const row = result.rows[0];
-    return row ? mapAccountRow(row) : undefined;
+    return row ? { ...mapAccountRow(row), transliteration: row.transliteration } : undefined;
   }
 
   async getAccountSettings(accountId: string): Promise<AccountSettingsRecord> {
     const result = await this.database.readQuery<AccountSettingsRow>(
-      "select hard_mode, syllable_highlighting, word_by_word_translation from accounts where id = $1",
+      "select hard_mode, syllable_highlighting, transliteration, word_by_word_translation from accounts where id = $1",
       [accountId],
     );
 
@@ -112,15 +114,17 @@ export class PostgresAccountRepository implements AccountRepository {
         update accounts
         set hard_mode = coalesce($2, hard_mode),
           syllable_highlighting = coalesce($3, syllable_highlighting),
-          word_by_word_translation = coalesce($4, word_by_word_translation)
+          word_by_word_translation = coalesce($4, word_by_word_translation),
+          transliteration = coalesce($5, transliteration)
         where id = $1
-        returning hard_mode, syllable_highlighting, word_by_word_translation
+        returning hard_mode, syllable_highlighting, transliteration, word_by_word_translation
       `,
       [
         input.accountId,
         input.hardMode ?? null,
         input.syllableHighlighting ?? null,
         input.wordByWordTranslation ?? null,
+        input.transliteration ?? null,
       ],
     );
 
@@ -163,6 +167,7 @@ function mapAccountSettingsRow(row: AccountSettingsRow | undefined): AccountSett
   return {
     hardMode: row.hard_mode,
     syllableHighlighting: row.syllable_highlighting,
+    transliteration: row.transliteration,
     wordByWordTranslation: row.word_by_word_translation,
   };
 }

@@ -13,6 +13,7 @@ export type AccountRole = "admin";
 export interface AccountSettingsDto {
   hardMode: boolean;
   syllableHighlighting: boolean;
+  transliteration: Transliteration;
   wordByWordTranslation: boolean;
 }
 
@@ -329,9 +330,12 @@ export interface SourcePartOptionDto {
 
 export type SourceStructureType = "none" | "chapters" | "parts";
 
+export type Transliteration = "ru" | "en";
+
 export interface UpdateAccountSettingsRequest {
   hardMode?: boolean;
   syllableHighlighting?: boolean;
+  transliteration?: Transliteration;
   wordByWordTranslation?: boolean;
 }
 

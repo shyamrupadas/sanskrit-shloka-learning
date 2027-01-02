@@ -30,6 +30,13 @@ import {
 
 import { SettingsPage } from "./settings.page";
 
+const defaultSettings = {
+  hardMode: false,
+  syllableHighlighting: false,
+  transliteration: "ru",
+  wordByWordTranslation: false,
+} satisfies ApiTypes.AccountSettingsDto;
+
 describe("settings page", () => {
   afterEach(() => {
     document.documentElement.removeAttribute("data-theme");
@@ -44,7 +51,7 @@ describe("settings page", () => {
     let updateBody: unknown;
     const fetchMock = mockApi((request) => {
       if (request.method === "GET" && request.path === "/api/account/settings") {
-        return { status: 200, body: { hardMode } };
+        return { status: 200, body: { ...defaultSettings, hardMode } };
       }
 
       if (
@@ -55,7 +62,7 @@ describe("settings page", () => {
         hardMode = (
           request.body as ApiTypes.UpdateAccountSettingsRequest
         ).hardMode ?? hardMode;
-        return { status: 200, body: { hardMode } };
+        return { status: 200, body: { ...defaultSettings, hardMode } };
       }
 
       return successfulSettingsApi(request);
@@ -80,7 +87,6 @@ describe("settings page", () => {
       name: "Интенсивное повторение",
     });
     expect(hardModeToggle).not.toBeChecked();
-    expect(screen.queryByText("Транслитерация")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Админка" }),
     ).not.toBeInTheDocument();
@@ -105,6 +111,45 @@ describe("settings page", () => {
         name: "Интенсивное повторение",
       }),
     ).toBeChecked();
+  });
+
+  it("saves Latin transliteration and restores the saved option when a later update fails", async () => {
+    const user = userEvent.setup();
+    let settings: ApiTypes.AccountSettingsDto = { ...defaultSettings };
+    mockApi((request) => {
+      if (request.path === "/api/account/settings") {
+        if (request.method === "GET") {
+          return { status: 200, body: settings };
+        }
+        if (request.method === "PATCH" && settings.transliteration === "ru") {
+          expect(request.body).toEqual({ transliteration: "en" });
+          settings = { ...settings, transliteration: "en" };
+          return { status: 200, body: settings };
+        }
+        if (request.method === "PATCH") {
+          expect(request.body).toEqual({ transliteration: "ru" });
+          return { status: 500, body: { code: "UNAVAILABLE", message: "Сохранение недоступно" } };
+        }
+      }
+
+      return successfulSettingsApi(request);
+    });
+    storeTestSession(session);
+    const view = renderSettings();
+
+    const group = await screen.findByRole("radiogroup", { name: "Транслитерация" });
+    expect(within(group).getByRole("radio", { name: "ru", checked: true })).toBeEnabled();
+    await user.click(within(group).getByRole("radio", { name: "en" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Настройка сохранена");
+    expect(within(group).getByRole("radio", { name: "en", checked: true })).toBeEnabled();
+    view.unmount();
+
+    renderSettings();
+    const restored = await screen.findByRole("radiogroup", { name: "Транслитерация" });
+    expect(within(restored).getByRole("radio", { name: "en", checked: true })).toBeInTheDocument();
+    await user.click(within(restored).getByRole("radio", { name: "ru" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Сохранение недоступно");
+    expect(within(restored).getByRole("radio", { name: "en", checked: true })).toBeEnabled();
   });
 
   it("shows the theme switcher after hard mode and saves the selected theme", async () => {
@@ -204,7 +249,7 @@ describe("settings page", () => {
     let resolveUpdate!: (response: MockApiResponse) => void;
     mockApi((request) => {
       if (request.method === "GET" && request.path === "/api/account/settings") {
-        return { status: 200, body: { hardMode: false } };
+        return { status: 200, body: defaultSettings };
       }
 
       if (
@@ -330,7 +375,7 @@ function successfulSettingsApi({
   path,
 }: MockApiRequest): MockApiResponse {
   if (method === "GET" && path === "/api/account/settings") {
-    return { status: 200, body: { hardMode: false } };
+    return { status: 200, body: defaultSettings };
   }
 
   if (method === "POST" && path === "/api/auth/logout") {

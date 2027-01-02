@@ -14,6 +14,8 @@ import {
 } from "./catalog.repository.js";
 import { formatShlokaDisplayTitle } from "./shloka-display-title.js";
 import {
+  derivePadasFromUnits,
+  deriveTextFromPadas,
   parseSavedPadaUnits,
   type ShlokaPadaRecord,
 } from "./shloka-units.js";
@@ -247,16 +249,16 @@ export class CatalogService {
     }
   }
 
-  async listLibraryShlokas(): Promise<ApiTypes.LibraryShlokaDto[]> {
+  async listLibraryShlokas(transliteration: ApiTypes.Transliteration = "ru"): Promise<ApiTypes.LibraryShlokaDto[]> {
     const shlokas = await this.listLibraryShlokaRecords();
-    return shlokas.map(toLibraryShloka);
+    return shlokas.map((shloka) => toLibraryShloka(shloka, transliteration));
   }
 
-  async listLibraryShlokasForReading(): Promise<LibraryShlokaForReading[]> {
+  async listLibraryShlokasForReading(transliteration: ApiTypes.Transliteration = "ru"): Promise<LibraryShlokaForReading[]> {
     const shlokas = await this.listLibraryShlokaRecords();
     return shlokas.map((shloka) => ({
-      ...toLibraryShloka(shloka),
-      getPadaUnits: () => toDetailedPadaUnits(shloka.padaUnits),
+      ...toLibraryShloka(shloka, transliteration),
+      getPadaUnits: () => toDetailedPadaUnits(shloka.padaUnits, transliteration),
     }));
   }
 
@@ -285,16 +287,19 @@ export class CatalogService {
     }
   }
 
-  async getLibraryShloka(shlokaCode: string): Promise<ApiTypes.LibraryShlokaDto | undefined> {
+  async getLibraryShloka(
+    shlokaCode: string,
+    transliteration: ApiTypes.Transliteration = "ru",
+  ): Promise<ApiTypes.LibraryShlokaDto | undefined> {
     const now = Date.now();
     const cachedShloka = this.libraryShlokasCache?.value.find((candidate) => candidate.code === shlokaCode);
     if (cachedShloka && this.libraryShlokasCache && this.libraryShlokasCache.freshUntil > now) {
-      return toLibraryShloka(cachedShloka);
+      return toLibraryShloka(cachedShloka, transliteration);
     }
 
     try {
       const shloka = await this.catalog.getShloka(shlokaCode);
-      return shloka ? toLibraryShloka(shloka) : undefined;
+      return shloka ? toLibraryShloka(shloka, transliteration) : undefined;
     } catch (error) {
       if (
         cachedShloka &&
@@ -303,14 +308,17 @@ export class CatalogService {
         error instanceof DatabaseUnavailableError
       ) {
         this.warnPublicStaleFallback(error);
-        return toLibraryShloka(cachedShloka);
+        return toLibraryShloka(cachedShloka, transliteration);
       }
 
       throw error;
     }
   }
 
-  async getLibraryShlokaDetails(shlokaCode: string): Promise<LibraryShlokaDetails | undefined> {
+  async getLibraryShlokaDetails(
+    shlokaCode: string,
+    transliteration: ApiTypes.Transliteration = "ru",
+  ): Promise<LibraryShlokaDetails | undefined> {
     const shloka = await this.catalog.getShloka(shlokaCode);
     if (!shloka) {
       return undefined;
@@ -319,14 +327,18 @@ export class CatalogService {
       throw new ShlokaDataIntegrityError();
     }
 
+    const padas = transliteration === "en"
+      ? derivePadasFromUnits(shloka.padaUnits, transliteration)
+      : [...shloka.padas];
+
     return {
       code: shloka.code,
       displayTitle: shloka.displayTitle,
       sourceTitle: shloka.sourceTitle,
       number: shloka.number,
-      text: shloka.text,
-      padas: [...shloka.padas],
-      padaUnits: toDetailedPadaUnits(shloka.padaUnits),
+      text: deriveTextFromPadas(padas),
+      padas,
+      padaUnits: toDetailedPadaUnits(shloka.padaUnits, transliteration),
       ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
     };
   }
@@ -782,13 +794,18 @@ function toAdminCatalogShloka(shloka: ShlokaRecord): ApiTypes.AdminCatalogShloka
   };
 }
 
-function toLibraryShloka(shloka: ShlokaRecord): ApiTypes.LibraryShlokaDto {
+function toLibraryShloka(
+  shloka: ShlokaRecord,
+  transliteration: ApiTypes.Transliteration = "ru",
+): ApiTypes.LibraryShlokaDto {
   return {
     code: shloka.code,
     displayTitle: shloka.displayTitle,
     sourceTitle: shloka.sourceTitle,
     number: shloka.number,
-    text: shloka.text,
+    text: transliteration === "en"
+      ? deriveTextFromPadas(derivePadasFromUnits(shloka.padaUnits, transliteration))
+      : shloka.text,
     personalStatus: "available",
     ...(shloka.fullTranslation ? { fullTranslation: shloka.fullTranslation } : {}),
   };
@@ -837,7 +854,10 @@ function toAdminShloka(shloka: ShlokaRecord, source: SourceRecord): ApiTypes.Adm
   };
 }
 
-function toDetailedPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ApiTypes.ShlokaPadaDto[] {
+function toDetailedPadaUnits(
+  padaUnits: readonly ShlokaPadaRecord[],
+  transliteration: ApiTypes.Transliteration,
+): ApiTypes.ShlokaPadaDto[] {
   return [...padaUnits]
     .sort((left, right) => left.position - right.position)
     .map((pada) => ({
@@ -848,7 +868,7 @@ function toDetailedPadaUnits(padaUnits: readonly ShlokaPadaRecord[]): ApiTypes.S
         .map((unit) => ({
           position: unit.position,
           separator: unit.separator,
-          writing: unit.spellingRu,
+          writing: transliteration === "en" ? unit.spellingEn : unit.spellingRu,
           ...(unit.translationRu !== undefined ? { translation: unit.translationRu } : {}),
         })),
     }));
