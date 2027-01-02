@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -133,7 +132,21 @@ function StreakHistory({
               data-completed={day.hasActivity ? "true" : undefined}
               data-today={isToday ? "true" : undefined}
             >
-              {day.hasActivity ? <Check className="size-4.5" /> : null}
+              {day.hasActivity ? (
+                <svg
+                  className="shrink-0"
+                  fill="none"
+                  height="38"
+                  viewBox="0 0 38 38"
+                  width="38"
+                >
+                  <path
+                    d="M11.8 19.6l4.6 4.6 9.8-9.8"
+                    stroke="currentColor"
+                    strokeWidth="3.2"
+                  />
+                </svg>
+              ) : null}
             </span>
           </li>
         );
