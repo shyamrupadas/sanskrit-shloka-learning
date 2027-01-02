@@ -665,6 +665,7 @@ describe("app learn shloka flow", () => {
       await user.click(screen.getByRole("button", { name: "Помощник" }));
     } else {
       await user.click(screen.getByRole("link", { name: "Все советы" }));
+      await user.click(await screen.findByRole("button", { name: "Новая версия" }));
       expect(await screen.findByText("Изменённый текст")).toBeInTheDocument();
     }
     await act(async () => { resolve({ status: 200, body: { items: adviceTips } }); });

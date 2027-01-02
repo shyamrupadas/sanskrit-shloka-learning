@@ -36,6 +36,7 @@ export const strings = {
     error: "Не удалось загрузить данные",
     forbidden: "Недостаточно прав",
     loading: "Загрузка...",
+    notifications: "Уведомления",
   },
   admin: {
     catalogTitle: "Каталог шлок",
@@ -48,8 +49,6 @@ export const strings = {
     backToSettings: "Ещё",
     catalogActions: "Действия с каталогом",
     catalogListTitle: "Список шлок",
-    canonicalTextWarning:
-      "Изменения увидят все пользователи общей библиотеки.",
     chapterCode: "Код главы",
     chapterTitle: "Название главы",
     chapter: "Глава",
@@ -87,7 +86,6 @@ export const strings = {
     saveError: "Не удалось сохранить",
     saveShloka: "Сохранить изменения",
     saveSource: "Сохранить источник",
-    shlokaCreated: "Шлока создана",
     shlokaCode: "Код шлоки",
     shlokaNumber: "Номер шлоки",
     shlokaSaved: "Шлока сохранена",

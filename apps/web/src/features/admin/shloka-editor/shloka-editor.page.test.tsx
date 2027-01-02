@@ -8,7 +8,8 @@ import {
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
-import { describe, expect, it } from "vitest";
+import { toast } from "sonner";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { AdminShlokaEditPage, AdminShlokaPage } from "@/features/admin";
 import { routePaths, routeSegments } from "@/shared/model/routes";
@@ -21,6 +22,7 @@ import {
   type MockApiRequest,
   type MockApiResponse,
 } from "@/shared/test/harness";
+import { Toaster } from "@/shared/ui/sonner";
 
 const sourceOptions = {
   sources: [
@@ -90,6 +92,10 @@ const adminShloka = {
 } satisfies ApiTypes.AdminShlokaDto;
 
 describe("admin shloka editor pages", () => {
+  beforeEach(() => {
+    toast.dismiss();
+  });
+
   it("creates a shloka with chapter source through the public admin page", async () => {
     const user = userEvent.setup();
     let createBody: unknown;
@@ -136,7 +142,8 @@ describe("admin shloka editor pages", () => {
     expect(screen.getByLabelText("Полный перевод (необязательно)").tagName).toBe("TEXTAREA");
     await user.click(screen.getByRole("button", { name: "Создать шлоку" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Шлока создана");
+    await expectPath(routePaths.adminCatalog);
+    expect(await screen.findByText("Шлока сохранена")).toBeInTheDocument();
     expect(createBody).toEqual({
       sourceCode: "gita",
       chapterCode: "chapter-2",
@@ -157,9 +164,6 @@ describe("admin shloka editor pages", () => {
         savedPada(4, "дева", "deva"),
       ],
     });
-
-    await user.click(screen.getByRole("link", { name: "Каталог шлок" }));
-    await expectPath(routePaths.adminCatalog);
   });
 
   it("follows source structure while selecting source, part, and chapter", async () => {
@@ -191,7 +195,8 @@ describe("admin shloka editor pages", () => {
     await fillPadas(user);
     await user.click(screen.getByRole("button", { name: "Создать шлоку" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Шлока создана");
+    await expectPath(routePaths.adminCatalog);
+    expect(await screen.findByText("Шлока сохранена")).toBeInTheDocument();
     expect(createBody).toMatchObject({
       sourceCode: "mahabharata",
       partCode: "bhishma-parva",
@@ -244,7 +249,8 @@ describe("admin shloka editor pages", () => {
     const path = "/admin/shlokas/mahabharata-bhishma-1-1/edit";
     const view = renderShlokaEditor(path);
 
-    expect(await screen.findByText("Изменения увидят все пользователи общей библиотеки.")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Код шлоки")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     for (const label of ["Код шлоки", "Источник", "Часть", "Глава", "Номер шлоки"]) {
       expect(screen.getByLabelText(label)).toHaveAttribute("readonly");
     }
@@ -282,7 +288,8 @@ describe("admin shloka editor pages", () => {
     await user.type(translation, "и, также");
     await user.click(save);
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Шлока сохранена");
+    await expectPath(routePaths.adminCatalog);
+    expect(await screen.findByText("Шлока сохранена")).toBeInTheDocument();
     expect(updateBody?.fullTranslation).toBe("Новый перевод");
     expect(updateBody?.padaUnits[0]?.units).toEqual([
       savedUnit(1, "сарва", "sarva", "Перевод", "-"),
@@ -352,6 +359,8 @@ describe("admin shloka editor pages", () => {
       "Ссылка на шлоку уже используется",
     );
     expect(screen.getByLabelText("Пословный перевод — дхармакшетре")).toHaveValue("Перевод");
+    await expectPath(routePaths.adminShlokaNew);
+    expect(screen.queryByText("Шлока сохранена")).not.toBeInTheDocument();
   });
 });
 
@@ -397,7 +406,12 @@ function renderShlokaEditor(path: string) {
   window.history.pushState({}, "", path);
   const router = createShlokaEditorTestRouter();
 
-  return renderWithTestProviders(<RouterProvider router={router} />);
+  return renderWithTestProviders(
+    <>
+      <RouterProvider router={router} />
+      <Toaster />
+    </>,
+  );
 }
 
 function createShlokaEditorTestRouter() {

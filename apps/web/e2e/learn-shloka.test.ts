@@ -77,6 +77,7 @@ test("preserves the frozen advice list through native Back and reload while the 
     await fulfillJson(route, 200, { items: [{ id: "b", title: "Изменённый совет", text: "Новая версия второго" }] });
   });
   await page.getByRole("link", { name: "Все советы" }).click();
+  await page.getByRole("button", { name: "Изменённый совет" }).click();
   await expect(page.getByText("Новая версия второго")).toBeVisible();
   const pageReads = freshReads;
   await page.goBack();

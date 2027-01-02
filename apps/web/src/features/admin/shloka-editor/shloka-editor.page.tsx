@@ -1,7 +1,8 @@
 import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -91,6 +92,7 @@ function AdminShlokaCreateForm({
 }) {
   const auth = useSession();
   const queryClient = useQueryClient();
+  const returnAfterSave = useReturnAfterShlokaSave();
   const form = useCreateShlokaForm(sources);
   const mutation = useMutation({
     mutationFn: (request: ApiTypes.CreateShlokaRequest) =>
@@ -106,7 +108,9 @@ function AdminShlokaCreateForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     mutation.reset();
     try {
-      await form.submit(event, mutation.mutateAsync);
+      await form.submit(event, (request) =>
+        mutation.mutateAsync(request, { onSuccess: returnAfterSave }),
+      );
     } catch {
       // useMutation exposes the error state rendered by ShlokaEditorForm.
     }
@@ -119,8 +123,6 @@ function AdminShlokaCreateForm({
       isSubmitting={mutation.isPending}
       onSubmit={handleSubmit}
       submitLabel={strings.admin.createShloka}
-      successText={strings.admin.shlokaCreated}
-      wasSuccessful={mutation.isSuccess}
     />
   );
 }
@@ -132,6 +134,7 @@ function AdminShlokaEditForm({
 }) {
   const auth = useSession();
   const queryClient = useQueryClient();
+  const returnAfterSave = useReturnAfterShlokaSave();
   const form = useEditShlokaForm(shloka);
   const mutation = useMutation({
     mutationFn: (request: ApiTypes.UpdateShlokaRequest) =>
@@ -149,7 +152,9 @@ function AdminShlokaEditForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     mutation.reset();
     try {
-      await form.submit(event, mutation.mutateAsync);
+      await form.submit(event, (request) =>
+        mutation.mutateAsync(request, { onSuccess: returnAfterSave }),
+      );
     } catch {
       // useMutation exposes the error state rendered by ShlokaEditorForm.
     }
@@ -161,12 +166,18 @@ function AdminShlokaEditForm({
       form={form}
       isSubmitting={mutation.isPending}
       onSubmit={handleSubmit}
-      showCanonicalWarning
       submitLabel={strings.admin.saveShloka}
-      successText={strings.admin.shlokaSaved}
-      wasSuccessful={mutation.isSuccess}
     />
   );
+}
+
+function useReturnAfterShlokaSave() {
+  const navigate = useNavigate();
+
+  return async () => {
+    await navigate({ replace: true, to: routePaths.adminCatalog });
+    toast.success(strings.admin.shlokaSaved);
+  };
 }
 
 function EmptySources() {

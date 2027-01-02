@@ -31,10 +31,15 @@ export function LibraryTabs<TValue extends string>({
       onValueChange={(value) => onTabChange(value as TValue)}
       value={activeTab}
     >
-      <TabsList className="flex h-[var(--component-tab-height)] w-full items-center justify-start gap-1 rounded-none bg-transparent p-0 px-1">
+      <TabsList className="flex w-full rounded-full bg-accent p-1 group-data-horizontal/tabs:h-[var(--component-tab-height)]">
         {tabs.map((tab) => (
           <TabsTrigger
-            className="h-9 flex-none rounded-full border-0 px-2.5 text-[length:var(--component-tab-label-size)] font-medium text-muted-foreground shadow-none after:hidden hover:text-muted-foreground data-active:bg-accent data-active:font-semibold data-active:text-accent-foreground data-active:shadow-none"
+            className={`h-full min-w-0 rounded-full border-0 p-0 last:flex-none last:px-2 after:hidden
+              text-[length:var(--typography-p2-size)] leading-[var(--typography-body-line-height)]
+              font-normal text-muted-foreground hover:text-muted-foreground
+              data-active:bg-[var(--color-surface-elevated)] data-active:font-medium
+              data-active:text-primary data-active:hover:text-primary
+              group-data-[variant=default]/tabs-list:data-active:shadow-none`}
             key={tab.id}
             value={tab.id}
           >

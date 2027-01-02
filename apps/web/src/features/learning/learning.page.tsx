@@ -71,9 +71,8 @@ export function LearningPage() {
           />
         ) : (
           <div>
-            {items.map((tip, index) => (
+            {items.map((tip) => (
               <TipAccordionItem
-                defaultExpanded={index === items.length - 1}
                 key={tip.id}
                 text={tip.text}
                 title={tip.title}

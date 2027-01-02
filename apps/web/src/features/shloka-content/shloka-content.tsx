@@ -197,9 +197,7 @@ function ShlokaPadas({ label, padas, showTranslation }: {
     <SanskritTypography
       aria-label={label}
       as="div"
-      className={showTranslation
-        ? "grid gap-1.5 pt-[var(--component-shloka-interlinear-top)]"
-        : "grid gap-[var(--component-shloka-pada-gap)] pt-4"}
+      className={`grid pt-4 ${showTranslation ? "gap-1.5" : "gap-[var(--component-shloka-pada-gap)]"}`}
       style={padaTypography}
       variant="p4"
     >

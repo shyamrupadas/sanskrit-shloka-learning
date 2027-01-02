@@ -4,17 +4,15 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { Typography } from "./typography";
 
 export type TipAccordionItemProps = {
-  defaultExpanded?: boolean;
   text: string;
   title: string;
 };
 
 export function TipAccordionItem({
-  defaultExpanded = false,
   text,
   title,
 }: TipAccordionItemProps) {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [isExpanded, setIsExpanded] = useState(false);
   const contentId = useId();
   const Indicator = isExpanded ? ChevronDown : ChevronRight;
 

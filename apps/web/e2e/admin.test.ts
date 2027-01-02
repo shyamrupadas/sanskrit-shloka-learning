@@ -94,13 +94,19 @@ for (const viewport of [
     await expect(
       page.getByRole("heading", { name: "Редактирование шлоки" }),
     ).toBeVisible();
-    await expect(
-      page.getByText(
-        "Изменения увидят все пользователи общей библиотеки.",
-      ),
-    ).toBeVisible();
     await expect(page.getByLabel("Часть")).toHaveAttribute("readonly", "");
     await expectPageFitsViewport(page);
+
+    for (const translation of await page.getByRole("textbox", { name: /^Пословный перевод —/ }).all()) {
+      await translation.fill("Перевод");
+    }
+    await page.clock.install();
+    await page.getByRole("button", { name: "Сохранить изменения" }).click();
+    await expect(page).toHaveURL(/\/admin\/catalog$/);
+    const toast = page.getByRole("region", { name: /^Уведомления/ }).getByText("Шлока сохранена");
+    await expect(toast).toBeVisible();
+    await page.clock.runFor(4_500);
+    await expect(toast).toBeHidden();
   });
 }
 
@@ -182,6 +188,12 @@ async function mockAdminApi(page: Page, serverSession: ApiTypes.AuthSessionDto =
       url.pathname === "/api/admin/shlokas/mahabharata-bhishma-1-1"
     ) {
       await fulfillJson(route, 200, adminShloka);
+      return;
+    }
+
+    if (method === "PATCH" && url.pathname === "/api/admin/shlokas/mahabharata-bhishma-1-1") {
+      const update = request.postDataJSON() as ApiTypes.UpdateShlokaRequest;
+      await fulfillJson(route, 200, { ...adminShloka, ...update });
       return;
     }
 

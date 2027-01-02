@@ -105,7 +105,7 @@ export function ShlokaCard({
       <div
         className={
           expandable
-            ? "flex min-h-17 min-w-0 items-center gap-2.5"
+            ? `flex min-w-0 items-center gap-2.5 py-2 ${status ? "min-h-17" : "min-h-12"}`
             : "flex min-w-0 items-start gap-[var(--component-card-gap)] py-[var(--component-card-row-padding)]"
         }
       >
@@ -176,7 +176,7 @@ export function ShlokaCard({
       </div>
 
       {expandable && expanded ? (
-        <div className="flex flex-col gap-4 pt-2.5 pb-7.5 ps-6.5">
+        <div className="flex flex-col gap-4 pt-2.5 pb-[var(--space-3)] ps-6.5">
           {preview ? (
             <SanskritTypography
               as="p"

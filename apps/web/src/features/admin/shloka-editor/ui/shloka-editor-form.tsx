@@ -10,7 +10,6 @@ import { Input } from "@/shared/ui/input";
 
 import {
   FieldError,
-  AdminMessage,
   ReferenceField,
   SelectField,
   TextareaField,
@@ -23,10 +22,7 @@ interface ShlokaEditorFormProps<TRequest> {
   form: ShlokaEditorFormModel<TRequest>;
   isSubmitting: boolean;
   onSubmit: FormEventHandler<HTMLFormElement>;
-  showCanonicalWarning?: boolean;
   submitLabel: string;
-  successText: string;
-  wasSuccessful: boolean;
 }
 
 export function ShlokaEditorForm<TRequest>({
@@ -34,10 +30,7 @@ export function ShlokaEditorForm<TRequest>({
   form,
   isSubmitting,
   onSubmit,
-  showCanonicalWarning = false,
   submitLabel,
-  successText,
-  wasSuccessful,
 }: ShlokaEditorFormProps<TRequest>) {
   return (
     <AdminFormLayout
@@ -49,16 +42,7 @@ export function ShlokaEditorForm<TRequest>({
       submitLabel={submitLabel}
       wide
     >
-      {showCanonicalWarning ? (
-        <AdminMessage
-          tone="warning"
-          text={strings.admin.canonicalTextWarning}
-        />
-      ) : null}
       <FieldError error={error} fallback={strings.admin.saveError} />
-      {wasSuccessful ? (
-        <AdminMessage tone="success" text={successText} />
-      ) : null}
       <ReferenceFields form={form} />
       <PadaFields form={form} />
       <TextareaField

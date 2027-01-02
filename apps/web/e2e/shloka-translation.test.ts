@@ -44,15 +44,14 @@ test.beforeEach(async ({ page }) => {
     accessToken: "access-token-1",
     account: { email: "learner@example.com", id: "account-1", roles: [] },
   } satisfies ApiTypes.AuthSessionDto;
-  const settings = {
+  let settings: ApiTypes.AccountSettingsDto = {
     hardMode: false,
     syllableHighlighting: false,
     transliteration: "ru",
     wordByWordTranslation: true,
-  } satisfies ApiTypes.AccountSettingsDto;
+  };
   const responses = new Map<string, unknown>([
     ["/api/auth/session", session],
-    ["/api/account/settings", settings],
     ["/api/library/items/translated", shloka],
   ]);
   await page.addInitScript(({ accessToken, account }) => {
@@ -62,6 +61,15 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^http:\/\/127\.0\.0\.1:4173\/api\//, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === "/api/account/settings") {
+      if (request.method() === "PATCH") {
+        settings = { ...settings, ...(request.postDataJSON() as ApiTypes.UpdateAccountSettingsRequest) };
+      }
+      if (request.method() === "GET" || request.method() === "PATCH") {
+        await route.fulfill({ json: settings });
+        return;
+      }
+    }
     const response = request.method() === "GET" && responses.get(path);
     await route.fulfill(response ? { json: response } : {
       status: 404,
@@ -71,6 +79,27 @@ test.beforeEach(async ({ page }) => {
 
   await page.goto("/library/shlokas/translated");
   await expect(page.getByRole("heading", { name: shlokaTitle })).toBeVisible();
+});
+
+test("keeps the first line fixed when toggling word-by-word translation", async ({ page }) => {
+  const text = page.getByLabel("Канонический текст шлоки");
+  const toggle = page.getByRole("button", { name: "Пословный перевод" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => document.fonts.ready);
+
+  const firstLineTop = () => text.evaluate((verse) => {
+    const firstWord = document.createTreeWalker(verse, NodeFilter.SHOW_TEXT).nextNode()!;
+    const range = document.createRange();
+    range.selectNodeContents(firstWord);
+    return range.getBoundingClientRect().top;
+  });
+  const initialTop = await firstLineTop();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await firstLineTop()).toBeCloseTo(initialTop);
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(await firstLineTop()).toBeCloseTo(initialTop);
 });
 
 test("opens only clipped translations below their captions and dismisses them", async ({ page }) => {

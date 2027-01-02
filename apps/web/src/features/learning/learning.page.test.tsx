@@ -28,7 +28,8 @@ describe("learning page", () => {
     const first = await screen.findByRole("button", { name: tips[0]!.title });
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(tips.map((tip) => tip.title));
     expect(first).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText(tips[1]!.text)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: tips[1]!.title })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(tips[1]!.text)).not.toBeInTheDocument();
     await user.click(first);
     expect(screen.getByText(tips[0]!.text)).toBeInTheDocument();
     items = [{ id: "new", title: "Новый материал", text: "Новый текст" }];
@@ -39,7 +40,7 @@ describe("learning page", () => {
     expect(calls).toBe(1);
     view.unmount();
     renderLearning();
-    expect(await screen.findByRole("button", { name: "Новый материал" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Новый материал" })).toHaveAttribute("aria-expanded", "false");
     expect(calls).toBe(2);
   });
 

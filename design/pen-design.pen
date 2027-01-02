@@ -5300,6 +5300,44 @@
                       "content": "повторяю"
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YiiK0",
+                  "name": "Core / Toast",
+                  "height": 40,
+                  "fill": "$color-text-primary",
+                  "cornerRadius": "$radius-pill",
+                  "reusable": true,
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-3"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "hmmEV",
+                      "name": "Значок успеха",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "circle-check",
+                      "fill": "$color-success-border"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c8vPSo",
+                      "name": "Сообщение",
+                      "fill": "$color-text-inverse",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line",
+                      "content": "Уведомление"
+                    }
+                  ]
                 }
               ]
             },
@@ -7867,29 +7905,30 @@
                 {
                   "type": "frame",
                   "id": "T8Ktz7",
-                  "name": "Product / Tabs / Library",
+                  "name": "Product / Segmented Control / Library",
                   "width": "fill_container",
                   "height": 40,
-                  "fill": "$color-transparent",
-                  "cornerRadius": "$radius-none",
+                  "stroke": "$color-transparent",
+                  "strokeAlignment": "inner",
+                  "fill": "$color-brand-soft",
+                  "cornerRadius": 999,
                   "reusable": true,
-                  "gap": 4,
-                  "padding": [
-                    0,
-                    4
-                  ],
+                  "padding": 4,
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
                       "id": "xSkJY",
-                      "name": "Tab / Повторяю",
-                      "height": 36,
-                      "fill": "$color-brand-soft",
-                      "cornerRadius": "$radius-pill",
+                      "name": "Segment / Повторяю",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$color-transparent",
+                      "strokeAlignment": "inner",
+                      "fill": "$color-surface-elevated",
+                      "cornerRadius": 999,
                       "padding": [
                         0,
-                        10
+                        8
                       ],
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -7897,11 +7936,12 @@
                         {
                           "type": "text",
                           "id": "Wsc2d",
-                          "name": "Tab Label / Повторяю",
+                          "name": "Segment Label / Повторяю",
                           "fill": "$color-brand",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 14,
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p2-size",
                           "fontWeight": "$typography-weight-medium",
+                          "lineHeight": "$typography-body-line",
                           "content": "Повторяю"
                         }
                       ]
@@ -7909,13 +7949,16 @@
                     {
                       "type": "frame",
                       "id": "YJRaD",
-                      "name": "Tab / Буду учить",
-                      "height": 36,
+                      "name": "Segment / Буду учить",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$color-transparent",
+                      "strokeAlignment": "inner",
                       "fill": "$color-transparent",
-                      "cornerRadius": "$radius-pill",
+                      "cornerRadius": 999,
                       "padding": [
                         0,
-                        10
+                        8
                       ],
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -7923,11 +7966,12 @@
                         {
                           "type": "text",
                           "id": "BnIuW",
-                          "name": "Tab Label / Буду учить",
+                          "name": "Segment Label / Буду учить",
                           "fill": "$color-text-secondary",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 14,
-                          "fontWeight": "$typography-weight-medium",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p2-size",
+                          "fontWeight": "$typography-weight-normal",
+                          "lineHeight": "$typography-body-line",
                           "content": "Буду учить"
                         }
                       ]
@@ -7935,13 +7979,16 @@
                     {
                       "type": "frame",
                       "id": "DsG8k",
-                      "name": "Tab / Доступные",
-                      "height": 36,
+                      "name": "Segment / Доступные",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$color-transparent",
+                      "strokeAlignment": "inner",
                       "fill": "$color-transparent",
-                      "cornerRadius": "$radius-pill",
+                      "cornerRadius": 999,
                       "padding": [
                         0,
-                        10
+                        8
                       ],
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -7949,11 +7996,12 @@
                         {
                           "type": "text",
                           "id": "D0sebP",
-                          "name": "Tab Label / Доступные",
+                          "name": "Segment Label / Доступные",
                           "fill": "$color-text-secondary",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 14,
-                          "fontWeight": "$typography-weight-medium",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p2-size",
+                          "fontWeight": "$typography-weight-normal",
+                          "lineHeight": "$typography-body-line",
                           "content": "Доступные"
                         }
                       ]
@@ -7961,13 +8009,15 @@
                     {
                       "type": "frame",
                       "id": "RIxNB",
-                      "name": "Tab / Все",
-                      "height": 36,
+                      "name": "Segment / Все",
+                      "height": "fill_container",
+                      "stroke": "$color-transparent",
+                      "strokeAlignment": "inner",
                       "fill": "$color-transparent",
-                      "cornerRadius": "$radius-pill",
+                      "cornerRadius": 999,
                       "padding": [
                         0,
-                        10
+                        8
                       ],
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -7975,11 +8025,12 @@
                         {
                           "type": "text",
                           "id": "YcB2s",
-                          "name": "Tab Label / Все",
+                          "name": "Segment Label / Все",
                           "fill": "$color-text-secondary",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 14,
-                          "fontWeight": "$typography-weight-medium",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p2-size",
+                          "fontWeight": "$typography-weight-normal",
+                          "lineHeight": "$typography-body-line",
                           "content": "Все"
                         }
                       ]
@@ -9115,7 +9166,7 @@
                       "id": "d6NsM",
                       "name": "Row",
                       "width": "fill_container",
-                      "height": 68,
+                      "height": 47,
                       "fill": "$color-transparent",
                       "gap": 10,
                       "alignItems": "center",
@@ -9207,7 +9258,7 @@
                       "id": "YPaSY",
                       "name": "Row",
                       "width": "fill_container",
-                      "height": 84,
+                      "height": 67,
                       "fill": "$color-transparent",
                       "gap": 10,
                       "alignItems": "center",
@@ -9320,7 +9371,7 @@
                       "id": "Z22KQe",
                       "name": "Row",
                       "width": "fill_container",
-                      "height": 68,
+                      "height": 47,
                       "fill": "$color-transparent",
                       "gap": 10,
                       "alignItems": "center",
@@ -9366,7 +9417,7 @@
                       "padding": [
                         10,
                         0,
-                        30,
+                        "$space-3",
                         26
                       ],
                       "children": [
@@ -11419,8 +11470,62 @@
                   "id": "ZNwsm",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
-                  "width": "fill_container"
+                  "name": "Переключатель режимов библиотеки",
+                  "width": "fill_container",
+                  "descendants": {
+                    "xSkJY": {
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
+                    },
+                    "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    }
+                  }
                 },
                 {
                   "type": "frame",
@@ -11644,22 +11749,60 @@
                   "id": "n4A3n",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "YJRaD": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -11888,22 +12031,60 @@
                   "id": "dxeb5",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "RIxNB": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -12235,8 +12416,62 @@
                   "id": "q0KfQ",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
-                  "width": "fill_container"
+                  "name": "Переключатель режимов библиотеки",
+                  "width": "fill_container",
+                  "descendants": {
+                    "xSkJY": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    }
+                  }
                 },
                 {
                   "id": "TzQH5",
@@ -14752,7 +14987,7 @@
           "id": "aj0kd",
           "x": 3410,
           "y": 10609,
-          "name": "Советы — содержимое / 390",
+          "name": "Советы — совет раскрыт пользователем / 390",
           "width": 390,
           "height": 844,
           "fill": "$color-bg",
@@ -14986,26 +15221,26 @@
                       "id": "VcRQh",
                       "type": "ref",
                       "ref": "rgPsh",
-                      "name": "Раскрытый совет",
+                      "name": "Где делать паузы · раскрыт",
                       "width": "fill_container",
                       "descendants": {
                         "mxAzt": {
-                          "content": "Где делать паузы",
+                          "enabled": true,
                           "fill": "$color-text-primary",
                           "fontFamily": "$font-ui",
                           "fontWeight": "$typography-weight-medium",
                           "fontSize": "$typography-p3-size",
                           "lineHeight": "$typography-body-line",
-                          "enabled": true
+                          "content": "Где делать паузы"
                         },
                         "W2JXi": {
-                          "content": "Произносите шлоку ритмично, без пауз между словами. Если в шлоке четыре строки, сделайте паузу в середине, после второй строки. После первой и третьей строк тоже можно сделать короткие паузы, если вам так удобнее.",
+                          "enabled": true,
                           "fill": "$color-text-primary",
                           "fontFamily": "$font-ui",
                           "fontWeight": "$typography-weight-normal",
                           "fontSize": "$typography-p3-size",
                           "lineHeight": "$typography-body-line",
-                          "enabled": true
+                          "content": "Произносите шлоку ритмично, без пауз между словами. Если в шлоке четыре строки, сделайте паузу в середине, после второй строки. После первой и третьей строк тоже можно сделать короткие паузы, если вам так удобнее."
                         }
                       }
                     }
@@ -26913,6 +27148,7 @@
             120
           ],
           "gap": 0,
+          "placeholder": false,
           "descendants": {
             "DWBZc": {
               "enabled": false,
@@ -27011,41 +27247,6 @@
                       "layout": "vertical",
                       "gap": 20,
                       "children": [
-                        {
-                          "type": "frame",
-                          "id": "qrqu1",
-                          "name": "Сообщение · warning",
-                          "width": "fill_container",
-                          "fill": "$color-warning-soft",
-                          "cornerRadius": "$radius-lg",
-                          "gap": 10,
-                          "padding": 14,
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "kf7IY",
-                              "name": "Значок · circle-alert",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "circle-alert",
-                              "fill": "$color-warning"
-                            },
-                            {
-                              "type": "text",
-                              "id": "zSrud",
-                              "name": "Сообщение",
-                              "width": "fill_container",
-                              "fill": "$color-warning",
-                              "fontFamily": "$font-ui",
-                              "fontSize": "$typography-p2-size",
-                              "fontWeight": "$typography-weight-normal",
-                              "lineHeight": "$typography-body-line",
-                              "content": "Изменения увидят все пользователи общей библиотеки.",
-                              "textGrowth": "fixed-width"
-                            }
-                          ]
-                        },
                         {
                           "type": "frame",
                           "id": "F0C0IF",
@@ -41188,20 +41389,60 @@
                   "id": "cIJHq",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
-                      "fill": "$color-text-secondary"
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "DsG8k": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "D0sebP": {
-                      "fill": "$color-brand"
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -46679,8 +46920,62 @@
                   "id": "AAQ8o",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
-                  "width": "fill_container"
+                  "name": "Переключатель режимов библиотеки",
+                  "width": "fill_container",
+                  "descendants": {
+                    "xSkJY": {
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
+                    },
+                    "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    }
+                  }
                 },
                 {
                   "type": "frame",
@@ -46907,22 +47202,60 @@
                   "id": "F0Bcbo",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "YJRaD": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -47154,22 +47487,60 @@
                   "id": "rSaq4",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "RIxNB": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -48589,8 +48960,62 @@
                   "id": "S9t9q",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
-                  "width": "fill_container"
+                  "name": "Переключатель режимов библиотеки",
+                  "width": "fill_container",
+                  "descendants": {
+                    "xSkJY": {
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
+                    },
+                    "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    }
+                  }
                 },
                 {
                   "type": "frame",
@@ -48817,22 +49242,60 @@
                   "id": "uPGXe",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "YJRaD": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -49064,22 +49527,60 @@
                   "id": "GCBz5",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
+                      "content": "Повторяю",
+                      "enabled": true,
                       "fill": "$color-text-secondary",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "DsG8k": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "D0sebP": {
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "RIxNB": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
                       "fill": "$color-brand",
-                      "fontWeight": "$typography-weight-medium"
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -51496,20 +51997,60 @@
                   "id": "VqFrm",
                   "type": "ref",
                   "ref": "T8Ktz7",
-                  "name": "Tabs / Library",
+                  "name": "Переключатель режимов библиотеки",
                   "width": "fill_container",
                   "descendants": {
                     "xSkJY": {
-                      "fill": "$color-transparent"
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
                     },
                     "Wsc2d": {
-                      "fill": "$color-text-secondary"
+                      "content": "Повторяю",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "YJRaD": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "BnIuW": {
+                      "content": "Буду учить",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     },
                     "DsG8k": {
-                      "fill": "$color-brand-soft"
+                      "fill": "$color-surface-elevated",
+                      "stroke": "$color-transparent"
                     },
                     "D0sebP": {
-                      "fill": "$color-brand"
+                      "content": "Доступные",
+                      "enabled": true,
+                      "fill": "$color-brand",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-body-line"
+                    },
+                    "RIxNB": {
+                      "fill": "$color-transparent",
+                      "stroke": "$color-transparent"
+                    },
+                    "YcB2s": {
+                      "content": "Все",
+                      "enabled": true,
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-p2-size",
+                      "fontWeight": "$typography-weight-normal",
+                      "lineHeight": "$typography-body-line"
                     }
                   }
                 },
@@ -62101,6 +62642,7 @@
             120
           ],
           "gap": 0,
+          "placeholder": false,
           "descendants": {
             "DWBZc": {
               "enabled": false,
@@ -62199,41 +62741,6 @@
                       "layout": "vertical",
                       "gap": 20,
                       "children": [
-                        {
-                          "type": "frame",
-                          "id": "nkDJW",
-                          "name": "Сообщение · warning",
-                          "width": "fill_container",
-                          "fill": "$color-warning-soft",
-                          "cornerRadius": "$radius-lg",
-                          "gap": 10,
-                          "padding": 14,
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "SRivE",
-                              "name": "Значок · circle-alert",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "circle-alert",
-                              "fill": "$color-warning"
-                            },
-                            {
-                              "type": "text",
-                              "id": "C4Tec",
-                              "name": "Сообщение",
-                              "width": "fill_container",
-                              "fill": "$color-warning",
-                              "fontFamily": "$font-ui",
-                              "fontSize": "$typography-p2-size",
-                              "fontWeight": "$typography-weight-normal",
-                              "lineHeight": "$typography-body-line",
-                              "content": "Изменения увидят все пользователи общей библиотеки.",
-                              "textGrowth": "fixed-width"
-                            }
-                          ]
-                        },
                         {
                           "type": "frame",
                           "id": "a5IUPM",
@@ -71508,79 +72015,7 @@
                       "fontSize": "$typography-p3-size",
                       "fontWeight": "$typography-weight-normal",
                       "lineHeight": "$typography-body-line",
-                      "content": "Над ссылкой появляется одно сообщение в зависимости от действия.",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "xytzZ",
-                  "name": "Сообщение · success",
-                  "width": "fill_container",
-                  "fill": "$color-success-soft",
-                  "cornerRadius": "$radius-lg",
-                  "gap": 10,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "rEUag",
-                      "name": "Значок · circle-check",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "circle-check",
-                      "fill": "$color-success"
-                    },
-                    {
-                      "type": "text",
-                      "id": "jh5cQ",
-                      "name": "Сообщение",
-                      "width": "fill_container",
-                      "fill": "$color-success",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-p2-size",
-                      "fontWeight": "$typography-weight-normal",
-                      "lineHeight": "$typography-body-line",
-                      "content": "Шлока создана",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "EAjPM",
-                  "name": "Сообщение · success",
-                  "width": "fill_container",
-                  "fill": "$color-success-soft",
-                  "cornerRadius": "$radius-lg",
-                  "gap": 10,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "KxOnE",
-                      "name": "Значок · circle-check",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "circle-check",
-                      "fill": "$color-success"
-                    },
-                    {
-                      "type": "text",
-                      "id": "Z9Rmb",
-                      "name": "Сообщение",
-                      "width": "fill_container",
-                      "fill": "$color-success",
-                      "fontFamily": "$font-ui",
-                      "fontSize": "$typography-p2-size",
-                      "fontWeight": "$typography-weight-normal",
-                      "lineHeight": "$typography-body-line",
-                      "content": "Шлока сохранена",
+                      "content": "После создания или редактирования открывается каталог шлок. Сверху появляется тост «Шлока сохранена» и через несколько секунд скрывается.",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -77612,6 +78047,7 @@
           ],
           "gap": 0,
           "context": "Та же форма на узком экране. Строки переносятся на две линии, прокрутка только по вертикали.",
+          "placeholder": false,
           "descendants": {
             "DWBZc": {
               "enabled": true,
@@ -77711,41 +78147,6 @@
                       "layout": "vertical",
                       "gap": 20,
                       "children": [
-                        {
-                          "type": "frame",
-                          "id": "V7OLy",
-                          "name": "Сообщение · warning",
-                          "width": "fill_container",
-                          "fill": "$color-warning-soft",
-                          "cornerRadius": "$radius-lg",
-                          "gap": 10,
-                          "padding": 14,
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "tftJ2",
-                              "name": "Значок · circle-alert",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "circle-alert",
-                              "fill": "$color-warning"
-                            },
-                            {
-                              "type": "text",
-                              "id": "ACq05",
-                              "name": "Сообщение",
-                              "width": "fill_container",
-                              "fill": "$color-warning",
-                              "fontFamily": "$font-ui",
-                              "fontSize": "$typography-p2-size",
-                              "fontWeight": "$typography-weight-normal",
-                              "lineHeight": "$typography-body-line",
-                              "content": "Изменения увидят все пользователи общей библиотеки.",
-                              "textGrowth": "fixed-width"
-                            }
-                          ]
-                        },
                         {
                           "type": "frame",
                           "id": "Q9WCPc",
@@ -79968,6 +80369,829 @@
               ]
             }
           }
+        },
+        {
+          "type": "frame",
+          "id": "ZjLIi",
+          "x": 590,
+          "y": 15125,
+          "name": "Каталог шлок — шлока сохранена",
+          "width": 390,
+          "height": 844,
+          "fill": "$color-surface-elevated",
+          "layout": "vertical",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "B030ia",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 62,
+              "padding": [
+                0,
+                24
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Ps1Ou",
+                  "name": "Status Time",
+                  "fill": "$color-text-primary",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "$typography-weight-medium",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "QS71g",
+                  "name": "Status Icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ypOVj",
+                      "name": "Signal",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "J6Y9h",
+                      "name": "Wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$color-text-primary"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "y3vdhb",
+                      "name": "Battery",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$color-text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "H8bpd",
+              "name": "Содержимое страницы",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                0,
+                "$screen-gutter",
+                24,
+                "$screen-gutter"
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "d0I2f",
+                  "name": "Навигация и заголовок",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XUq7U",
+                      "name": "Назад · Админка",
+                      "metadata": {
+                        "type": "navigation",
+                        "target": "Админка"
+                      },
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "j0pipG",
+                          "type": "ref",
+                          "ref": "M8u93M",
+                          "name": "Значок · left",
+                          "width": 18,
+                          "height": 18,
+                          "descendants": {
+                            "whY0L": {
+                              "enabled": true,
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$color-brand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "w1qeC",
+                          "name": "Назад",
+                          "fill": "$color-brand",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p3-size",
+                          "fontWeight": "$typography-weight-normal",
+                          "lineHeight": "$typography-body-line",
+                          "content": "Админка"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "bcjXO",
+                      "name": "Заголовок",
+                      "width": "fill_container",
+                      "fill": "$color-text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h1-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "content": "Каталог шлок",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a5zSH",
+                  "name": "Создание",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "F4krSg",
+                      "name": "Новая шлока",
+                      "metadata": {
+                        "type": "navigation",
+                        "target": "Новая шлока"
+                      },
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "VaT16",
+                          "type": "ref",
+                          "ref": "T0Ail",
+                          "name": "Значок · plus",
+                          "width": 18,
+                          "height": 18,
+                          "descendants": {
+                            "aJi23": {
+                              "enabled": true,
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$color-brand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "b5Kq3",
+                          "name": "Действие",
+                          "width": "fill_container",
+                          "fill": "$color-brand",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p3-size",
+                          "fontWeight": "$typography-weight-medium",
+                          "lineHeight": "$typography-body-line",
+                          "content": "Новая шлока",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "Q2Y7GP",
+                          "type": "ref",
+                          "ref": "yUHXd",
+                          "name": "Значок · right",
+                          "width": 18,
+                          "height": 18,
+                          "descendants": {
+                            "l2eBI": {
+                              "enabled": true,
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$color-text-tertiary"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EE35Q",
+                      "name": "Разделитель",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        30
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "tRHjc",
+                          "name": "Линия",
+                          "width": "fill_container",
+                          "height": 1,
+                          "fill": "$color-border"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KlEc6",
+                      "name": "Новый источник",
+                      "metadata": {
+                        "type": "navigation",
+                        "target": "Новый источник"
+                      },
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "GqP6z",
+                          "type": "ref",
+                          "ref": "T0Ail",
+                          "name": "Значок · plus",
+                          "width": 18,
+                          "height": 18,
+                          "descendants": {
+                            "aJi23": {
+                              "enabled": true,
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$color-brand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "hvMV2",
+                          "name": "Действие",
+                          "width": "fill_container",
+                          "fill": "$color-brand",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$typography-p3-size",
+                          "fontWeight": "$typography-weight-medium",
+                          "lineHeight": "$typography-body-line",
+                          "content": "Новый источник",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "bzxQx",
+                          "type": "ref",
+                          "ref": "yUHXd",
+                          "name": "Значок · right",
+                          "width": 18,
+                          "height": 18,
+                          "descendants": {
+                            "l2eBI": {
+                              "enabled": true,
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$color-text-tertiary"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tO8r7",
+                  "name": "Каталог",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sIGcD",
+                      "name": "Подзаголовок",
+                      "fill": "$color-text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$typography-h2-size",
+                      "fontWeight": "$typography-weight-medium",
+                      "lineHeight": "$typography-heading-line",
+                      "content": "Список шлок"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I2oOj",
+                      "name": "Бхагавад-гӣта",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wP6Ak",
+                          "name": "Редактировать источник",
+                          "width": "fill_container",
+                          "height": 76,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "K899j",
+                              "name": "Источник",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "T6y0S",
+                                  "name": "Название",
+                                  "width": "fill_container",
+                                  "fill": "$color-text-primary",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$typography-h2-size",
+                                  "fontWeight": "$typography-weight-medium",
+                                  "lineHeight": "$typography-heading-line",
+                                  "content": "Бхагавад-гӣта",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Ed6Kp",
+                                  "name": "Код и структура",
+                                  "fill": "$color-text-secondary",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$typography-p2-size",
+                                  "fontWeight": "$typography-weight-normal",
+                                  "lineHeight": "$typography-body-line",
+                                  "content": "bg · 18 глав"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v7PO08",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R8JeR",
+                          "name": "Разделитель",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "R6bhG",
+                              "name": "Линия",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$color-border"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Bodlm",
+                          "name": "Редактировать шлоку 1.1",
+                          "width": "fill_container",
+                          "height": 52,
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O8EZcE",
+                              "name": "Номер",
+                              "width": 42,
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$typography-p3-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "1.1",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "k0k20",
+                              "name": "Начало",
+                              "width": "fill_container",
+                              "fill": "$color-text-secondary",
+                              "fontFamily": "$font-sanskrit",
+                              "fontSize": "$typography-p2-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "дхарма-кшетре куру-кшетре…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "D2SDw",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yHg4M",
+                          "name": "Разделитель",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            52
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "djqp4",
+                              "name": "Линия",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$color-border"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "EuPCJ",
+                          "name": "Редактировать шлоку 2.7",
+                          "width": "fill_container",
+                          "height": 52,
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "sArcY",
+                              "name": "Номер",
+                              "width": 42,
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$typography-p3-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "2.7",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tJR2a",
+                              "name": "Начало",
+                              "width": "fill_container",
+                              "fill": "$color-text-secondary",
+                              "fontFamily": "$font-sanskrit",
+                              "fontSize": "$typography-p2-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "кāрпаṇйа-дошопахата…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "T7RHOX",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OgpZs",
+                          "name": "Разделитель",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            52
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "O7FJ8",
+                              "name": "Линия",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$color-border"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "onmwe",
+                          "name": "Редактировать шлоку 2.47",
+                          "width": "fill_container",
+                          "height": 52,
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jBlaq",
+                              "name": "Номер",
+                              "width": 42,
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$typography-p3-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "2.47",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SdJSQ",
+                              "name": "Начало",
+                              "width": "fill_container",
+                              "fill": "$color-text-secondary",
+                              "fontFamily": "$font-sanskrit",
+                              "fontSize": "$typography-p2-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "кармаṇй эвāдхикāрас те…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "t3rDbR",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zoFjk",
+                      "name": "Иша Упанишада",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "D1x88C",
+                          "name": "Редактировать источник",
+                          "width": "fill_container",
+                          "height": 76,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dxM06",
+                              "name": "Источник",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "GeGHT",
+                                  "name": "Название",
+                                  "width": "fill_container",
+                                  "fill": "$color-text-primary",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$typography-h2-size",
+                                  "fontWeight": "$typography-weight-medium",
+                                  "lineHeight": "$typography-heading-line",
+                                  "content": "Иша Упанишада",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "PMJUx",
+                                  "name": "Код и структура",
+                                  "fill": "$color-text-secondary",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$typography-p2-size",
+                                  "fontWeight": "$typography-weight-normal",
+                                  "lineHeight": "$typography-body-line",
+                                  "content": "iso · 18 шлок"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "DsjX5",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XSDL4",
+                          "name": "Разделитель",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "LJLcB",
+                              "name": "Линия",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$color-border"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V5tec",
+                          "name": "Редактировать шлоку 1",
+                          "width": "fill_container",
+                          "height": 52,
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "l3nubX",
+                              "name": "Номер",
+                              "width": 42,
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$typography-p3-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "1",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fLtuF",
+                              "name": "Начало",
+                              "width": "fill_container",
+                              "fill": "$color-text-secondary",
+                              "fontFamily": "$font-sanskrit",
+                              "fontSize": "$typography-p2-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "ӣшāвāсйам идаṁ сарвам…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "P0976",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BqzhO",
+                          "name": "Разделитель",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            52
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "VcSo8",
+                              "name": "Линия",
+                              "width": "fill_container",
+                              "height": 1,
+                              "fill": "$color-border"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oOW1m",
+                          "name": "Редактировать шлоку 15",
+                          "width": "fill_container",
+                          "height": 52,
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JZ87u",
+                              "name": "Номер",
+                              "width": 42,
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$typography-p3-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "15",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "l4G9D",
+                              "name": "Начало",
+                              "width": "fill_container",
+                              "fill": "$color-text-secondary",
+                              "fontFamily": "$font-sanskrit",
+                              "fontSize": "$typography-p2-size",
+                              "fontWeight": "$typography-weight-normal",
+                              "lineHeight": "$typography-body-line",
+                              "content": "хираṇмайена пāтреṇа…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "xfALn",
+                              "name": "Значок · pencil",
+                              "width": 17,
+                              "height": 17,
+                              "library": "lucide",
+                              "icon": "pencil",
+                              "fill": "$color-brand"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "eyz9Z",
+              "type": "ref",
+              "ref": "YiiK0",
+              "name": "Тост · Шлока сохранена",
+              "layoutPosition": "absolute",
+              "x": 114.5,
+              "y": 78,
+              "descendants": {
+                "hmmEV": {
+                  "enabled": true,
+                  "fill": "$color-success-border"
+                },
+                "c8vPSo": {
+                  "enabled": true,
+                  "content": "Шлока сохранена",
+                  "fill": "$color-text-inverse",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$typography-p2-size",
+                  "fontWeight": "$typography-weight-normal",
+                  "lineHeight": "$typography-body-line"
+                }
+              }
+            }
+          ]
         }
       ]
     }

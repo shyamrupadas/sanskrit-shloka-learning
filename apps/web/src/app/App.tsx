@@ -5,6 +5,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { createAppRouter } from "@/app/router";
 import { applyStoredTheme } from "@/shared/design-system/theme";
 import { SessionProvider, useSession } from "@/shared/session";
+import { Toaster } from "@/shared/ui/sonner";
 
 type AppRouterInstance = ReturnType<typeof createAppRouter>;
 
@@ -20,6 +21,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <AppRouter router={router} />
+        <Toaster />
       </SessionProvider>
     </QueryClientProvider>
   );
