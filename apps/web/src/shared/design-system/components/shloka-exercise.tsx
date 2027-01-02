@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import { CheckIcon } from "./check-icon";
 import { SanskritTypography, Typography } from "./typography";
 
 export function ShlokaActions({
@@ -57,7 +57,7 @@ export function ShlokaResult({
   return (
     <div className="flex h-full flex-col items-center px-[var(--screen-gutter)] pb-5 text-center [overflow-wrap:anywhere] before:h-[var(--component-shloka-result-offset)] before:content-['']">
       <div className="mb-6.5 flex size-17 shrink-0 items-center justify-center rounded-full bg-[var(--success-background)] text-[color:var(--success)]">
-        <Check aria-hidden="true" className="size-8.5" />
+        <CheckIcon className="size-8.5" />
       </div>
       <Typography
         as={headingAs}

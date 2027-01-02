@@ -4,6 +4,7 @@ import type { ApiTypes } from "@sanskrit-shloka-learning/api-contract";
 
 import { getApiErrorMessage } from "@/shared/api/errors";
 import {
+  CheckIcon,
   PageHeader,
   ScreenLayout,
   StatusCard,
@@ -133,19 +134,7 @@ function StreakHistory({
               data-today={isToday ? "true" : undefined}
             >
               {day.hasActivity ? (
-                <svg
-                  className="shrink-0"
-                  fill="none"
-                  height="38"
-                  viewBox="0 0 38 38"
-                  width="38"
-                >
-                  <path
-                    d="M11.8 19.6l4.6 4.6 9.8-9.8"
-                    stroke="currentColor"
-                    strokeWidth="3.2"
-                  />
-                </svg>
+                <CheckIcon className="size-5.5" variant="bold" />
               ) : null}
             </span>
           </li>

@@ -7,6 +7,7 @@ export {
   type BottomNavigationProps,
   type BottomNavigationSection,
 } from "./bottom-navigation";
+export { CheckIcon } from "./check-icon";
 export { EmptyState, type EmptyStateProps } from "./empty-state";
 export { ModalContent, type ModalContentProps } from "./modal-content";
 export {
